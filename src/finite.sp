@@ -1,0 +1,223 @@
+# 每个能且只能认出 j 的测试，在清单中恰好成功一次。
+infixr:30 ">>" = Id.compose;
+
+pub type Pair[A: Type@<0>, B: Type@<0>] {
+    pub field fst: A;
+    pub field snd: B;
+}
+
+pub fn pair[A: Type@<0>, B: Type@<0>](x: A, y: B) -> Pair[A, B] {
+    Pair[A, B] { fst: x, snd: y }
+}
+
+pub fn pair_equal[A: Type@<0>, B: Type@<0>](
+    x: Pair[A, B], y: Pair[A, B], first: x.fst ~= y.fst, second: x.snd ~= y.snd
+) -> (x ~= y) {
+    Id.map(a => pair(a, x.snd), first) >> Id.map(b => pair(y.fst, b), second)
+}
+
+pub type Iso[A: Type@<0>, B: Type@<0>] {
+    pub field pack: A -> B;
+    pub field open: B -> A;
+    pub field restore: (a: A) -> (open(pack(a)) ~= a);
+    pub field total: (b: B) -> (pack(open(b)) ~= b);
+}
+
+pub static zero = Nat.Zero {};
+pub fn next(n: Nat) -> Nat { Nat.Succ { previous: n } }
+pub static one = next(zero);
+
+pub fn count[A: Type@<0>](xs: List[A], p: A -> Bool) -> Nat {
+    List.induct[A](_ => Nat, zero, (x, _, n) => if p(x) { next(n) } else { n }, xs)
+}
+
+pub type Enumeration[A: Type@<0>] {
+    pub field rows: List[A];
+    pub field once: (
+        j: A, p: A -> Bool, hit: p(j) ~= true, only: (i: A) -> (p(i) ~= true) -> (i ~= j)
+    ) -> (count(rows, p) ~= one);
+}
+
+pub static empty = Enumeration[Empty] {
+    rows: [],
+    once: (j, _, _, _) => match j {}
+};
+
+pub static unit = Enumeration[Unit] {
+    rows: [()],
+    once: (j, p, hit, _) => {
+        let same = Unit.induct(x => () ~= x, refl(()), j);
+        Id.map(b => if b { one } else { zero }, Id.map(p, same) >> hit)
+    }
+};
+
+fn contradict[A: Type@<0>](bad: false ~= true) -> A {
+    Id.transport[Bool, false, true](b => if b { A } else { Unit }, bad, ())
+}
+
+fn off(p: Bool, impossible: (p ~= true) -> (false ~= true)) -> (p ~= false) {
+    match p {
+        Bool.False {} => refl(false),
+        Bool.True {} => contradict(impossible(refl(true)))
+    }
+}
+
+pub static bits = Enumeration[Bool] {
+    rows: [false, true],
+    once: (j, p, hit, only) => {
+        let tally = (a: Bool, b: Bool) => {
+            let n = if b { one } else { zero };
+            if a { next(n) } else { n }
+        };
+        match j {
+            Bool.False {} => {
+                let miss = off(p(true), h => Id.reverse(only(true)(h)));
+                Id.map(a => tally(a, p(true)), hit) >> Id.map(b => tally(true, b), miss)
+            },
+            Bool.True {} => {
+                let miss = off(p(false), only(false));
+                Id.map(a => tally(a, p(true)), miss) >> Id.map(b => tally(false, b), hit)
+            }
+        }
+    }
+};
+
+pub fn image[A: Type@<0>, B: Type@<0>](xs: List[A], f: A -> B) -> List[B] {
+    List.induct[A](_ => List[B], [], (x, _, tail) => List[B].Item { value: f(x), rest: tail }, xs)
+}
+
+fn count_image[A: Type@<0>, B: Type@<0>](
+    xs: List[A], f: A -> B, p: B -> Bool
+) -> (count(image(xs, f), p) ~= count(xs, x => p(f(x)))) {
+    List.induct[A](ys => count(image(ys, f), p) ~= count(ys, x => p(f(x))), refl(zero),
+        (x, _, ih) => Id.map(n => if p(f(x)) { next(n) } else { n }, ih), xs)
+}
+
+# 把 B 的清单沿同构搬回 A。只用 open 会得到清单，两个往返定律才保证它正确。
+pub fn pull[A: Type@<0>, B: Type@<0>](e: Iso[A, B], ys: Enumeration[B]) -> Enumeration[A] {
+    Enumeration[A] {
+        rows: image(ys.rows, e.open),
+        once: (j, p, hit, only) => {
+            let test = (b: B) => p(e.open(b));
+            let yes = Id.map(p, e.restore(j)) >> hit;
+            let unique = (b: B) => (h: test(b) ~= true) =>
+                Id.reverse(e.total(b)) >> Id.map(e.pack, only(e.open(b))(h));
+            count_image(ys.rows, e.open, p) >> ys.once(e.pack(j), test, yes, unique)
+        }
+    }
+}
+
+# Nat.plus 对右参数递归。把当前项放在右边，便能直接化简“加零”和“加一”。
+pub fn sum[A: Type@<0>](xs: List[A], f: A -> Nat) -> Nat {
+    List.induct[A](_ => Nat, zero, (x, _, tail) => tail + f(x), xs)
+}
+
+pub fn same_sum[A: Type@<0>](
+    xs: List[A], f: A -> Nat, g: A -> Nat, same: (x: A) -> (f(x) ~= g(x))
+) -> (sum(xs, f) ~= sum(xs, g)) {
+    List.induct[A](ys => sum(ys, f) ~= sum(ys, g), refl(zero),
+        (x, tail, ih) => Id.map(n => n + f(x), ih) >> Id.map(n => sum(tail, g) + n, same(x)), xs)
+}
+
+fn indicator(b: Bool) -> Nat { if b { one } else { zero } }
+fn add_bit(n: Nat, b: Bool) -> (n + indicator(b) ~= (if b { next(n) } else { n })) {
+    match b { Bool.True {} => refl(next(n)), Bool.False {} => refl(n) }
+}
+
+pub fn sum_indicator[A: Type@<0>](xs: List[A], p: A -> Bool) -> (sum(xs, x => indicator(p(x))) ~= count(xs, p)) {
+    List.induct[A](ys => sum(ys, x => indicator(p(x))) ~= count(ys, p), refl(zero),
+        (x, tail, ih) => Id.map(n => n + indicator(p(x)), ih) >> add_bit(count(tail, p), p(x)), xs)
+}
+
+fn take(b: Bool, n: Nat) -> Nat { if b { next(n) } else { n } }
+fn commute(a: Nat, b: Nat, lit: Bool) -> (take(lit, a + b) ~= a + take(lit, b)) {
+    match lit { Bool.True {} => refl(next(a + b)), Bool.False {} => refl(a + b) }
+}
+
+fn count_append[A: Type@<0>](
+    xs: List[A], ys: List[A], p: A -> Bool
+) -> (count(List.append(xs, ys), p) ~= count(ys, p) + count(xs, p)) {
+    List.induct[A](zs => count(List.append(zs, ys), p) ~= count(ys, p) + count(zs, p),
+        refl(count(ys, p)),
+        (x, tail, ih) => {
+            Id.map(n => take(p(x), n), ih) >> commute(count(ys, p), count(tail, p), p(x))
+        }, xs)
+}
+
+fn pairs[A: Type@<0>, B: Type@<0>](xs: List[A], ys: List[B]) -> List[Pair[A, B]] {
+    List.induct[A](_ => List[Pair[A, B]], [],
+        (x, _, tail) => List.append(image(ys, y => pair(x, y)), tail), xs)
+}
+
+fn count_pairs[A: Type@<0>, B: Type@<0>](
+    xs: List[A], ys: List[B], p: Pair[A, B] -> Bool
+) -> (count(pairs(xs, ys), p) ~= sum(xs, x => count(ys, y => p(pair(x, y))))) {
+    let row = (x: A) => count(ys, y => p(pair(x, y)));
+    List.induct[A](zs => count(pairs(zs, ys), p) ~= sum(zs, row), refl(zero),
+        (x, tail, ih) => {
+            let f = (y: B) => pair(x, y);
+            let cells = image(ys, f);
+            count_append(cells, pairs(tail, ys), p) >>
+                Id.map(n => n + count(cells, p), ih) >>
+                Id.map(n => sum(tail, row) + n, count_image(ys, f, p))
+        }, xs)
+}
+
+fn no_hits[A: Type@<0>](
+    xs: List[A], p: A -> Bool, miss: (x: A) -> (p(x) ~= false)
+) -> (count(xs, p) ~= zero) {
+    List.induct[A](ys => count(ys, p) ~= zero, refl(zero),
+        (x, tail, ih) => Id.map(b => take(b, count(tail, p)), miss(x)) >> ih, xs)
+}
+
+# 矩形中只有一格亮。只看目标所在列，就能认出唯一亮行。
+fn row_count[A: Type@<0>, B: Type@<0>](
+    ys: Enumeration[B], j: Pair[A, B], p: Pair[A, B] -> Bool,
+    hit: p(j) ~= true, only: (i: Pair[A, B]) -> (p(i) ~= true) -> (i ~= j),
+    x: A, lit: Bool, known: p(pair(x, j.snd)) ~= lit
+) -> (count(ys.rows, y => p(pair(x, y))) ~= indicator(lit)) {
+    let test = (y: B) => p(pair(x, y));
+    match lit {
+        Bool.True {} => ys.once(j.snd, test, known, y => h =>
+            Id.map(i => i.snd, only(pair(x, y))(h))),
+        Bool.False {} => no_hits(ys.rows, test, y => off(test(y), h => {
+            let same = Id.map(i => i.fst, only(pair(x, y))(h));
+            Id.reverse(known) >> Id.map(a => p(pair(a, j.snd)), same) >> hit
+        }))
+    }
+}
+
+pub fn product[A: Type@<0>, B: Type@<0>](
+    xs: Enumeration[A], ys: Enumeration[B]
+) -> Enumeration[Pair[A, B]] {
+    Enumeration[Pair[A, B]] {
+        rows: pairs(xs.rows, ys.rows),
+        once: (j, p, hit, only) => {
+            let lit = (x: A) => p(pair(x, j.snd));
+            let tally = (x: A) => count(ys.rows, y => p(pair(x, y)));
+            let rows = same_sum(xs.rows, tally, x => indicator(lit(x)),
+                x => row_count(ys, j, p, hit, only, x, lit(x), refl(lit(x))));
+            let unique = xs.once(j.fst, lit, hit, x => h =>
+                Id.map(i => i.fst, only(pair(x, j.snd))(h)));
+            count_pairs(xs.rows, ys.rows, p) >> rows >> sum_indicator(xs.rows, lit) >> unique
+        }
+    }
+}
+
+fn test_count_product() -> Bool {
+    let rows = product(bits, bits).rows;
+    let lit = (p: Pair[Bool, Bool]) => if p.fst { true } else { p.snd };
+    if count(rows, lit) == next(next(one)) {
+        sum(rows, p => indicator(lit(p))) == count(rows, lit)
+    } else { false }
+}
+
+fn test_pull_swaps_labels() -> Bool {
+    let flip = (b: Bool) => if b { false } else { true };
+    let twice = (b: Bool) => Bool.induct(x => flip(flip(x)) ~= x, refl(false), refl(true), b);
+    let swap = Iso[Bool, Bool] { pack: flip, open: flip, restore: twice, total: twice };
+    match pull(swap, bits).rows {
+        List.Item { value: Bool.True {}, rest: List.Item { value: Bool.False {}, rest: List.Empty {} } } => true,
+        _ => false
+    }
+}
