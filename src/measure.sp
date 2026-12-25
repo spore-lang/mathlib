@@ -1,0 +1,188 @@
+import finite;
+
+infixr:30 ">>" = Id.compose;
+
+static zero = finite.zero;
+static next = finite.next;
+
+pub fn at_most(a: Nat, b: Nat) -> Type { (a <= b) ~= true }
+
+fn impossible[A: Type@<0>](p: false ~= true) -> A {
+    Id.transport[Bool, false, true](x => if x { A } else { Unit }, p, ())
+}
+
+pub fn reflexive(n: Nat) -> at_most(n, n) { Nat.induct(k => at_most(k, k), refl(true), (_, ih) => ih, n) }
+
+pub fn trans(a: Nat, b: Nat, c: Nat, ab: at_most(a, b), bc: at_most(b, c)) -> at_most(a, c) {
+    match a {
+        Nat.Zero {} => refl(true),
+        Nat.Succ { previous: let x } => match b {
+            Nat.Zero {} => impossible(ab),
+            Nat.Succ { previous: let y } => match c {
+                Nat.Zero {} => impossible(bc),
+                Nat.Succ { previous: let z } => trans(x, y, z, ab, bc)
+            }
+        }
+    }
+}
+
+pub fn grow(a: Nat, b: Nat, ab: at_most(a, b)) -> at_most(a, next(b)) {
+    match a {
+        Nat.Zero {} => refl(true),
+        Nat.Succ { previous: let x } => match b {
+            Nat.Zero {} => impossible(ab),
+            Nat.Succ { previous: let y } => grow(x, y, ab)
+        }
+    }
+}
+
+pub fn add_bound(a: Nat, b: Nat, c: Nat, d: Nat,
+    ab: at_most(a, b), cd: at_most(c, d)
+) -> at_most(a + c, b + d) {
+    match d {
+        Nat.Zero {} => match c { Nat.Zero {} => ab, Nat.Succ { ... } => impossible(cd) },
+        Nat.Succ { previous: let y } => match c {
+            Nat.Zero {} => grow(a, b + y, add_bound(a, b, zero, y, ab, refl(true))),
+            Nat.Succ { previous: let x } => add_bound(a, b, x, y, ab, cd)
+        }
+    }
+}
+
+pub fn sum_bound[A: Type@<0>](
+    xs: List[A], f: A -> Nat, g: A -> Nat, bound: (i: A) -> at_most(f(i), g(i))
+) -> at_most(finite.sum(xs, f), finite.sum(xs, g)) {
+    List.induct[A](ys => at_most(finite.sum(ys, f), finite.sum(ys, g)), refl(true),
+        (i, tail, ih) => add_bound(finite.sum(tail, f), finite.sum(tail, g), f(i), g(i), ih, bound(i)), xs)
+}
+
+fn step(n: Nat, k: Nat, yes: Bool) -> (
+    n * (if yes { next(k) } else { k }) ~= n * k + (if yes { n } else { zero })
+) {
+    match yes { Bool.True {} => refl(n * k + n), Bool.False {} => refl(n * k) }
+}
+
+pub fn weigh[A: Type@<0>](
+    xs: List[A], p: A -> Bool, n: Nat
+) -> (n * finite.count(xs, p) ~= finite.sum(xs, i => if p(i) { n } else { zero })) {
+    let f = (i: A) => if p(i) { n } else { zero };
+    List.induct[A](ys => n * finite.count(ys, p) ~= finite.sum(ys, f), refl(zero),
+        (i, tail, ih) => step(n, finite.count(tail, p), p(i)) >> Id.map(x => x + f(i), ih), xs)
+}
+
+fn zero_left(n: Nat) -> (zero + n ~= n) {
+    Nat.induct(k => zero + k ~= k, refl(zero), (_, ih) => Id.map(next, ih), n)
+}
+
+fn single(n: Nat, m: Nat, lit: Bool, only: (lit ~= true) -> (n ~= m)) -> at_most(if lit { n } else { zero }, m) {
+    match lit {
+        Bool.False {} => refl(true),
+        Bool.True {} => Id.map(x => n <= x, Id.reverse(only(refl(true)))) >> reflexive(n)
+    }
+}
+
+# 只需要一个恰好出现一次的目标，不要求其余元素可比较。
+pub fn term_bound[A: Type@<0>](
+    xs: List[A], f: A -> Nat, j: A, p: A -> Bool,
+    once: finite.count(xs, p) ~= finite.one, only: (i: A) -> (p(i) ~= true) -> (i ~= j)
+) -> at_most(f(j), finite.sum(xs, f)) {
+    let n = f(j);
+    let g = (i: A) => if p(i) { n } else { zero };
+    let alone = Id.reverse(zero_left(n)) >> Id.map(k => n * k, Id.reverse(once)) >> weigh(xs, p, n);
+    Id.map(x => x <= finite.sum(xs, f), alone) >>
+        sum_bound(xs, g, f, i => single(n, f(i), p(i), h => Id.map(f, Id.reverse(only(i)(h)))))
+}
+
+pub fn below_zero(n: Nat, h: at_most(n, zero)) -> (n ~= zero) {
+    match n { Nat.Zero {} => refl(zero), Nat.Succ { ... } => impossible(h) }
+}
+
+pub fn is_zero(n: Nat) -> Bool { n <= zero }
+
+pub fn next_left(a: Nat, b: Nat) -> (next(a) + b ~= next(a + b)) {
+    Nat.induct(k => next(a) + k ~= next(a + k), refl(next(a)), (_, ih) => Id.map(next, ih), b)
+}
+
+fn flip(a: Nat, b: Nat, no: (a <= b) ~= false) -> at_most(b, a) {
+    match b {
+        Nat.Zero {} => refl(true),
+        Nat.Succ { previous: let y } => match a {
+            Nat.Zero {} => impossible(Id.reverse(no)),
+            Nat.Succ { previous: let x } => flip(x, y, no)
+        }
+    }
+}
+
+pub fn scale(n: Nat, a: Nat, b: Nat, h: at_most(a, b)) -> at_most(a * n, b * n) {
+    Nat.induct(k => at_most(a * k, b * k), refl(true),
+        (k, ih) => add_bound(a * k, b * k, a, b, ih, h), n)
+}
+
+# 把平均值不等式交叉相乘，不需要除法。seed 也参与比较；要选表内项时传入表中元素。
+pub type Choice[A: Type@<0>, xs: List[A], f: A -> Nat] {
+    pub field item: A;
+    pub erased field bound: at_most(f(item) * finite.size(xs), finite.sum(xs, f));
+}
+
+fn choose[A: Type@<0>](
+    i: A, tail: List[A], f: A -> Nat, rest: Choice[A, tail, f],
+    take: Bool, decision: (f(i) <= f(rest.item)) ~= take
+) -> Choice[A, List[A].Item { value: i, rest: tail }, f] {
+    let xs = List[A].Item { value: i, rest: tail };
+    let n = finite.size(tail);
+    let s = finite.sum(tail, f);
+    let r = f(rest.item);
+    match take {
+        Bool.True {} => Choice[A, xs, f] {
+            item: i,
+            bound: add_bound(f(i) * n, s, f(i), f(i),
+                trans(f(i) * n, r * n, s, scale(n, f(i), r, decision), rest.bound), reflexive(f(i)))
+        },
+        Bool.False {} => Choice[A, xs, f] {
+            item: rest.item,
+            bound: add_bound(r * n, s, r, f(i), rest.bound, flip(f(i), r, decision))
+        }
+    }
+}
+
+pub fn below_average[A: Type@<0>](seed: A, xs: List[A], f: A -> Nat) -> Choice[A, xs, f] {
+    List.induct[A](ys => Choice[A, ys, f],
+        Choice[A, [], f] { item: seed, bound: refl(true) },
+        (i, tail, rest) => {
+            let take = f(i) <= f(rest.item);
+            choose(i, tail, f, rest, take, refl(take))
+        }, xs)
+}
+
+fn charge(n: Nat, kept: Nat, cost: Nat, w: Nat, ih: at_most(n, kept + cost)) -> at_most(
+    next(n), (if is_zero(w) { next(kept) } else { kept }) + (cost + w)
+) {
+    match w {
+        Nat.Zero {} => Id.map(x => next(n) <= x, next_left(kept, cost)) >> ih,
+        Nat.Succ { previous: let k } => {
+            let more = add_bound(cost, cost, zero, k, reflexive(cost), refl(true));
+            trans(n, kept + cost, kept + (cost + k), ih, add_bound(kept, kept, cost, cost + k, reflexive(kept), more))
+        }
+    }
+}
+
+pub fn zero_budget[A: Type@<0>](xs: List[A], f: A -> Nat) -> at_most(
+    finite.size(xs), finite.count(xs, i => is_zero(f(i))) + finite.sum(xs, f)
+) {
+    let keep = (i: A) => is_zero(f(i));
+    List.induct[A](ys => at_most(finite.size(ys), finite.count(ys, keep) + finite.sum(ys, f)), refl(true),
+        (i, tail, ih) => charge(finite.size(tail), finite.count(tail, keep), finite.sum(tail, f), f(i), ih), xs)
+}
+
+fn test_below_average() -> Bool {
+    let a = finite.one;
+    let b = next(a);
+    let xs = [b, a, b];
+    let best = below_average(b, xs, n => n);
+    if best.item == a { best.item * finite.size(xs) <= finite.sum(xs, n => n) } else { false }
+}
+
+fn test_zero_budget() -> Bool {
+    let weights: List[Nat] = [zero, finite.one, zero, next(finite.one)];
+    let kept = finite.count(weights, is_zero);
+    if kept == next(finite.one) { finite.size(weights) <= kept + finite.sum(weights, n => n) } else { false }
+}

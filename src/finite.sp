@@ -204,6 +204,31 @@ pub fn product[A: Type@<0>, B: Type@<0>](
     }
 }
 
+pub fn size[A: Type@<0>](xs: List[A]) -> Nat { count(xs, _ => true) }
+
+pub fn pull_size[A: Type@<0>, B: Type@<0>](
+    e: Iso[A, B], ys: Enumeration[B]
+) -> (size(pull(e, ys).rows) ~= size(ys.rows)) {
+    count_image(ys.rows, e.open, _ => true)
+}
+
+fn constant_sum[A: Type@<0>](xs: List[A], n: Nat) -> (sum(xs, _ => n) ~= n * size(xs)) {
+    List.induct[A](ys => sum(ys, _ => n) ~= n * size(ys), refl(zero),
+        (_, _, ih) => Id.map(k => k + n, ih), xs)
+}
+
+pub fn product_size[A: Type@<0>, B: Type@<0>](
+    xs: Enumeration[A], ys: Enumeration[B]
+) -> (size(product(xs, ys).rows) ~= size(ys.rows) * size(xs.rows)) {
+    count_pairs(xs.rows, ys.rows, _ => true) >> constant_sum(xs.rows, size(ys.rows))
+}
+
+fn test_product_sizes() -> Bool {
+    if size(product(unit, bits).rows) == next(one) {
+        size(product(empty, bits).rows) == zero
+    } else { false }
+}
+
 fn test_count_product() -> Bool {
     let rows = product(bits, bits).rows;
     let lit = (p: Pair[Bool, Bool]) => if p.fst { true } else { p.snd };

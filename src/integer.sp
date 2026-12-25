@@ -1,0 +1,132 @@
+# 取整数最低位。负数的构造参数 k 表示 -(k+1)。
+infixr:30 ">>" = Id.compose;
+
+fn flip(x: Bool) -> Bool { if x { false } else { true } }
+
+pub fn xor(a: Bool, b: Bool) -> Bool { if b { flip(a) } else { a } }
+
+fn cancel(a: Bool) -> (flip(flip(a)) ~= a) {
+    match a { Bool.True {} => refl(true), Bool.False {} => refl(false) }
+}
+
+fn flip_right(a: Bool, b: Bool) -> (flip(xor(a, b)) ~= xor(a, flip(b))) {
+    match b { Bool.True {} => cancel(a), Bool.False {} => refl(flip(a)) }
+}
+
+fn flip_both(a: Bool, b: Bool) -> (xor(a, b) ~= xor(flip(a), flip(b))) {
+    match b { Bool.True {} => refl(flip(a)), Bool.False {} => Id.reverse(cancel(a)) }
+}
+
+fn swap(a: Bool, b: Bool) -> (xor(a, b) ~= xor(b, a)) {
+    match a {
+        Bool.False {} => match b { Bool.False {} => refl(false), Bool.True {} => refl(true) },
+        Bool.True {} => match b { Bool.False {} => refl(true), Bool.True {} => refl(false) }
+    }
+}
+
+fn low(n: Nat) -> Bool { Nat.induct(_ => Bool, false, (_, b) => flip(b), n) }
+
+pub fn odd(x: Int) -> Bool {
+    Int.induct(_ => Bool, low, k => flip(low(k)), x)
+}
+
+fn sum(a: Nat, b: Nat) -> (low(a + b) ~= xor(low(a), low(b))) {
+    Nat.induct(k => low(a + k) ~= xor(low(a), low(k)), refl(low(a)),
+        (k, ih) => Id.map(flip, ih) >> flip_right(low(a), low(k)), b)
+}
+
+# 同时去掉正负各一单位，和不变，两者的最低位同时翻转。
+fn mixed(a: Nat, b: Nat) -> (
+    odd(Int.of_nat(a) + Int.neg_succ(b)) ~= xor(low(a), flip(low(b)))
+) {
+    match a {
+        Nat.Zero {} => Id.reverse(swap(false, flip(low(b)))),
+        Nat.Succ { previous: let m } => match b {
+            Nat.Zero {} => Id.reverse(cancel(low(m))),
+            Nat.Succ { previous: let k } => mixed(m, k) >> flip_both(low(m), flip(low(k)))
+        }
+    }
+}
+
+fn negatives(a: Nat, b: Nat) -> (
+    odd(Int.neg_succ(a) + Int.neg_succ(b)) ~= xor(flip(low(a)), flip(low(b)))
+) {
+    cancel(low(a + b)) >> sum(a, b) >> flip_both(low(a), low(b))
+}
+
+pub fn add(x: Int, y: Int) -> (odd(x + y) ~= xor(odd(x), odd(y))) {
+    Int.induct(a => odd(a + y) ~= xor(odd(a), odd(y)),
+        a => Int.induct(b => odd(Int.of_nat(a) + b) ~= xor(low(a), odd(b)),
+            b => sum(a, b), b => mixed(a, b), y),
+        a => Int.induct(b => odd(Int.neg_succ(a) + b) ~= xor(flip(low(a)), odd(b)),
+            b => mixed(b, a) >> swap(low(b), flip(low(a))), b => negatives(a, b), y),
+        x)
+}
+
+pub fn double(x: Int) -> (odd(x + x) ~= false) {
+    let same = (b: Bool) => Bool.induct(x => xor(x, x) ~= false, refl(false), refl(false), b);
+    add(x, x) >> same(odd(x))
+}
+
+fn next(n: Nat) -> Nat { Nat.Succ { previous: n } }
+
+pub fn magnitude(x: Int) -> Nat { Int.induct(_ => Nat, n => n, next, x) }
+
+pub fn square(x: Int) -> Nat { magnitude(x) * magnitude(x) }
+
+pub fn period(n: Nat) -> (odd(Int.of_nat(next(next(n)))) ~= odd(Int.of_nat(n))) {
+    cancel(low(n))
+}
+
+fn nonzero[A: Type@<0>](n: Nat, h: next(n) ~= Nat.Zero {}) -> A {
+    Id.transport[Nat, next(n), Nat.Zero {}](
+        x => match x { Nat.Zero {} => A, Nat.Succ { ... } => Unit }, h, ())
+}
+
+pub fn square_zero(x: Int, h: square(x) ~= Nat.Zero {}) -> (x ~= 0) {
+    Int.induct(y => (square(y) ~= Nat.Zero {}) -> (y ~= 0),
+        n => match n {
+            Nat.Zero {} => _ => refl(0),
+            Nat.Succ { previous: let k } => p => nonzero(next(k) * k + k, p)
+        },
+        k => p => nonzero(next(k) * k + k, p),
+        x)(h)
+}
+
+fn opposite(x: Int) -> (odd(Int.negate(x)) ~= odd(x)) {
+    Int.induct(y => odd(Int.negate(y)) ~= odd(y),
+        n => match n {
+            Nat.Zero {} => refl(false),
+            Nat.Succ { previous: let k } => refl(flip(low(k)))
+        },
+        k => refl(flip(low(k))), x)
+}
+
+fn toggle(a: Bool, b: Bool) -> (
+    xor(if a { b } else { false }, b) ~= (if flip(a) { b } else { false })
+) {
+    match a {
+        Bool.True {} => match b { Bool.True {} => refl(false), Bool.False {} => refl(false) },
+        Bool.False {} => match b { Bool.True {} => refl(true), Bool.False {} => refl(false) }
+    }
+}
+
+fn positive_product(n: Nat, y: Int) -> (
+    odd(Int.of_nat(n) * y) ~= (if low(n) { odd(y) } else { false })
+) {
+    Nat.induct(k => odd(Int.of_nat(k) * y) ~= (if low(k) { odd(y) } else { false }),
+        refl(false), (k, ih) =>
+            add(Int.of_nat(k) * y, y) >> Id.map(b => xor(b, odd(y)), ih) >> toggle(low(k), odd(y)), n)
+}
+
+pub fn product(x: Int, y: Int) -> (odd(x * y) ~= (if odd(x) { odd(y) } else { false })) {
+    Int.induct(z => odd(z * y) ~= (if odd(z) { odd(y) } else { false }),
+        n => positive_product(n, y),
+        k => opposite(Int.of_nat(next(k)) * y) >> positive_product(next(k), y), x)
+}
+
+fn test_negative_square() -> Bool { Int.of_nat(square(-3)) == 9 }
+
+fn test_signed_sums() -> Bool {
+    if odd(-3 + 2) { if odd(-3 + -5) { false } else { odd(4 + -7) } } else { false }
+}
