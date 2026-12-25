@@ -1,9 +1,6 @@
 [global]
-# 中文讲义中的公式、表格和源码链接不按固定列宽折行。
+# 中文文档不按固定列宽折行。
 disable = ["MD013"]
-
-[MD033]
-allowed-elements = ["details", "summary"]
 
 [per-file-ignores]
 ".github/pull_request_template.md" = ["MD041"]
