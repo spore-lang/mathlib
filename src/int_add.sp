@@ -1,3 +1,5 @@
+@doc.module("The additive group of signed integers, including sums that cross zero.")
+
 import finite;
 import measure;
 import monoid;
@@ -7,6 +9,7 @@ infixr:30 ">>" = Id.compose;
 static next = finite.next;
 static zero = finite.zero;
 
+## Exchanges the summands in an integer sum, including summands of opposite signs.
 pub fn comm(x: Int, y: Int) -> (x + y ~= y + x) {
     Int.induct(a => a + y ~= y + a,
         a => Int.induct(b => Int.of_nat(a) + b ~= b + Int.of_nat(a),
@@ -16,10 +19,12 @@ pub fn comm(x: Int, y: Int) -> (x + y ~= y + x) {
             b => Id.map(k => Int.neg_succ(next(k)), measure.swap(a, b)), y), x)
 }
 
+## Adding zero on the right leaves the integer unchanged.
 pub fn zero_right(x: Int) -> (x + 0 ~= x) {
     Int.induct(a => a + 0 ~= a, n => refl(Int.of_nat(n)), k => refl(Int.neg_succ(k)), x)
 }
 
+## Adding zero on the left leaves the integer unchanged.
 pub fn zero_left(x: Int) -> (0 + x ~= x) { comm(0, x) >> zero_right(x) }
 
 # 异号相加时，消去一对正负单位不会改变和。先处理增加正项的情形。
@@ -35,6 +40,7 @@ fn mixed(a: Nat, b: Nat) -> (
     }
 }
 
+## Moves the final increment in `(x + y) + 1` onto the second summand.
 pub fn add_one(x: Int, y: Int) -> ((x + y) + 1 ~= x + (y + 1)) {
     Int.induct(a => (a + y) + 1 ~= a + (y + 1),
         a => Int.induct(b => (Int.of_nat(a) + b) + 1 ~= Int.of_nat(a) + (b + 1),
@@ -74,6 +80,8 @@ fn back(x: Int, y: Int, z: Int, ih: (x + y) + (z + 1) ~= x + (y + (z + 1))) -> (
     unstep((x + y) + z, x + (y + z), add_one(x + y, z) >> ih >> Id.reverse(advance(x, y, z)))
 }
 
+## Reassociates an integer sum. The proof starts at zero and steps up for nonnegative `z`
+## or down for negative `z`.
 pub fn assoc(x: Int, y: Int, z: Int) -> ((x + y) + z ~= x + (y + z)) {
     let base = zero_right(x + y) >> Id.map(a => x + a, Id.reverse(zero_right(y)));
     let law = (a: Int) => (x + y) + a ~= x + (y + a);
@@ -85,6 +93,7 @@ pub fn assoc(x: Int, y: Int, z: Int) -> ((x + y) + z ~= x + (y + z)) {
             (k, ih) => back(x, y, Int.neg_succ(next(k)), ih), n), z)
 }
 
+## Integer addition as a monoid with identity zero. Use `comm` when reordering terms.
 pub static addition = monoid.Monoid[Int] {
     unit: 0, join: Int.add, left: zero_left, right: zero_right, assoc: assoc
 };
@@ -93,12 +102,14 @@ fn cancel(n: Nat) -> (Int.of_nat(next(n)) + Int.neg_succ(n) ~= 0) {
     Nat.induct(k => Int.of_nat(next(k)) + Int.neg_succ(k) ~= 0, refl(0), (_, ih) => ih, n)
 }
 
+## Adding `Int.negate(x)` to `x` gives zero.
 pub fn inverse(x: Int) -> (x + Int.negate(x) ~= 0) {
     Int.induct(a => a + Int.negate(a) ~= 0,
         n => match n { Nat.Zero {} => refl(0), Nat.Succ { previous: let k } => cancel(k) },
         cancel, x)
 }
 
+## Supplies the additive inverses for `addition` using integer negation.
 pub static opposites = monoid.Inverses[Int, addition] {
     inv: Int.negate, left: x => comm(Int.negate(x), x) >> inverse(x)
 };

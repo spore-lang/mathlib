@@ -1,0 +1,57 @@
+format = 1
+language = "zh-Hans"
+module = "int_add"
+
+[[entry]]
+kind = "module"
+name = "int_add"
+based_on = "v1:sha256:ddd9c871d0d4ba03e27ceb9497cd2e64de1b34fd6bbde4d735f058bee0d9f39d"
+text = "有符号整数的加法群，涵盖相加时跨过零的情形。"
+
+[[entry]]
+kind = "fn"
+name = "int_add.comm"
+based_on = "v1:sha256:2f09f88dc445a33dc0e0843a8d38f0e962b1446de33439777635a8ab4e9915bb"
+text = "交换整数加法中的两个加数，异号时也成立。"
+
+[[entry]]
+kind = "fn"
+name = "int_add.zero_right"
+based_on = "v1:sha256:daca5a4f92a445a456fe793d03cff44c91625fb6866fc804caa67a6ac3316077"
+text = "在整数右侧加零，原数不变。"
+
+[[entry]]
+kind = "fn"
+name = "int_add.zero_left"
+based_on = "v1:sha256:e38842f562eba8addafc6769ec82c5eb9336083de4914b5ee129095a3df272da"
+text = "在整数左侧加零，原数不变。"
+
+[[entry]]
+kind = "fn"
+name = "int_add.add_one"
+based_on = "v1:sha256:6428a3831a3bca1258f37439c00ce66907eb0a3961a5105caac0b1e928a218b7"
+text = "将 `(x + y) + 1` 中最后的加一移到第二个加数上。"
+
+[[entry]]
+kind = "fn"
+name = "int_add.assoc"
+based_on = "v1:sha256:6d595306f035d6c23e8f2426d98dad62272c3922b96e46e7abf3e72e703427f1"
+text = "证明整数加法的结合律。`z` 非负时从零向上归纳，`z` 为负时从零反向递推。"
+
+[[entry]]
+kind = "static"
+name = "int_add.addition"
+based_on = "v1:sha256:44e969e6659668ce4156af96e58cc8a142b8a232efe5cf5f93d53bcac359b969"
+text = "以零为单位元的整数加法幺半群。需要换序时使用 `comm`。"
+
+[[entry]]
+kind = "fn"
+name = "int_add.inverse"
+based_on = "v1:sha256:404bbf9fcbf2cdf6076447f3e0846a58a82c19fedd547bbfbb9d95ddca4e0be5"
+text = "`x` 加上它的相反数 `Int.negate(x)` 得到零。"
+
+[[entry]]
+kind = "static"
+name = "int_add.opposites"
+based_on = "v1:sha256:960d10e2332809da7ede4ec2ff9fb3bd735f99ac47c27fa1385b98b1ffa366da"
+text = "用整数取负运算给出 `addition` 的加法逆元。"

@@ -21,6 +21,20 @@ mise run test
 
 [测试应用](tests/consumer/src/main.sp)通过路径依赖导入库，使用测试目录里的最小控制台平台，不需要另行检出其他仓库。新增公共模块时，在应用中用公开接口完成一个具体计算或证明，确认其他包可以使用它。
 
+## 双语 API 文档
+
+在模块开头用 `@doc.module("…")` 写英文概要，在每个公开声明（含字段）前用 `##` 说明用途、前提和边界。
+[文档配置](src/docs.toml)指定英文为源语言，简体中文译文按模块放在 `src/locales/zh-Hans/<模块名>.toml`，例如 [fold](src/locales/zh-Hans/fold.toml)。
+
+```sh
+mise exec -- spore doc --stdlib src -f review
+mise exec -- spore doc --stdlib src -l zh-Hans -f report
+mise run check
+```
+
+从 `review` 输出中按 `kind:name` 找到对应条目。核对英文、签名和译文后再更新 `based_on`，保留行内代码和链接目标。
+`report` 显示翻译状态；`check` 通过 `prek` 严格检查源文档和译文，缺失或过期都会报错。
+
 ## 数学内容
 
 1. 说清命题、定义域和前提，区分已经检查的结论与引用的外部定理。不要添加公理或占位符来消除证明义务。

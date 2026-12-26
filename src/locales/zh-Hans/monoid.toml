@@ -1,0 +1,153 @@
+format = 1
+language = "zh-Hans"
+module = "monoid"
+
+[[entry]]
+kind = "module"
+name = "monoid"
+based_on = "v1:sha256:12f2a3de1f17cbe5132d5f657e927db256c5bce2100a298dee0d6dc4eeb5891f"
+text = "幺半群、同态与逆元。交换律是单独的假设。"
+
+[[entry]]
+kind = "type"
+name = "monoid.Monoid"
+based_on = "v1:sha256:19488e318714eaf0edfddc750eacc49aa2f083f97080349661a05ee8e2a075b0"
+text = "`A` 上满足结合律且有双侧单位元的运算，不要求因子可交换。"
+
+[[entry]]
+kind = "field"
+name = "monoid.Monoid.unit"
+based_on = "v1:sha256:0a03d403093c20e3528b73746cc69848b70240b3442f36e0d7257250b07867ab"
+text = "单位元，也是空积的值。"
+
+[[entry]]
+kind = "field"
+name = "monoid.Monoid.join"
+based_on = "v1:sha256:db12e4f50978d3c7bfedf003e339020f9c0b02267796d9fa63d44f28baacaff1"
+text = "按给定顺序合并两个元素。"
+
+[[entry]]
+kind = "field"
+name = "monoid.Monoid.left"
+based_on = "v1:sha256:b6a559980ae11972d1dc68e61e663ecf06fbbb8cfc2c4da47a4b54118a621460"
+text = "单位元在左侧时，右侧的元素不变。"
+
+[[entry]]
+kind = "field"
+name = "monoid.Monoid.right"
+based_on = "v1:sha256:56c16b17ac01fbe600d781812bb2635061a1fd571cb82c1141b988cffa47a5bd"
+text = "单位元在右侧时，左侧的元素不变。"
+
+[[entry]]
+kind = "field"
+name = "monoid.Monoid.assoc"
+based_on = "v1:sha256:496a68c6614013a7a7870d6c7403ec933fe607637b3759660e7befa614eb655e"
+text = "改变三个因子的括号位置，不改变它们的顺序。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.Commutative"
+based_on = "v1:sha256:100ef0ec1305fa016b8f5bd5b1aa58bb46912a4217fb173c9afab98044a55e88"
+text = "交换 `m.join` 的任意两个操作数不改变结果的定律。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.interchange"
+based_on = "v1:sha256:38a28b6858070fa8d071ba215fe21758557869afb2c6ad2a822290670ccd1f0a"
+text = "在两对因子的乘积中交换中间的 `b` 和 `c`。这一步需要交换律。"
+
+[[entry]]
+kind = "type"
+name = "monoid.Hom"
+based_on = "v1:sha256:4d597c0282ac109c766c48617409e9bb5577bcd0706d9ac457208d8527aea4df"
+text = "从幺半群 `m` 到幺半群 `n` 的映射，保持单位元和二元运算。"
+
+[[entry]]
+kind = "field"
+name = "monoid.Hom.apply"
+based_on = "v1:sha256:0e99c95f774cfd41c15e3eeea4d968e5207bbbef437699c2a332c9d322d1e440"
+text = "将源幺半群中的元素映到目标幺半群。"
+
+[[entry]]
+kind = "field"
+name = "monoid.Hom.unit"
+based_on = "v1:sha256:8369511d9a46a00e87a31a5f0a0b29c7ddf2f4210a731ee3d96f28a3b25141ac"
+text = "源单位元映到目标单位元，因此空积也得到保持。"
+
+[[entry]]
+kind = "field"
+name = "monoid.Hom.join"
+based_on = "v1:sha256:ac8bd3a2e6eb75c832cd605220b355cae961933ae194aabda497db82a0fb938e"
+text = "乘积的像等于各因子的像按原顺序相乘。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.identity"
+based_on = "v1:sha256:4ba9291eab71826635ff74e6daca0e29b9dcc90781e1a610714e86dbfb686049"
+text = "使 `m` 中每个元素保持不变的恒等同态。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.compose"
+based_on = "v1:sha256:bad54425c3b027124d1d344eccb023f600194bd443303039d592d7e1eb644cb4"
+text = "复合同态，先应用 `f`，再应用 `g`。"
+
+[[entry]]
+kind = "type"
+name = "monoid.Inverses"
+based_on = "v1:sha256:359386751ce0b0bc80c534eea77f201940662ff2007aa596369b0fd11a98bdd3"
+text = "为 `m` 中每个元素指定左逆元。另一侧的逆元律由 `right_inverse` 推出。"
+
+[[entry]]
+kind = "field"
+name = "monoid.Inverses.inv"
+based_on = "v1:sha256:20570b9d09ca1cba98ad44810073b585883b1dc5641f8f53ebf766a4b25fb969"
+text = "返回为该元素指定的逆元。"
+
+[[entry]]
+kind = "field"
+name = "monoid.Inverses.left"
+based_on = "v1:sha256:acec7e88cb21240401544d76b50dcb7b4eafb044bf2842a22907ae68f4ceae6b"
+text = "在 `x` 左侧乘上 `inv(x)`，得到单位元。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.cancel_left"
+based_on = "v1:sha256:9697cdba24c19ffb2c0bff9e93119e93b14f7c2cfdb1d4dc7dfe8d6ffb112479"
+text = "利用逆元消去公共左因子 `x`，不需要交换因子。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.right_inverse"
+based_on = "v1:sha256:090d0da9b3d18ae2a4ffe98fbba333d1cae9b26032b8eb3623b130a1aadaf463"
+text = "证明指定的左逆元也是右逆元。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.cancel_right"
+based_on = "v1:sha256:1283c7b3b57f7c883f636f51f1a5815ecc36e0229019059637797279c6cd92a8"
+text = "用推导出的右逆元律消去公共右因子 `x`。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.inverse_unique"
+based_on = "v1:sha256:1d3f4945f3816aef139b76bcd5e2820fd7f00b64b0672723e3797896514142a0"
+text = "证明 `x` 的任意右逆元 `y` 都等于为 `x` 指定的逆元。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.inverse_inverse"
+based_on = "v1:sha256:50841358b4ad518978f6cba3035054ba1cbf2151bd4c37cd38cbd41306d56922"
+text = "连续两次取逆元得到原元素。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.map_inverse"
+based_on = "v1:sha256:c1afe7f30529800bde0e54ce9c8270341291337617225f7220b2ab6b9e76308d"
+text = "群之间的幺半群同态自动保持逆元，无需额外假设。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.lists"
+based_on = "v1:sha256:bfc53b433276e52f4cd51eb688f3b95508395c428eca7a441448b98773fe3350"
+text = "以拼接为运算、以 `[]` 为单位元的列表幺半群。一般不能交换拼接顺序。"

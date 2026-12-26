@@ -1,24 +1,32 @@
+@doc.module("Decidable equality for basic types, pairs, lists, and types related by an isomorphism.")
+
 import finite;
 
 infixr:30 ">>" = Id.compose;
 
-## 带证据的相等测试。单靠 (A, A) -> Bool 不能把命中转换成等式。
+## A Boolean equality test on `A` with proofs that equal inputs pass and every match gives an equality.
 pub type Decidable[A: Type@<0>] {
+    ## Tests two values for equality.
     pub field same: (A, A) -> Bool;
+    ## Every value matches itself.
     pub field diagonal: (x: A) -> (same(x, x) ~= true);
+    ## Turns a successful test into a proof of `x ~= y`.
     pub field reflects: (x: A, y: A) -> (same(x, y) ~= true) -> (x ~= y);
 }
 
+## Turns a proof of `x ~= y` into a successful test. This is the converse of `Decidable.reflects`.
 pub fn of_equal[A: Type@<0>](d: Decidable[A], x: A, y: A, h: x ~= y) -> (d.same(x, y) ~= true) {
     Id.map(t => d.same(t, y), h) >> d.diagonal(y)
 }
 
+## Equality on `Empty`, where there are no values to compare.
 pub static empty = Decidable[Empty] {
     same: (x, _) => match x {},
     diagonal: x => match x {},
     reflects: (x, _) => match x {}
 };
 
+## Equality on `Unit`. Every pair of inputs matches.
 pub static unit = Decidable[Unit] {
     same: (_, _) => true, diagonal: _ => refl(true),
     reflects: (x, y) => _ => match x { Unit {} => match y { Unit {} => refl(()) } }
@@ -28,6 +36,7 @@ fn same_bit(x: Bool, y: Bool) -> Bool {
     if x { y } else { if y { false } else { true } }
 }
 
+## Boolean equality: two bits match exactly when they have the same truth value.
 pub static bits = Decidable[Bool] {
     same: same_bit,
     diagonal: x => match x { Bool.True {} => refl(true), Bool.False {} => refl(true) },
@@ -57,12 +66,14 @@ fn same_nat(x: Nat, y: Nat, h: Nat.same(x, y) ~= true) -> (x ~= y) {
     }
 }
 
+## Decides equality of natural numbers using `Nat.same`.
 pub static naturals = Decidable[Nat] {
     same: Nat.same,
     diagonal: x => Nat.induct(n => Nat.same(n, n) ~= true, refl(true), (_, ih) => ih, x),
     reflects: (x, y) => h => same_nat(x, y, h)
 };
 
+## Decides equality using `Int.same`. Opposite signs never match.
 pub static integers = Decidable[Int] {
     same: Int.same,
     diagonal: x => Int.induct(z => Int.same(z, z) ~= true, naturals.diagonal, naturals.diagonal, x),
@@ -73,7 +84,7 @@ pub static integers = Decidable[Int] {
             _ => h => impossible(h), b => h => Id.map(Int.neg_succ, Id.reverse(same_nat(b, a, h))), y), x)
 };
 
-## 沿同构把目标类型的相等测试拉回源类型。
+## Compares values of `A` by comparing their images in `B` under the isomorphism `e`.
 pub fn pull[A: Type@<0>, B: Type@<0>](e: finite.Iso[A, B], d: Decidable[B]) -> Decidable[A] {
     Decidable[A] {
         same: (x, y) => d.same(e.pack(x), e.pack(y)),
@@ -90,6 +101,7 @@ fn split(x: Bool, y: Bool, hit: (if x { y } else { false }) ~= true) -> (: x ~= 
     }
 }
 
+## Two pairs match exactly when both corresponding components match.
 pub fn product[A: Type@<0>, B: Type@<0>](
     a: Decidable[A], b: Decidable[B]
 ) -> Decidable[finite.Pair[A, B]] {
@@ -133,7 +145,7 @@ fn list_equal[A: Type@<0>](
     }
 }
 
-## 逐项比较，长度、顺序和重复次数都参与判定。
+## Compares lists element by element. Both length and order matter; duplicates are not removed.
 pub fn lists[A: Type@<0>](d: Decidable[A]) -> Decidable[List[A]] {
     Decidable[List[A]] {
         same: (xs, ys) => same_list(d, xs, ys),

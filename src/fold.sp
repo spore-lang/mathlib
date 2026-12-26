@@ -1,3 +1,5 @@
+@doc.module("Ordered products in a monoid. Only laws that rearrange factors require commutativity.")
+
 import equality;
 import finite;
 import monoid;
@@ -5,11 +7,12 @@ import selection;
 
 infixr:30 ">>" = Id.compose;
 
-## 保留输入顺序和重复次数。空清单返回单位元。
+## Combines the values of `f` in list order, counting every occurrence. The empty product is `m.unit`.
 pub fn product[A: Type@<0>, M: Type@<0>](m: monoid.Monoid[M], xs: List[A], f: A -> M) -> M {
     List.induct[A](_ => M, m.unit, (x, _, rest) => m.join(f(x), rest), xs)
 }
 
+## Replaces the factors of an ordered product using pointwise equalities.
 pub fn congr[A: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], xs: List[A], f: A -> M, g: A -> M, same: (x: A) -> (f(x) ~= g(x))
 ) -> (product(m, xs, f) ~= product(m, xs, g)) {
@@ -18,6 +21,7 @@ pub fn congr[A: Type@<0>, M: Type@<0>](
             Id.map(v => m.join(v, product(m, tail, g)), same(x)), xs)
 }
 
+## A product of identity elements is the identity, regardless of list length.
 pub fn unit[A: Type@<0>, M: Type@<0>](m: monoid.Monoid[M], xs: List[A]) -> (
     product(m, xs, _ => m.unit) ~= m.unit
 ) {
@@ -25,7 +29,7 @@ pub fn unit[A: Type@<0>, M: Type@<0>](m: monoid.Monoid[M], xs: List[A]) -> (
         (_, _, ih) => Id.map(t => m.join(m.unit, t), ih) >> m.left(m.unit), xs)
 }
 
-## 前后两段可以分开求积，不要求交换律。
+## Splits a product at a list concatenation without reordering factors or assuming commutativity.
 pub fn append[A: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], xs: List[A], ys: List[A], f: A -> M
 ) -> (product(m, List.append(xs, ys), f) ~= m.join(product(m, xs, f), product(m, ys, f))) {
@@ -36,6 +40,7 @@ pub fn append[A: Type@<0>, M: Type@<0>](
             Id.reverse(m.assoc(f(x), product(m, tail, f), right)), xs)
 }
 
+## Taking the product of `g` over the image under `f` amounts to using `g(f(x))` on the original list.
 pub fn image[A: Type@<0>, B: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], xs: List[A], f: A -> B, g: B -> M
 ) -> (product(m, finite.image(xs, f), g) ~= product(m, xs, x => g(f(x)))) {
@@ -43,7 +48,7 @@ pub fn image[A: Type@<0>, B: Type@<0>, M: Type@<0>](
         refl(m.unit), (x, _, ih) => Id.map(t => m.join(g(f(x)), t), ih), xs)
 }
 
-## 同态把整段的积送到各项的像的积，包括空清单。
+## A monoid homomorphism preserves ordered products, including the empty product.
 pub fn map[
     A: Type@<0>, M: Type@<0>, N: Type@<0>, m: monoid.Monoid[M], n: monoid.Monoid[N]
 ](h: monoid.Hom[M, N, m, n], xs: List[A], f: A -> M) -> (
@@ -54,7 +59,7 @@ pub fn map[
             Id.map(t => n.join(h.apply(f(x)), t), ih), xs)
 }
 
-## 给定每个单元素的像，沿清单顺序唯一地延拓到拼接幺半群。
+## Extends `f` to a homomorphism from list concatenation to `m` by multiplying the images in order.
 pub fn extend[A: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], f: A -> M
 ) -> monoid.Hom[List[A], M, monoid.lists[A](), m] {
@@ -65,13 +70,15 @@ pub fn extend[A: Type@<0>, M: Type@<0>](
     }
 }
 
+## The extension applied to `[x]` returns `f(x)`.
 pub fn extend_single[A: Type@<0>, M: Type@<0>](m: monoid.Monoid[M], f: A -> M, x: A) -> (
     extend(m, f).apply([x]) ~= f(x)
 ) {
     m.right(f(x))
 }
 
-## 只要求单元素上的取值相同，得到每个输入上的等式，不假设函数外延性。
+## A homomorphism agreeing with `f` on singletons agrees with `extend` on each list.
+## This pointwise uniqueness does not require function extensionality.
 pub fn unique[A: Type@<0>, M: Type@<0>, m: monoid.Monoid[M]](
     f: A -> M, h: monoid.Hom[List[A], M, monoid.lists[A](), m],
     agrees: (x: A) -> (h.apply([x]) ~= f(x)), xs: List[A]
@@ -82,7 +89,8 @@ pub fn unique[A: Type@<0>, M: Type@<0>, m: monoid.Monoid[M]](
             Id.map(t => m.join(f(x), t), ih), xs)
 }
 
-## 逐项相乘与先分别求积再相乘等价，前提是可以交换中间两项。
+## In a commutative monoid, two products over the same list can be multiplied
+## by first multiplying corresponding factors, then taking a single product.
 pub fn pointwise[A: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], commute: monoid.Commutative(m), xs: List[A], f: A -> M, g: A -> M
 ) -> (m.join(product(m, xs, f), product(m, xs, g)) ~= product(m, xs, x => m.join(f(x), g(x)))) {
@@ -97,14 +105,16 @@ fn inner[A: Type@<0>, M: Type@<0>](m: monoid.Monoid[M], xs: List[A], f: A -> M) 
     List.fold_right[A, M]((x, rest) => m.join(f(x), rest), m.unit, xs)
 }
 
-## 先按行求积，再把各行的值按顺序相乘。行列都可以为空或含重复项。
+## Takes each row product over `ys`, then combines the rows in `xs` order.
+## Either list may be empty or contain repeats.
 pub fn rectangle[A: Type@<0>, B: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], xs: List[A], ys: List[B], f: (A, B) -> M
 ) -> M {
     product(m, xs, x => inner(m, ys, y => f(x, y)))
 }
 
-## 交换两层折叠会改变元素次序，因此需要交换律。
+## Switching from row order to column order preserves a commutative product.
+## No equality test on indices is needed.
 pub fn exchange[A: Type@<0>, B: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], commute: monoid.Commutative(m), xs: List[A], ys: List[B], f: (A, B) -> M
 ) -> (
@@ -117,7 +127,8 @@ pub fn exchange[A: Type@<0>, B: Type@<0>, M: Type@<0>](
             pointwise(m, commute, ys, y => f(x, y), y => inner(m, tail, z => f(z, y))), xs)
 }
 
-## 逐行证明结果即可替换整个矩形的行，无需函数外延性。
+## Replaces each row product by `g(x)` given a proof for every row `x`.
+## It suffices to compare row values, not the functions that compute them.
 pub fn rows[A: Type@<0>, B: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], xs: List[A], ys: List[B], f: (A, B) -> M, g: A -> M,
     same: (x: A) -> (product(m, ys, y => f(x, y)) ~= g(x))
@@ -132,7 +143,8 @@ fn skip[M: Type@<0>](m: monoid.Monoid[M], hit: Bool, x: M, t: M) -> (
 }
 
 # 单独归纳，避免 alpha.2 混合从不同证明传给 congr 的回调。
-## 允许逐项证明取值；不要求输入本身写成 if 表达式。
+## Rewrites a product as `selection.mix` when `term` gives the selected value on a hit
+## and the identity on a miss. A pointwise proof suffices, even for terms not written as a conditional.
 pub fn select_eq[A: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], xs: List[A], term: A -> M, f: A -> M, hit: A -> Bool,
     same: (x: A) -> (term(x) ~= (if hit(x) { f(x) } else { m.unit }))
@@ -143,7 +155,7 @@ pub fn select_eq[A: Type@<0>, M: Type@<0>](
             Id.map(a => m.join(a, picked(tail)), same(x)) >> skip(m, hit(x), f(x), picked(tail)), xs)
 }
 
-## 把没有选中的项换成单位元，恰好得到按条件累加的结果。
+## Replacing unselected factors by the identity has the same effect as skipping them in `selection.mix`.
 pub fn select[A: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], xs: List[A], f: A -> M, hit: A -> Bool
 ) -> (product(m, xs, x => if hit(x) { f(x) } else { m.unit }) ~= selection.mix(xs, selection.from_monoid(m), f, hit)) {
@@ -151,7 +163,8 @@ pub fn select[A: Type@<0>, M: Type@<0>](
     select_eq(m, xs, term, f, hit, x => refl(term(x)))
 }
 
-## 谓词只认出目标项时，直接从积中取回该项；不要求其他下标可比较。
+## If `p` singles out `j`, replacing all other factors by the identity gives `f(j)`.
+## No equality test between arbitrary indices is needed.
 pub fn single[A: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], xs: finite.Enumeration[A], f: A -> M, j: A, p: A -> Bool,
     hit: p(j) ~= true, only: (i: A) -> (p(i) ~= true) -> (i ~= j)

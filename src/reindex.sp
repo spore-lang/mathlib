@@ -1,3 +1,5 @@
+@doc.module("Regrouping finite products by multiplicity and changing indices along isomorphisms.")
+
 import equality;
 import finite;
 import fold;
@@ -17,7 +19,8 @@ fn iff(p: Bool, q: Bool, forward: (p ~= true) -> (q ~= true), reverse: (q ~= tru
     }
 }
 
-## 构造枚举时，只需验证每个值在相等测试下出现一次，无需逐个处理任意谓词。
+## Builds a `finite.Enumeration` by checking one equality test per value.
+## The caller need not prove the count separately for every identifying predicate.
 pub fn enumerate[A: Type@<0>](
     d: equality.Decidable[A], xs: List[A],
     once: (j: A) -> (finite.count(xs, i => d.same(i, j)) ~= finite.one)
@@ -34,7 +37,7 @@ pub fn enumerate[A: Type@<0>](
     }
 }
 
-## 单个值的贡献。未出现的值贡献单位元；不需要假设其他值出现了几次。
+## Combines one copy of `f(j)` for each occurrence of `j`. An absent value contributes the identity.
 pub fn bucket[A: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], d: equality.Decidable[A], xs: List[A], f: A -> M, j: A
 ) -> M {
@@ -42,7 +45,8 @@ pub fn bucket[A: Type@<0>, M: Type@<0>](
     selection.copies(selection.from_monoid(m), n, f(j))
 }
 
-## 原清单可重复也可漏项。按值分组，把 f(j) 累加对应次数；keys 只用来列举分组。
+## Regroups a commutative product by value, using one `bucket` per entry of `keys`.
+## Only `keys` must be a complete enumeration. The input `xs` may repeat or omit values.
 pub fn histogram[A: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], commute: monoid.Commutative(m), d: equality.Decidable[A],
     keys: finite.Enumeration[A], xs: List[A], f: A -> M
@@ -62,7 +66,8 @@ pub fn histogram[A: Type@<0>, M: Type@<0>](
         fold.rows(m, keys.rows, xs, (j, i) => entry(i, j), grouped, col)
 }
 
-## 两份清单只要每个值出现的次数相同，顺序就不影响交换幺半群的积。
+## Given an enumeration and decidable equality, two lists with the same multiplicity
+## for each value give equal commutative products. Equal lengths alone do not suffice.
 pub fn same_counts[A: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], commute: monoid.Commutative(m), d: equality.Decidable[A],
     keys: finite.Enumeration[A], xs: List[A], ys: List[A], f: A -> M,
@@ -75,7 +80,7 @@ pub fn same_counts[A: Type@<0>, M: Type@<0>](
         Id.reverse(histogram(m, commute, d, keys, ys, f))
 }
 
-## 同一类型的两份完整枚举，每个值都出现一次。
+## A commutative product is independent of the enumeration when equality on the index type is decidable.
 pub fn product[A: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], commute: monoid.Commutative(m), d: equality.Decidable[A],
     xs: finite.Enumeration[A], ys: finite.Enumeration[A], f: A -> M
@@ -85,7 +90,7 @@ pub fn product[A: Type@<0>, M: Type@<0>](
     same_counts(m, commute, d, ys, xs.rows, ys.rows, f, j => once(xs, j) >> Id.reverse(once(ys, j)))
 }
 
-## 同构换元，允许两端的枚举由调用者独立给出。
+## Changes indices along `e` in a commutative product. The two enumerations can be chosen independently.
 pub fn product_iso[A: Type@<0>, B: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], commute: monoid.Commutative(m), d: equality.Decidable[A],
     e: finite.Iso[A, B], xs: finite.Enumeration[A], ys: finite.Enumeration[B], f: B -> M
@@ -96,7 +101,8 @@ pub fn product_iso[A: Type@<0>, B: Type@<0>, M: Type@<0>](
         fold.congr(m, ys.rows, y => term(e.open(y)), f, y => Id.map(f, e.total(y)))
 }
 
-## finite.sum 计算 tail + f(x)，fold.product 则计算 f(x) + tail。
+## Relates `fold.product` for natural addition to `finite.sum`.
+## The former adds the current term on the left, the latter on the right.
 pub fn fold_sum[A: Type@<0>](xs: List[A], f: A -> Nat) -> (
     fold.product(measure.addition, xs, f) ~= finite.sum(xs, f)
 ) {
@@ -104,12 +110,14 @@ pub fn fold_sum[A: Type@<0>](xs: List[A], f: A -> Nat) -> (
         (x, tail, ih) => Id.map(t => f(x) + t, ih) >> measure.swap(f(x), finite.sum(tail, f)), xs)
 }
 
+## Natural-number weights have the same sum on any two enumerations of a type with decidable equality.
 pub fn sum[A: Type@<0>](
     d: equality.Decidable[A], xs: finite.Enumeration[A], ys: finite.Enumeration[A], f: A -> Nat
 ) -> (finite.sum(xs.rows, f) ~= finite.sum(ys.rows, f)) {
     Id.reverse(fold_sum(xs.rows, f)) >> product(measure.addition, measure.swap, d, xs, ys, f) >> fold_sum(ys.rows, f)
 }
 
+## Sums a weight on the target enumeration by applying `e.pack` before weighing each source index.
 pub fn sum_iso[A: Type@<0>, B: Type@<0>](
     d: equality.Decidable[A], e: finite.Iso[A, B], xs: finite.Enumeration[A], ys: finite.Enumeration[B], f: B -> Nat
 ) -> (finite.sum(xs.rows, x => f(e.pack(x))) ~= finite.sum(ys.rows, f)) {
@@ -117,6 +125,7 @@ pub fn sum_iso[A: Type@<0>, B: Type@<0>](
         product_iso(measure.addition, measure.swap, d, e, xs, ys, f) >> fold_sum(ys.rows, f)
 }
 
+## A Boolean test has the same number of matches on any two enumerations with decidable index equality.
 pub fn count[A: Type@<0>](
     d: equality.Decidable[A], xs: finite.Enumeration[A], ys: finite.Enumeration[A], p: A -> Bool
 ) -> (finite.count(xs.rows, p) ~= finite.count(ys.rows, p)) {
@@ -125,12 +134,14 @@ pub fn count[A: Type@<0>](
         finite.sum_indicator(ys.rows, p)
 }
 
+## Any two enumerations of the same type with decidable equality have the same length.
 pub fn size[A: Type@<0>](
     d: equality.Decidable[A], xs: finite.Enumeration[A], ys: finite.Enumeration[A]
 ) -> (finite.size(xs.rows) ~= finite.size(ys.rows)) {
     count(d, xs, ys, _ => true)
 }
 
+## Isomorphic types have equally long enumerations given decidable equality on the source type.
 pub fn size_iso[A: Type@<0>, B: Type@<0>](
     d: equality.Decidable[A], e: finite.Iso[A, B], xs: finite.Enumeration[A], ys: finite.Enumeration[B]
 ) -> (finite.size(xs.rows) ~= finite.size(ys.rows)) {

@@ -80,6 +80,17 @@ fn sum_order(weight: Bool -> Nat) -> (
 
 [独立应用](tests/consumer/src/main.sp)还用 `vector.dot_reindex` 证明点积不依赖枚举顺序，用 `matrix.reindex_sq` 证明行列分别沿同构换名后，矩形矩阵的平方和不变。它们保留所有坐标，不是删去某些行或列。
 
+## 查询双语文档
+
+在仓库根目录用 `spore doc` 按限定名查询签名和说明。例如，比较两份列表的积时，`reindex.same_counts` 要求每个值的出现次数相同，仅有列表长度相同并不够。
+
+```sh
+mise exec -- spore doc --stdlib src -l en reindex.same_counts
+mise exec -- spore doc --stdlib src -l zh-Hans reindex.same_counts
+```
+
+同样可以查询模块（如 `fold`）或字段（如 `measure.Choice.listed`）。
+
 ## 开发
 
 ```sh
