@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   test:
-    name: Spore tests and execution
+    name: Spore module tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

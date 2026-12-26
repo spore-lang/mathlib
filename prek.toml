@@ -69,17 +69,10 @@ hooks = [
   {
     id = "mathlib",
     name = "Check Spore formatting and proofs",
-    entry = "mise exec -- sh verify.sh --check",
+    entry = "mise run proofs",
     language = "system",
-    files = '^(src/.*\.sp|verify\.sh|mise\.toml|mise\.lock)$',
+    files = '^(src/.*\.sp|spore\.toml|mise\.toml|mise\.lock)$',
     pass_filenames = false,
-  },
-  {
-    id = "shellcheck",
-    name = "ShellCheck",
-    entry = "mise exec -- shellcheck",
-    language = "system",
-    types = ["shell"],
   },
   {
     id = "lychee",
