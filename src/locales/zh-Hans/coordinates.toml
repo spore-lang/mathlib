@@ -118,6 +118,12 @@ text = "两个线性映射若在所有基向量上相同，则逐点相等。不
 
 [[entry]]
 kind = "fn"
+name = "coordinates.lift_dual"
+based_on = "v1:sha256:cf87b151b2c0c8a7b8cf0d76e3fa52a6098c7bd9e489eea5444082cbb940a90e"
+text = "对偶族中的每个向量各选一个原像，就在源半模里得到一个对偶族。将 `f` 与坐标读取映射复合即可，无需线性截面，也无需给出其他向量的原像。"
+
+[[entry]]
+kind = "fn"
 name = "coordinates.map_dual"
 based_on = "v1:sha256:afe103bd24ca435c2142bb769299e9bbaee7a6a031ce17009fdc16e4b0649818"
 text = "用带有线性左逆的线性映射搬运对偶族。读取目标向量的坐标时先应用 `g`，无需右逆。"

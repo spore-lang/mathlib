@@ -16,6 +16,8 @@ import power;
 import ring;
 import semimodule;
 import semiring;
+import span;
+import submodule;
 
 infixr:30 ">>" = Id.compose;
 
@@ -183,6 +185,19 @@ pub fn dual_le_generators[I: Type@<0>, J: Type@<0>, R: Type@<0>](
             Id.map(d.coord(j).apply, expand(i)) >> d.delta(i, j))
 }
 
+## A dual family in the range of a linear map is no larger than any finite generating family
+## of its source. Only the chosen vectors need preimages; the map need not be surjective.
+pub fn dual_le_range_generators[I: Type@<0>, J: Type@<0>, R: Type@<0>](
+    r: ring.Ring[R], comm: monoid.Commutative(r.base.mul), distinct: (r.base.mul.unit ~= r.base.add.unit) -> Empty,
+    m: semimodule.Left[R, r.base], n: semimodule.Left[R, r.base], f: linear_map.Map[R, r.base, m, n],
+    d: coordinates.Dual[I, R, r.base, n], inside: (i: I) -> submodule.range(f).contains(d.vector(i)),
+    xs: finite.Enumeration[J], v: J -> m.V, spans: span.Spans(m, xs, v)
+) -> measure.at_most(finite.size(d.indices.rows), finite.size(xs.rows)) {
+    let lifted = coordinates.lift_dual(d, f, i => inside(i).input, i => inside(i).reaches);
+    dual_le_generators(r, comm, distinct, m, lifted, xs.rows, v,
+        (i, j) => spans(inside(i).input).coeff(j), i => spans(inside(i).input).expands)
+}
+
 ## A dual family cannot have more vectors than a finite basis of the same module.
 ## The family need not span. Its coordinate readers give a left inverse on coefficients.
 pub fn dual_le_basis[I: Type@<0>, J: Type@<0>, R: Type@<0>](
@@ -192,6 +207,20 @@ pub fn dual_le_basis[I: Type@<0>, J: Type@<0>, R: Type@<0>](
 ) -> measure.at_most(finite.size(d.indices.rows), finite.size(b.dual.indices.rows)) {
     dual_le_generators(r, comm, distinct, m, d, b.dual.indices.rows, b.dual.vector,
         (i, k) => b.dual.coord(k).apply(d.vector(i)), i => b.expand(d.vector(i)))
+}
+
+## A surjective map between modules with finite bases cannot increase dimension.
+## Surjectivity supplies a preimage for each target vector, not necessarily a linear section.
+pub fn surjective_bound[I: Type@<0>, J: Type@<0>, R: Type@<0>](
+    r: ring.Ring[R], comm: monoid.Commutative(r.base.mul), distinct: (r.base.mul.unit ~= r.base.add.unit) -> Empty,
+    m: semimodule.Left[R, r.base], n: semimodule.Left[R, r.base], f: linear_map.Map[R, r.base, m, n],
+    onto: (y: n.V) -> submodule.range(f).contains(y),
+    source: coordinates.Basis[I, R, r.base, m], target: coordinates.Basis[J, R, r.base, n]
+) -> measure.at_most(finite.size(target.dual.indices.rows), finite.size(source.dual.indices.rows)) {
+    let d = target.dual;
+    let hit = (j: J) => onto(d.vector(j));
+    let lifted = coordinates.lift_dual(d, f, j => hit(j).input, j => hit(j).reaches);
+    dual_le_basis(r, comm, distinct, m, lifted, source)
 }
 
 ## Finite bases of the same module over a nontrivial commutative ring have equal natural-number sizes.

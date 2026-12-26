@@ -28,9 +28,21 @@ text = "只要清单中的向量能表示对偶族 `d` 的每个向量，清单�
 
 [[entry]]
 kind = "fn"
+name = "dimension.dual_le_range_generators"
+based_on = "v1:sha256:93fdada1141c52afb4156098fc4475b989058858b5f04708c2f52fe066d15322"
+text = "线性映射的值域里，一个对偶族的大小不超过源模任意有限生成族的大小。只需为选定的向量给出原像，不要求映射满射。"
+
+[[entry]]
+kind = "fn"
 name = "dimension.dual_le_basis"
 based_on = "v1:sha256:1771e3f4d878acc9f8e6384a10c1742ac920ed465832978712c296048492034f"
 text = "同一模中，对偶族的向量数不超过任一组有限基的向量数。对偶族无需张成整个模。它的坐标读取映射给出了系数合成的左逆。"
+
+[[entry]]
+kind = "fn"
+name = "dimension.surjective_bound"
+based_on = "v1:sha256:d0182f4b8cee9758b87d2d3d207b4d2fc7a559025990d7b07258fabebfd0a739"
+text = "已知源模和目标模各有一组有限基时，满射线性映射不会增大维数。满射性为每个目标向量给出一个原像，不要求选取原像的函数是线性的。"
 
 [[entry]]
 kind = "fn"

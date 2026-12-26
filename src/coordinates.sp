@@ -131,6 +131,22 @@ pub fn ext[
     extend_unique(b, target, f, agrees, x) >> Id.reverse(extend_unique(b, target, g, i => refl(target(i)), x))
 }
 
+## Chosen preimages of a dual family form a dual family in the source.
+## Compose the readers with `f`; no linear section or other preimages are required.
+pub fn lift_dual[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R],
+    m: semimodule.Left[R, s], n: semimodule.Left[R, s]
+](
+    d: Dual[I, R, s, n], f: linear_map.Map[R, s, m, n], v: I -> m.V,
+    reaches: (i: I) -> (f.apply(v(i)) ~= d.vector(i))
+) -> Dual[I, R, s, m] {
+    Dual[I, R, s, m] {
+        indices: d.indices, equal: d.equal, vector: v,
+        coord: j => linear_map.compose(d.coord(j), f),
+        delta: (i, j) => Id.map(d.coord(j).apply, reaches(i)) >> d.delta(i, j)
+    }
+}
+
 ## Maps a dual family by a linear injection with a specified linear left inverse.
 ## To read a coordinate of a target vector, apply `g` first. No right inverse is required.
 pub fn map_dual[
@@ -140,11 +156,7 @@ pub fn map_dual[
     d: Dual[I, R, s, m], f: linear_map.Map[R, s, m, n], g: linear_map.Map[R, s, n, m],
     left: (x: m.V) -> (g.apply(f.apply(x)) ~= x)
 ) -> Dual[I, R, s, n] {
-    Dual[I, R, s, n] {
-        indices: d.indices, equal: d.equal, vector: i => f.apply(d.vector(i)),
-        coord: j => linear_map.compose(d.coord(j), g),
-        delta: (i, j) => Id.map(d.coord(j).apply, left(d.vector(i))) >> d.delta(i, j)
-    }
+    lift_dual(d, g, i => f.apply(d.vector(i)), i => left(d.vector(i)))
 }
 
 ## Transports a basis using a pair of mutually inverse linear maps.
