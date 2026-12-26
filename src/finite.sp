@@ -23,7 +23,7 @@ pub type Iso[A: Type@<0>, B: Type@<0>] {
     pub field total: (b: B) -> (pack(open(b)) ~= b);
 }
 
-pub static zero = Nat.Zero {};
+pub static zero: Nat = Nat.Zero {};
 pub fn next(n: Nat) -> Nat { Nat.Succ { previous: n } }
 pub static one = next(zero);
 
@@ -212,7 +212,20 @@ pub fn pull_size[A: Type@<0>, B: Type@<0>](
     count_image(ys.rows, e.open, _ => true)
 }
 
-fn constant_sum[A: Type@<0>](xs: List[A], n: Nat) -> (sum(xs, _ => n) ~= n * size(xs)) {
+pub fn sum_image[A: Type@<0>, B: Type@<0>](
+    xs: List[A], f: A -> B, weight: B -> Nat
+) -> (sum(image(xs, f), weight) ~= sum(xs, x => weight(f(x)))) {
+    List.induct[A](ys => sum(image(ys, f), weight) ~= sum(ys, x => weight(f(x))), refl(zero),
+        (x, _, ih) => Id.map(n => n + weight(f(x)), ih), xs)
+}
+
+pub fn sum_pull[A: Type@<0>, B: Type@<0>](
+    e: Iso[A, B], ys: Enumeration[B], weight: A -> Nat
+) -> (sum(pull(e, ys).rows, weight) ~= sum(ys.rows, y => weight(e.open(y)))) {
+    sum_image(ys.rows, e.open, weight)
+}
+
+pub fn constant_sum[A: Type@<0>](xs: List[A], n: Nat) -> (sum(xs, _ => n) ~= n * size(xs)) {
     List.induct[A](ys => sum(ys, _ => n) ~= n * size(ys), refl(zero),
         (_, _, ih) => Id.map(k => k + n, ih), xs)
 }
@@ -221,6 +234,28 @@ pub fn product_size[A: Type@<0>, B: Type@<0>](
     xs: Enumeration[A], ys: Enumeration[B]
 ) -> (size(product(xs, ys).rows) ~= size(ys.rows) * size(xs.rows)) {
     count_pairs(xs.rows, ys.rows, _ => true) >> constant_sum(xs.rows, size(ys.rows))
+}
+
+# 用前后两段定位一次出现，不需要可判定相等，也不假设元素只出现一次。
+pub type Member[A: Type@<0>, xs: List[A], item: A] {
+    pub field before: List[A];
+    pub field after: List[A];
+    pub field split: xs ~= List.append(before, List[A].Item { value: item, rest: after });
+}
+
+pub fn here[A: Type@<0>](x: A, tail: List[A]) -> Member[A, List[A].Item { value: x, rest: tail }, x] {
+    let xs = List[A].Item { value: x, rest: tail };
+    Member[A, xs, x] { before: [], after: tail, split: refl(xs) }
+}
+
+pub fn later[A: Type@<0>, tail: List[A], x: A](
+    y: A, h: Member[A, tail, x]
+) -> Member[A, List[A].Item { value: y, rest: tail }, x] {
+    Member[A, List[A].Item { value: y, rest: tail }, x] {
+        before: List[A].Item { value: y, rest: h.before },
+        after: h.after,
+        split: Id.map(xs => List[A].Item { value: y, rest: xs }, h.split)
+    }
 }
 
 fn test_product_sizes() -> Bool {
@@ -235,6 +270,11 @@ fn test_count_product() -> Bool {
     if count(rows, lit) == next(next(one)) {
         sum(rows, p => indicator(lit(p))) == count(rows, lit)
     } else { false }
+}
+
+fn test_image_preserves_multiplicity() -> Bool {
+    let xs = image(bits.rows, _ => one);
+    sum(xs, n => n) == next(one)
 }
 
 fn test_pull_swaps_labels() -> Bool {

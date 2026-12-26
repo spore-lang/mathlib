@@ -117,15 +117,16 @@ pub fn scale(n: Nat, a: Nat, b: Nat, h: at_most(a, b)) -> at_most(a * n, b * n) 
         (k, ih) => add_bound(a * k, b * k, a, b, ih, h), n)
 }
 
-# 把平均值不等式交叉相乘，不需要除法。seed 也参与比较；要选表内项时传入表中元素。
+# 用交叉相乘表达平均值界。只有空表才允许返回表外的备用值。
 pub type Choice[A: Type@<0>, xs: List[A], f: A -> Nat] {
     pub field item: A;
     pub erased field bound: at_most(f(item) * finite.size(xs), finite.sum(xs, f));
+    pub erased field listed: (is_zero(finite.size(xs)) ~= false) -> finite.Member[A, xs, item];
 }
 
 fn choose[A: Type@<0>](
     i: A, tail: List[A], f: A -> Nat, rest: Choice[A, tail, f],
-    take: Bool, decision: (f(i) <= f(rest.item)) ~= take
+    nonempty: is_zero(finite.size(tail)) ~= false, take: Bool, decision: (f(i) <= f(rest.item)) ~= take
 ) -> Choice[A, List[A].Item { value: i, rest: tail }, f] {
     let xs = List[A].Item { value: i, rest: tail };
     let n = finite.size(tail);
@@ -134,23 +135,36 @@ fn choose[A: Type@<0>](
     match take {
         Bool.True {} => Choice[A, xs, f] {
             item: i,
+            listed: _ => finite.here(i, tail),
             bound: add_bound(f(i) * n, s, f(i), f(i),
                 trans(f(i) * n, r * n, s, scale(n, f(i), r, decision), rest.bound), reflexive(f(i)))
         },
         Bool.False {} => Choice[A, xs, f] {
             item: rest.item,
+            listed: _ => finite.later(i, rest.listed(nonempty)),
             bound: add_bound(r * n, s, r, f(i), rest.bound, flip(f(i), r, decision))
         }
     }
 }
 
-pub fn below_average[A: Type@<0>](seed: A, xs: List[A], f: A -> Nat) -> Choice[A, xs, f] {
-    List.induct[A](ys => Choice[A, ys, f],
-        Choice[A, [], f] { item: seed, bound: refl(true) },
-        (i, tail, rest) => {
+fn prepend[A: Type@<0>](
+    i: A, tail: List[A], f: A -> Nat, rest: Choice[A, tail, f]
+) -> Choice[A, List[A].Item { value: i, rest: tail }, f] {
+    match tail {
+        List.Empty {} => Choice[A, [i], f] {
+            item: i, listed: _ => finite.here(i, []), bound: reflexive(zero + f(i))
+        },
+        List.Item { ... } => {
             let take = f(i) <= f(rest.item);
-            choose(i, tail, f, rest, take, refl(take))
-        }, xs)
+            choose(i, tail, f, rest, refl(false), take, refl(take))
+        }
+    }
+}
+
+pub fn below_average[A: Type@<0>](fallback: A, xs: List[A], f: A -> Nat) -> Choice[A, xs, f] {
+    List.induct[A](ys => Choice[A, ys, f],
+        Choice[A, [], f] { item: fallback, bound: refl(true), listed: h => impossible(Id.reverse(h)) },
+        (i, tail, rest) => prepend(i, tail, f, rest), xs)
 }
 
 fn charge(n: Nat, kept: Nat, cost: Nat, w: Nat, ih: at_most(n, kept + cost)) -> at_most(
@@ -210,8 +224,16 @@ fn test_below_average() -> Bool {
     let a = finite.one;
     let b = next(a);
     let xs = [b, a, b];
-    let best = below_average(b, xs, n => n);
+    let best = below_average(zero, xs, n => n);
     if best.item == a { best.item * finite.size(xs) <= finite.sum(xs, n => n) } else { false }
+}
+
+fn test_empty_average() -> Bool {
+    below_average(finite.one, [], n => n).item == finite.one
+}
+
+fn test_singleton_average() -> Bool {
+    below_average(zero, [finite.one], n => n).item == finite.one
 }
 
 fn test_zero_budget() -> Bool {

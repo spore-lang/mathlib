@@ -34,6 +34,18 @@ pub fn frobenius_sq[A: Type@<0>, B: Type@<0>](rows: List[A], cols: List[B], matr
     accumulate(cols, weights(rows, matrix))
 }
 
+pub fn column_formula[A: Type@<0>, B: Type@<0>](rows: List[A], matrix: (A, B) -> Int, j: B) -> (
+    column_sq(rows, matrix, j) ~= finite.sum(rows, i => integer.square(matrix(i, j)))
+) {
+    Id.reverse(accumulate_sum(rows, squared(matrix, j)))
+}
+
+pub fn frobenius_formula[A: Type@<0>, B: Type@<0>](rows: List[A], cols: List[B], matrix: (A, B) -> Int) -> (
+    frobenius_sq(rows, cols, matrix) ~= finite.sum(cols, j => column_sq(rows, matrix, j))
+) {
+    Id.reverse(accumulate_sum(cols, weights(rows, matrix)))
+}
+
 pub fn zero_entry[A: Type@<0>, B: Type@<0>](
     rows: List[A], matrix: (A, B) -> Int, j: B, zero: measure.is_zero(column_sq(rows, matrix, j)) ~= true,
     i: A, p: A -> Bool, once: finite.count(rows, p) ~= finite.one, only: (x: A) -> (p(x) ~= true) -> (x ~= i)
@@ -41,7 +53,7 @@ pub fn zero_entry[A: Type@<0>, B: Type@<0>](
     let weight = squared(matrix, j);
     let bound = measure.term_bound(rows, weight, i, p, once, only);
     let limited = Id.transport[Nat, column_sq(rows, matrix, j), finite.sum(rows, weight)](
-        n => measure.at_most(n, finite.zero), Id.reverse(accumulate_sum(rows, weight)), zero);
+        n => measure.at_most(n, finite.zero), column_formula(rows, matrix, j), zero);
     let tiny = measure.trans(weight(i), finite.sum(rows, weight), finite.zero, bound, limited);
     integer.square_zero(matrix(i, j), measure.below_zero(weight(i), tiny))
 }
@@ -56,7 +68,7 @@ pub fn column_bound[A: Type@<0>, B: Type@<0>](rows: List[A], cols: List[B], matr
     let weight = weights(rows, matrix);
     Id.transport[Nat, finite.sum(cols, weight), frobenius_sq(rows, cols, matrix)](
         e => measure.at_most(finite.size(cols), zero_columns(rows, cols, matrix) + e),
-        accumulate_sum(cols, weight), measure.zero_budget(cols, weight))
+        Id.reverse(frobenius_formula(rows, cols, matrix)), measure.zero_budget(cols, weight))
 }
 
 pub fn indicator[A: Type@<0>, B: Type@<0>](p: (A, B) -> Bool) -> (A, B) -> Int {
@@ -68,7 +80,7 @@ fn indicator_column[A: Type@<0>, B: Type@<0>](rows: List[A], p: (A, B) -> Bool, 
 ) {
     let weight = squared(indicator(p), j);
     let lit = (i: A) => if p(i, j) { finite.one } else { finite.zero };
-    Id.reverse(accumulate_sum(rows, weight)) >>
+    column_formula(rows, indicator(p), j) >>
         finite.same_sum(rows, weight, lit, i => integer.square_bit(p(i, j))) >>
         finite.sum_indicator(rows, i => p(i, j))
 }
@@ -91,6 +103,12 @@ pub fn one_per_column[A: Type@<0>, B: Type@<0>](
 fn test_signed_off_diagonal_energy() -> Bool {
     let noise = (i: Bool, j: Bool) => if i { if j { 0 } else { 2 } } else { if j { -3 } else { 0 } };
     Int.of_nat(frobenius_sq(finite.bits.rows, finite.bits.rows, noise)) == 13
+}
+
+fn test_empty_axes() -> Bool {
+    let m = (_: Bool, _: Unit) => -3;
+    let cols = finite.unit.rows;
+    if zero_columns([], cols, m) == finite.one { frobenius_sq(finite.bits.rows, [], m) == finite.zero } else { false }
 }
 
 fn test_rectangular_columns() -> Bool {

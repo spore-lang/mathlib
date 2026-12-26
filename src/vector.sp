@@ -47,6 +47,10 @@ pub fn halve[A: Type@<0>](
         }, rows)
 }
 
+fn test_empty_dot() -> Bool {
+    dot[Bool]([], _ => 2, _ => -3) == 0
+}
+
 fn test_signed_dot() -> Bool {
     let z = (i: Bool) => if i { -3 } else { 2 };
     let v = (i: Bool) => if i { 5 } else { -4 };

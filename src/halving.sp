@@ -168,6 +168,10 @@ fn test_halve_signed() -> Bool {
     if half(-6) == -3 { if half(8) == 4 { half(0) == 0 } else { false } } else { false }
 }
 
+fn test_half_rounds_toward_zero() -> Bool {
+    if half(-3) == -1 { half(3) == 1 } else { false }
+}
+
 fn test_shift_product() -> Bool {
     if shift(-3 * 5) == -30 { shift(-3 * -5) == -3 * shift(-5) } else { false }
 }
