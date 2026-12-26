@@ -47,7 +47,7 @@ fn det_shear[R: Type@<0>](r: ring.Ring[R], comm: monoid.Commutative(r.base.mul),
         s.add.right(s.mul.unit)
 }
 
-fn shear[R: Type@<0>](s: semiring.Semiring[R], a: R) -> (
+pub fn shear[R: Type@<0>](s: semiring.Semiring[R], a: R) -> (
     linear_map.Map[R, s, semimodule.plane(s), semimodule.plane(s)]
 ) {
     let m = semimodule.regular(s);

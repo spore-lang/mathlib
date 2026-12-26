@@ -82,6 +82,12 @@ text = "用 `Int.of_nat` 将自然数嵌入整数，保持加法和乘法。"
 
 [[entry]]
 kind = "fn"
+name = "ring.nat_cast_injective"
+based_on = "v1:sha256:c653d3f6abeaf36e9690983ff81c4a33dde6bd1b07f61958b55e296751ba2fd8"
+text = "从自然数到整数环的映射是单射。对两边分别取绝对值即可恢复原来的自然数。"
+
+[[entry]]
+kind = "fn"
 name = "ring.cast"
 based_on = "v1:sha256:9274771e31d4259de9a6c7c55368d250d08dfcec7a455aa4788008ac93e2da9a"
 text = "用一的整数倍将整数映入任意环，负数对应相反数。"

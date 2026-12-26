@@ -1,6 +1,7 @@
 @doc.module("Rings, subtraction, the signed integer ring, and canonical maps out of it.")
 
 import int_add;
+import integer;
 import measure;
 import monoid;
 import power;
@@ -100,6 +101,13 @@ pub static of_nat = semiring.Hom[Nat, Int, semiring.naturals, integers.base] {
         power.map(inclusion, x, y) >> int_comm(Int.of_nat(y), Int.of_nat(x))
     }
 };
+
+## Natural casts into the integer ring are injective. Taking magnitudes recovers both inputs.
+pub fn nat_cast_injective(
+    a: Nat, b: Nat, same: semiring.cast(integers.base).apply(a) ~= semiring.cast(integers.base).apply(b)
+) -> (a ~= b) {
+    Id.map(integer.magnitude, semiring.cast_unique(of_nat, a) >> same >> Id.reverse(semiring.cast_unique(of_nat, b)))
+}
 
 ## Maps integers into any ring by adding or subtracting copies of one.
 pub fn cast[A: Type@<0>](r: Ring[A]) -> semiring.Hom[Int, A, integers.base, r.base] {

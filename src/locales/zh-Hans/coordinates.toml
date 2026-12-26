@@ -88,6 +88,12 @@ text = "把任意向量的坐标重新组合，得到原向量。"
 
 [[entry]]
 kind = "fn"
+name = "coordinates.eq_of_coord"
+based_on = "v1:sha256:168656a0b5f7464a4194347166d77733652c2997cd2eee2813acee58097a3691"
+text = "相对于一组基的坐标可以区分任意两个不同向量。只需对每个下标分别证明坐标相等。"
+
+[[entry]]
+kind = "fn"
 name = "coordinates.extend"
 based_on = "v1:sha256:6affadfa76089af4fb4ef46e3eb7830ed91b1a29d33f725defb851fad18de68a"
 text = "构造线性映射，将列出的向量分别送到给定目标。存在性只需对偶族；要保证在整个源半模上唯一，还需要张成性。"
@@ -109,6 +115,24 @@ kind = "fn"
 name = "coordinates.ext"
 based_on = "v1:sha256:a752727b275be81c691e80f13380df0c00c65e85859c03a1fa07615d70231333"
 text = "两个线性映射若在所有基向量上相同，则逐点相等。不需要函数外延性。"
+
+[[entry]]
+kind = "fn"
+name = "coordinates.map_dual"
+based_on = "v1:sha256:afe103bd24ca435c2142bb769299e9bbaee7a6a031ce17009fdc16e4b0649818"
+text = "用带有线性左逆的线性映射搬运对偶族。读取目标向量的坐标时先应用 `g`，无需右逆。"
+
+[[entry]]
+kind = "fn"
+name = "coordinates.map_basis"
+based_on = "v1:sha256:48d5cb2e01fe3a24032479ae594448e8816b2c8a1ce1fb774dc0273669d46ca2"
+text = "用互逆的两个线性映射把一组基搬到目标半模中。右逆律保证搬运后的向量张成整个目标半模。"
+
+[[entry]]
+kind = "fn"
+name = "coordinates.regular"
+based_on = "v1:sha256:584cd47b1a40b955bbf4464d31505d49d752eeea5fff7774d46c89c95bd0ee81"
+text = "标量半模以乘法单位元为一组基，坐标映射为恒等映射。"
 
 [[entry]]
 kind = "fn"

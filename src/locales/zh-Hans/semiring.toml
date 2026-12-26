@@ -76,6 +76,12 @@ text = "右乘 `x` 给出的加法同态，无需交换因子。"
 
 [[entry]]
 kind = "fn"
+name = "semiring.mul_indicator"
+based_on = "v1:sha256:1e7b3d224d0bc9eec487620c89695b8928687d17ddf3acf001cce682df6a2084"
+text = "在标量右侧乘布尔指示值。条件满足时保留该标量，否则得到零。"
+
+[[entry]]
+kind = "fn"
 name = "semiring.two"
 based_on = "v1:sha256:34ee460fc8f8f864e3631f97298947f43e20b7fe28939ef5edb00fbb08c1147e"
 text = "两个一的和。在二元域等半环中，这个值可以等于零。"

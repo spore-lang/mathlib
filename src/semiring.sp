@@ -57,6 +57,13 @@ pub fn right[A: Type@<0>](s: Semiring[A], x: A) -> monoid.Hom[A, A, s.add, s.add
     }
 }
 
+## Multiplying on the right by a Boolean indicator keeps the scalar on a hit and gives zero otherwise.
+pub fn mul_indicator[R: Type@<0>](s: Semiring[R], a: R, hit: Bool) -> (
+    s.mul.join(a, if hit { s.mul.unit } else { s.add.unit }) ~= (if hit { a } else { s.add.unit })
+) {
+    match hit { Bool.True {} => s.mul.right(a), Bool.False {} => s.mul_zero(a) }
+}
+
 ## The sum of two copies of one. This may be zero, as in the two-element field.
 pub fn two[A: Type@<0>](s: Semiring[A]) -> A {
     s.add.join(s.mul.unit, s.mul.unit)

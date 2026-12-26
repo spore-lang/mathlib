@@ -33,12 +33,6 @@ pub fn synthesize[
     semimodule.combine(m, d.indices.rows, c, d.vector)
 }
 
-fn select[R: Type@<0>](s: semiring.Semiring[R], a: R, hit: Bool) -> (
-    s.mul.join(a, if hit { s.mul.unit } else { s.add.unit }) ~= (if hit { a } else { s.add.unit })
-) {
-    match hit { Bool.True {} => s.mul.right(a), Bool.False {} => s.mul_zero(a) }
-}
-
 ## Reading a synthesized vector recovers the original coefficient at any index.
 pub fn recover[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
     d: Dual[I, R, s, m], c: I -> R, j: I
@@ -48,7 +42,7 @@ pub fn recover[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.
     linear_map.map_combine(d.coord(j), d.indices.rows, c, d.vector) >>
         fold.congr(s.add, d.indices.rows, i => s.mul.join(c(i), read(i)),
             i => if test(i) { c(i) } else { s.add.unit },
-            i => Id.map(t => s.mul.join(c(i), t), d.delta(i, j)) >> select(s, c(i), test(i))) >>
+            i => Id.map(t => s.mul.join(c(i), t), d.delta(i, j)) >> semiring.mul_indicator(s, c(i), test(i))) >>
         fold.single(s.add, d.indices, c, j, test, d.equal.diagonal(j), i => d.equal.reflects(i, j))
 }
 
@@ -74,18 +68,28 @@ pub type Basis[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.
     pub field expand: (x: m.V) -> (synthesize(dual, i => dual.coord(i).apply(x)) ~= x);
 }
 
+## Coordinates with respect to a basis distinguish any two vectors.
+## Equality of the coordinates is checked one index at a time.
+pub fn eq_of_coord[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+    b: Basis[I, R, s, m], x: m.V, y: m.V, same: (i: I) -> (b.dual.coord(i).apply(x) ~= b.dual.coord(i).apply(y))
+) -> (x ~= y) {
+    let d = b.dual;
+    let term = (v: m.V) => (i: I) => m.scale(d.coord(i).apply(v), d.vector(i));
+    # This proof is used inside ext's fold.congr callback. Keep the inductions distinct on alpha.2.
+    let equal = List.induct[I](xs => fold.product(m.add, xs, term(x)) ~= fold.product(m.add, xs, term(y)),
+        refl(m.add.unit),
+        (i, tail, ih) => Id.map(t => m.add.join(term(x)(i), t), ih) >>
+            Id.map(a => m.add.join(m.scale(a, d.vector(i)), fold.product(m.add, tail, term(y))), same(i)),
+        d.indices.rows);
+    Id.reverse(b.expand(x)) >> equal >> b.expand(y)
+}
+
 ## Constructs a linear map sending the listed vectors to the prescribed targets.
 ## A dual family suffices for existence; uniqueness on the whole source needs spanning.
 pub fn extend[
     I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]
 ](d: Dual[I, R, s, m], n: semimodule.Left[R, s], target: I -> n.V) -> linear_map.Map[R, s, m, n] {
     linear_map.sum(d.indices.rows, i => linear_map.compose(linear_map.extend(n, target(i)), d.coord(i)))
-}
-
-fn weighted[R: Type@<0>, s: semiring.Semiring[R]](m: semimodule.Left[R, s], hit: Bool, v: m.V) -> (
-    m.scale(if hit { s.mul.unit } else { s.add.unit }, v) ~= (if hit { v } else { m.add.unit })
-) {
-    match hit { Bool.True {} => m.one(v), Bool.False {} => m.zero_scale(v) }
 }
 
 ## The extension takes each specified vector to its prescribed target.
@@ -97,7 +101,7 @@ pub fn extend_at[
     let test = (i: I) => d.equal.same(j, i);
     let term = (i: I) => n.scale(d.coord(i).apply(d.vector(j)), target(i));
     fold.congr(n.add, d.indices.rows, term, i => if test(i) { target(i) } else { n.add.unit },
-        i => Id.map(t => n.scale(t, target(i)), d.delta(j, i)) >> weighted(n, test(i), target(i))) >>
+        i => Id.map(t => n.scale(t, target(i)), d.delta(j, i)) >> semimodule.indicator_scale(n, test(i), target(i))) >>
         fold.single(n.add, d.indices, target, j, test, d.equal.diagonal(j),
             i => h => Id.reverse(d.equal.reflects(j, i)(h)))
 }
@@ -125,6 +129,53 @@ pub fn ext[
 ) -> (f.apply(x) ~= g.apply(x)) {
     let target = (i: I) => g.apply(b.dual.vector(i));
     extend_unique(b, target, f, agrees, x) >> Id.reverse(extend_unique(b, target, g, i => refl(target(i)), x))
+}
+
+## Maps a dual family by a linear injection with a specified linear left inverse.
+## To read a coordinate of a target vector, apply `g` first. No right inverse is required.
+pub fn map_dual[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R],
+    m: semimodule.Left[R, s], n: semimodule.Left[R, s]
+](
+    d: Dual[I, R, s, m], f: linear_map.Map[R, s, m, n], g: linear_map.Map[R, s, n, m],
+    left: (x: m.V) -> (g.apply(f.apply(x)) ~= x)
+) -> Dual[I, R, s, n] {
+    Dual[I, R, s, n] {
+        indices: d.indices, equal: d.equal, vector: i => f.apply(d.vector(i)),
+        coord: j => linear_map.compose(d.coord(j), g),
+        delta: (i, j) => Id.map(d.coord(j).apply, left(d.vector(i))) >> d.delta(i, j)
+    }
+}
+
+## Transports a basis using a pair of mutually inverse linear maps.
+## The right inverse law supplies the spanning proof on the target.
+pub fn map_basis[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R],
+    m: semimodule.Left[R, s], n: semimodule.Left[R, s]
+](
+    b: Basis[I, R, s, m], f: linear_map.Map[R, s, m, n], g: linear_map.Map[R, s, n, m],
+    left: (x: m.V) -> (g.apply(f.apply(x)) ~= x), right: (y: n.V) -> (f.apply(g.apply(y)) ~= y)
+) -> Basis[I, R, s, n] {
+    let d = b.dual;
+    Basis[I, R, s, n] {
+        dual: map_dual(d, f, g, left),
+        expand: y => {
+            let x = g.apply(y);
+            let coeff = (i: I) => d.coord(i).apply(x);
+            Id.reverse(linear_map.map_combine(f, d.indices.rows, coeff, d.vector)) >>
+                Id.map(f.apply, b.expand(x)) >> right(y)
+        }
+    }
+}
+
+## The scalar semimodule has the single basis vector one, with the identity as coordinate reader.
+pub fn regular[R: Type@<0>](s: semiring.Semiring[R]) -> Basis[Unit, R, s, semimodule.regular(s)] {
+    let m = semimodule.regular(s);
+    let d = Dual[Unit, R, s, m] {
+        indices: finite.unit, equal: equality.unit, vector: _ => s.mul.unit,
+        coord: _ => linear_map.identity(m), delta: (_, _) => refl(s.mul.unit)
+    };
+    Basis[Unit, R, s, m] { dual: d, expand: x => s.add.right(s.mul.join(x, s.mul.unit)) >> s.mul.right(x) }
 }
 
 fn axis[R: Type@<0>](s: semiring.Semiring[R], i: Bool) -> finite.Pair[R, R] {
