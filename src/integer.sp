@@ -125,6 +125,20 @@ pub fn product(x: Int, y: Int) -> (odd(x * y) ~= (if odd(x) { odd(y) } else { fa
         k => opposite(Int.of_nat(next(k)) * y) >> positive_product(next(k), y), x)
 }
 
+pub fn bit(x: Bool) -> Int { if x { 1 } else { 0 } }
+
+pub fn odd_bit(x: Bool) -> (odd(bit(x)) ~= x) {
+    match x { Bool.True {} => refl(true), Bool.False {} => refl(false) }
+}
+
+pub fn add_even(x: Int, y: Int, h: odd(y) ~= false) -> (odd(x + y) ~= odd(x)) {
+    add(x, y) >> Id.map(b => xor(odd(x), b), h)
+}
+
+pub fn square_bit(b: Bool) -> (square(bit(b)) ~= (if b { next(Nat.Zero {}) } else { Nat.Zero {} })) {
+    match b { Bool.False {} => refl(Nat.Zero {}), Bool.True {} => refl(next(Nat.Zero {})) }
+}
+
 fn test_negative_square() -> Bool { Int.of_nat(square(-3)) == 9 }
 
 fn test_signed_sums() -> Bool {

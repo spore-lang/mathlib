@@ -69,7 +69,7 @@ pub fn weigh[A: Type@<0>](
         (i, tail, ih) => step(n, finite.count(tail, p), p(i)) >> Id.map(x => x + f(i), ih), xs)
 }
 
-fn zero_left(n: Nat) -> (zero + n ~= n) {
+pub fn zero_left(n: Nat) -> (zero + n ~= n) {
     Nat.induct(k => zero + k ~= k, refl(zero), (_, ih) => Id.map(next, ih), n)
 }
 
@@ -171,6 +171,39 @@ pub fn zero_budget[A: Type@<0>](xs: List[A], f: A -> Nat) -> at_most(
     let keep = (i: A) => is_zero(f(i));
     List.induct[A](ys => at_most(finite.size(ys), finite.count(ys, keep) + finite.sum(ys, f)), refl(true),
         (i, tail, ih) => charge(finite.size(tail), finite.count(tail, keep), finite.sum(tail, f), f(i), ih), xs)
+}
+
+pub fn assoc(a: Nat, b: Nat, c: Nat) -> ((a + b) + c ~= a + (b + c)) {
+    Nat.induct(k => (a + b) + k ~= a + (b + k), refl(a + b),
+        (_, ih) => Id.map(next, ih), c)
+}
+
+pub fn swap(a: Nat, b: Nat) -> (a + b ~= b + a) {
+    Nat.induct(k => a + k ~= k + a, Id.reverse(zero_left(a)),
+        (k, ih) => Id.map(next, ih) >> Id.reverse(next_left(k, a)), b)
+}
+
+pub fn regroup(a: Nat, b: Nat, c: Nat, d: Nat) -> ((a + b) + (c + d) ~= (a + c) + (b + d)) {
+    let middle = Id.reverse(assoc(b, c, d)) >> Id.map(x => x + d, swap(b, c)) >> assoc(c, b, d);
+    assoc(a, b, c + d) >> Id.map(x => a + x, middle) >> Id.reverse(assoc(a, c, b + d))
+}
+
+pub fn sum_zero[A: Type@<0>](xs: List[A]) -> (finite.sum(xs, _ => zero) ~= zero) {
+    List.induct[A](ys => finite.sum(ys, _ => zero) ~= zero, refl(zero), (_, _, ih) => ih, xs)
+}
+
+pub fn sum_add[A: Type@<0>](
+    xs: List[A], f: A -> Nat, g: A -> Nat
+) -> (finite.sum(xs, f) + finite.sum(xs, g) ~= finite.sum(xs, x => f(x) + g(x))) {
+    List.induct[A](ys => finite.sum(ys, f) + finite.sum(ys, g) ~= finite.sum(ys, x => f(x) + g(x)),
+        refl(zero),
+        (x, tail, ih) => regroup(finite.sum(tail, f), f(x), finite.sum(tail, g), g(x)) >>
+            Id.map(n => n + (f(x) + g(x)), ih), xs)
+}
+
+pub fn distribute(a: Nat, b: Nat, n: Nat) -> ((a + b) * n ~= a * n + b * n) {
+    Nat.induct(k => (a + b) * k ~= a * k + b * k, refl(zero),
+        (k, ih) => Id.map(x => x + (a + b), ih) >> regroup(a * k, b * k, a, b), n)
 }
 
 fn test_below_average() -> Bool {
