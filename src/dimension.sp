@@ -335,6 +335,31 @@ pub fn injective_bound[I: Type@<0>, J: Type@<0>, R: Type@<0>](
     independent_le_basis(r, comm, distinct, n, d.equal, d.indices, i => f.apply(d.vector(i)), images, target)
 }
 
+## Inclusion bounds the size of a finite submodule basis by that of the larger submodule.
+## The ambient module need not have a basis.
+pub fn submodule_le[I: Type@<0>, J: Type@<0>, R: Type@<0>](
+    r: ring.Ring[R], comm: monoid.Commutative(r.base.mul), distinct: (r.base.mul.unit ~= r.base.add.unit) -> Empty,
+    m: semimodule.Left[R, r.base], p: submodule.Submodule[R, r.base, m], q: submodule.Submodule[R, r.base, m],
+    b: span.BasisOf[I, R, r.base, m, p], c: span.BasisOf[J, R, r.base, m, q], le: submodule.Included(p, q)
+) -> measure.at_most(finite.size(b.indices.rows), finite.size(c.indices.rows)) {
+    # Passing the expansion callback directly to elimination creates a false purity cycle on alpha.2.
+    let row = (i: I) => span.Expression[J, R, r.base, m, c.indices, c.vector, b.vector(i)];
+    let e = fold.tabulate(b.indices, b.equal, row, i => c.express(b.vector(i), le(b.vector(i))(b.member(i))));
+    independent_le_generators(r, comm, distinct, m, b.equal, b.indices, b.vector, b.independent,
+        c.indices.rows, c.vector, (i, j) => e(i).coeff(j), i => e(i).expands)
+}
+
+## Finite bases of the same submodule have equal sizes, even without global coordinate readers.
+pub fn submodule_size_eq[I: Type@<0>, J: Type@<0>, R: Type@<0>](
+    r: ring.Ring[R], comm: monoid.Commutative(r.base.mul), distinct: (r.base.mul.unit ~= r.base.add.unit) -> Empty,
+    m: semimodule.Left[R, r.base], p: submodule.Submodule[R, r.base, m],
+    b: span.BasisOf[I, R, r.base, m, p], c: span.BasisOf[J, R, r.base, m, p]
+) -> (finite.size(b.indices.rows) ~= finite.size(c.indices.rows)) {
+    measure.antisymm(finite.size(b.indices.rows), finite.size(c.indices.rows),
+        submodule_le(r, comm, distinct, m, p, p, b, c, _ => h => h),
+        submodule_le(r, comm, distinct, m, p, p, c, b, _ => h => h))
+}
+
 ## A list spanning the vectors of `d` has at least as many positions as this dual family.
 ## Only those expansions are needed, not a basis or even a spanning family for the whole module.
 ## Repeated indices are counted once per occurrence.

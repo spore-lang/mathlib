@@ -124,6 +124,12 @@ text = "逐项相等的向量族用相同的系数组合，结果相等。无需
 
 [[entry]]
 kind = "fn"
+name = "semimodule.combine_coeff_congr"
+based_on = "v1:sha256:a247c27f9e3a1ae9c4af3719c2c593771d18e8d2e0a5e75ae5f219f20c8dd7f0"
+text = "只要对应的系数相等，线性组合就相等，无需证明两个函数本身相等。"
+
+[[entry]]
+kind = "fn"
 name = "semimodule.combine_cons"
 based_on = "v1:sha256:fc46eab422e76a982d4ad332b71207c0e43c091e391ced82d95b77c99bd4df4b"
 text = "若首项的下标不在 `tail` 中，把该位置的系数设为 `a` 就只给原组合加上一项。判定 `p` 只需将首项与尾部各位置区分开。"

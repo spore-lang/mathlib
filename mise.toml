@@ -28,12 +28,19 @@ run = [
 
 [tasks.test]
 description = "Test the modules and run a standalone consumer"
-run = [
-  'for file in src/*.sp; do spore test "$file" || exit 1; done',
-  "spore test tests/consumer/spore.toml",
-  "spore run --interpret tests/consumer/spore.toml",
-  "spore run tests/consumer/spore.toml",
-]
+depends = ["test:modules", "test:consumer", "test:interpret", "test:native"]
+
+[tasks."test:modules"]
+run = 'for file in src/*.sp; do spore test "$file" || exit 1; done'
+
+[tasks."test:consumer"]
+run = "spore test tests/consumer/spore.toml"
+
+[tasks."test:interpret"]
+run = "spore run --interpret tests/consumer/spore.toml"
+
+[tasks."test:native"]
+run = "spore run tests/consumer/spore.toml"
 
 [tasks.format]
 description = "Format the Spore modules"

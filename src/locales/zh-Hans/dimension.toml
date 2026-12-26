@@ -58,6 +58,18 @@ text = "具有有限基的模之间，单射线性映射不会降低维数。即
 
 [[entry]]
 kind = "fn"
+name = "dimension.submodule_le"
+based_on = "v1:sha256:bd1fac8cef0571bbdaaafc1b45626ae959f6fbfa3d6ea77095a35cfbae7aa2bb"
+text = "若一个子模包含于另一个子模，前者的有限基长度不超过后者。环境模无需有基。"
+
+[[entry]]
+kind = "fn"
+name = "dimension.submodule_size_eq"
+based_on = "v1:sha256:c0037b0d598d4e7d43041db6513c8e61a543638b6353c1b5591eb9664a34f3cf"
+text = "同一子模的任意两组有限基等长，即使没有定义在整个模上的坐标读取函数。"
+
+[[entry]]
+kind = "fn"
 name = "dimension.dual_le_generators"
 based_on = "v1:sha256:8970f7f4e9e2feb3600c200fdfc599cea2e560e6e5fc091ad8c41a9b9fa344b0"
 text = "只要清单中的向量能表示对偶族 `d` 的每个向量，清单长度就不小于该族的大小。无需给出一组基，也不要求清单中的向量张成整个模。重复下标按出现次数计入。"

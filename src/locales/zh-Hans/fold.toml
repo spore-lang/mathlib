@@ -34,6 +34,12 @@ text = "取出 `h` 指定位置的见证，无需比较元素是否相等。"
 
 [[entry]]
 kind = "fn"
+name = "fold.tabulate"
+based_on = "v1:sha256:6bd06642bd0f96dfd2ee7cf11a9f4663659f091b3911a574f183a7806e4fd0cc"
+text = "按完整枚举的顺序，为每个下标保存一份见证。查找时逐项判等，取出对应的见证，不再调用 `choose`。"
+
+[[entry]]
+kind = "fn"
 name = "fold.closed"
 based_on = "v1:sha256:e1523da23d145819393275577b33b39c858ac230d1419c3075a994d0b26d31d0"
 text = "若一个条件在单位元上成立，且对乘法封闭，那么只要它在各个因子上成立，在整个乘积上也成立。只需为 `xs` 中实际出现的项提供证据。"
@@ -73,6 +79,12 @@ kind = "fn"
 name = "fold.image"
 based_on = "v1:sha256:c65408d0855600fd8406f855ec3bf138e2cb819a7beb3647b0b403deb7ff5476"
 text = "在经 `f` 映射的列表上对 `g` 求积，等于在原列表上对 `g(f(x))` 求积。"
+
+[[entry]]
+kind = "fn"
+name = "fold.either"
+based_on = "v1:sha256:c18fd0e61ebb6df91bccc2159ee2dd990f4f6a69f6bdec567681047f06791852"
+text = "把不交并上的有序积拆成左侧的积再乘右侧的积。不要求交换律或下标的相等判定。"
 
 [[entry]]
 kind = "fn"

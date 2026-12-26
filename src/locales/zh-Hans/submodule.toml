@@ -58,6 +58,18 @@ text = "恰好由与零向量相等的向量组成的子半模。"
 
 [[entry]]
 kind = "fn"
+name = "submodule.inter"
+based_on = "v1:sha256:b52a398467ff7ff85b115db14db0e3fe6c6f6c9fe46b26b2794a93e3e4262a44"
+text = "交子模的成员证据同时保留两侧的见证，二者可以携带不同的数据。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.le_inter"
+based_on = "v1:sha256:0aa662d57322486c2038437e245924fcf355da127377dcf5d60aee02720ff256"
+text = "若一个子模同时包含于另外两个子模，它也包含于二者的交。"
+
+[[entry]]
+kind = "fn"
 name = "submodule.combine"
 based_on = "v1:sha256:b898c1cb05826116cdf007b81507fb442012f2be0f64465d4a9fd90e9c0361f8"
 text = "只要清单中每个下标对应的向量都在子半模内，有限线性组合就仍在其中。不对清单以外的下标施加条件。"

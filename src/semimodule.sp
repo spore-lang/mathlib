@@ -122,6 +122,14 @@ pub fn combine_congr[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
             Id.map(t => m.add.join(m.scale(c(i), t), combine(m, tail, c, w)), eq(i)), xs)
 }
 
+## Pointwise equal coefficients give the same combination without identifying the functions.
+pub fn combine_coeff_congr[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+    m: Left[R, s], xs: List[I], a: I -> R, b: I -> R, v: I -> m.V, same: (i: I) -> (a(i) ~= b(i))
+) -> (combine(m, xs, a, v) ~= combine(m, xs, b, v)) {
+    fold.congr(m.add, xs, i => m.scale(a(i), v(i)), i => m.scale(b(i), v(i)),
+        i => Id.map(t => m.scale(t, v(i)), same(i)))
+}
+
 ## Assigning `a` to a fresh first index adds one term to the combination over `tail`.
 ## The test `p` need only distinguish that index from those in the tail.
 pub fn combine_cons[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](

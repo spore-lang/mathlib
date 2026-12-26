@@ -94,6 +94,18 @@ text = "两个二元组相等，当且仅当第一分量和第二分量分别相
 
 [[entry]]
 kind = "fn"
+name = "equality.either"
+based_on = "v1:sha256:b0a8769146389be42fb508d91888bc9008b952b15fe0137a544e4bf2545f7552"
+text = "不交并中的下标只在各自一侧作比较，来自不同侧的下标一定不相等。"
+
+[[entry]]
+kind = "fn"
+name = "equality.member"
+based_on = "v1:sha256:35233904787438cebccd29a47e2523f4fe6e03ab045e4fe92d5db1a549621f86"
+text = "逐项判等，找出指定下标在完整枚举中的位置。"
+
+[[entry]]
+kind = "fn"
 name = "equality.lists"
 based_on = "v1:sha256:a36721b73b6e76c03c13a56ae7211b463c34f947e8fb38c071bb6227d54e684a"
 text = "逐项比较列表。长度和顺序都必须相同，重复项也参与比较。"

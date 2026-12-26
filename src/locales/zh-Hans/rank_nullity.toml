@@ -1,0 +1,33 @@
+format = 1
+language = "zh-Hans"
+module = "rank_nullity"
+
+[[entry]]
+kind = "module"
+name = "rank_nullity"
+based_on = "v1:sha256:0921286457387f35022f73a90da645679a9dec5704279ed2b4601dccf7612f34"
+text = "从核和像的基构造基，并证明有限秩–零化度公式。"
+
+[[entry]]
+kind = "fn"
+name = "rank_nullity.restricted_basis"
+based_on = "v1:sha256:3469b6db45d14e91ba8dee2575a6b6d631c2eb6ab9ac2eceeb9196868276dd52"
+text = "将 `p` 内的核的一组基与像的一组基的原像合在一起，得到 `p` 的一组基。每个原像由相应的像成员见证给出。不要求线性截面或乘法交换。"
+
+[[entry]]
+kind = "fn"
+name = "rank_nullity.basis"
+based_on = "v1:sha256:6705504756f8831b9a8a9fc8460db19385b86e58629850a609233495d7e2a6aa"
+text = "在任意环上，由核与值域的有限基构造源模的基。左侧下标标记核中的向量，右侧下标标记选定的原像。"
+
+[[entry]]
+kind = "fn"
+name = "rank_nullity.restricted_formula"
+based_on = "v1:sha256:fd45d441d3849378f5c0ce96254b4054cd9ba7d533d32688644cdbdf400f174f"
+text = "把映射限制在 `p` 上，像和核的基长度之和等于 `p` 的基长度。只需给出这三个子模的基，环境模无需有基。"
+
+[[entry]]
+kind = "fn"
+name = "rank_nullity.formula"
+based_on = "v1:sha256:dcd4977fec57f460ba0957c4c4d97963129db4debb3b5cefea748d24e963af30"
+text = "在非平凡交换环上，秩与零化度之和等于源模的维数。核与值域的有限基是前提，不能仅由源模有有限基推出。"
