@@ -38,6 +38,15 @@ pub type Enumeration[A: Type@<0>] {
     ) -> (count(rows, p) ~= one);
 }
 
+# 只需能认出选中的下标，不要求 B 的任意两个元素都能比较。
+pub type Embedding[A: Type@<0>, B: Type@<0>] {
+    pub field at: A -> B;
+    pub field test: (A, B) -> Bool;
+    pub field hit: (x: A) -> (test(x, at(x)) ~= true);
+    pub field only: (x: A, y: B) -> (test(x, y) ~= true) -> (y ~= at(x));
+    pub field injective: (x: A, z: A) -> (at(x) ~= at(z)) -> (x ~= z);
+}
+
 pub static empty = Enumeration[Empty] {
     rows: [],
     once: (j, _, _, _) => match j {}
@@ -112,11 +121,19 @@ pub fn sum[A: Type@<0>](xs: List[A], f: A -> Nat) -> Nat {
     List.induct[A](_ => Nat, zero, (x, _, tail) => tail + f(x), xs)
 }
 
+# 独立的内层折叠，避免旧编译器把嵌套求和的两个回调混为一谈。
+pub fn subtotal[A: Type@<0>](xs: List[A], f: A -> Nat) -> Nat {
+    List.induct[A](_ => Nat, zero, (x, _, tail) => tail + f(x), xs)
+}
+
 pub fn same_sum[A: Type@<0>](
     xs: List[A], f: A -> Nat, g: A -> Nat, same: (x: A) -> (f(x) ~= g(x))
 ) -> (sum(xs, f) ~= sum(xs, g)) {
-    List.induct[A](ys => sum(ys, f) ~= sum(ys, g), refl(zero),
-        (x, tail, ih) => Id.map(n => n + f(x), ih) >> Id.map(n => sum(tail, g) + n, same(x)), xs)
+    match xs {
+        List.Empty {} => refl(zero),
+        List.Item { value: let x, rest: let tail } =>
+            Id.map(n => n + f(x), same_sum(tail, f, g, same)) >> Id.map(n => sum(tail, g) + n, same(x))
+    }
 }
 
 fn indicator(b: Bool) -> Nat { if b { one } else { zero } }
@@ -144,7 +161,7 @@ fn count_append[A: Type@<0>](
         }, xs)
 }
 
-fn pairs[A: Type@<0>, B: Type@<0>](xs: List[A], ys: List[B]) -> List[Pair[A, B]] {
+pub fn pairs[A: Type@<0>, B: Type@<0>](xs: List[A], ys: List[B]) -> List[Pair[A, B]] {
     List.induct[A](_ => List[Pair[A, B]], [],
         (x, _, tail) => List.append(image(ys, y => pair(x, y)), tail), xs)
 }

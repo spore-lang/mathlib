@@ -51,8 +51,11 @@ pub fn add_bound(a: Nat, b: Nat, c: Nat, d: Nat,
 pub fn sum_bound[A: Type@<0>](
     xs: List[A], f: A -> Nat, g: A -> Nat, bound: (i: A) -> at_most(f(i), g(i))
 ) -> at_most(finite.sum(xs, f), finite.sum(xs, g)) {
-    List.induct[A](ys => at_most(finite.sum(ys, f), finite.sum(ys, g)), refl(true),
-        (i, tail, ih) => add_bound(finite.sum(tail, f), finite.sum(tail, g), f(i), g(i), ih, bound(i)), xs)
+    match xs {
+        List.Empty {} => refl(true),
+        List.Item { value: let i, rest: let tail } =>
+            add_bound(finite.sum(tail, f), finite.sum(tail, g), f(i), g(i), sum_bound(tail, f, g, bound), bound(i))
+    }
 }
 
 fn step(n: Nat, k: Nat, yes: Bool) -> (
@@ -215,6 +218,104 @@ pub fn sum_add[A: Type@<0>](
             Id.map(n => n + (f(x) + g(x)), ih), xs)
 }
 
+pub fn sum_append[A: Type@<0>](xs: List[A], ys: List[A], f: A -> Nat) -> (
+    finite.sum(List.append(xs, ys), f) ~= finite.sum(ys, f) + finite.sum(xs, f)
+) {
+    List.induct[A](zs => finite.sum(List.append(zs, ys), f) ~= finite.sum(ys, f) + finite.sum(zs, f),
+        refl(finite.sum(ys, f)), (x, tail, ih) =>
+            Id.map(n => n + f(x), ih) >> assoc(finite.sum(ys, f), finite.sum(tail, f), f(x)), xs)
+}
+
+pub fn sum_pairs[A: Type@<0>, B: Type@<0>](
+    xs: List[A], ys: List[B], f: finite.Pair[A, B] -> Nat
+) -> (
+    finite.sum(finite.pairs(xs, ys), f) ~= finite.sum(xs, x => finite.subtotal(ys, y => f(finite.pair(x, y))))
+) {
+    let row = (x: A) => finite.subtotal(ys, y => f(finite.pair(x, y)));
+    List.induct[A](zs => finite.sum(finite.pairs(zs, ys), f) ~= finite.sum(zs, row), refl(zero),
+        (x, tail, ih) => {
+            let make = (y: B) => finite.pair(x, y);
+            let cells = finite.image(ys, make);
+            let part = finite.sum_image(ys, make, f);
+            sum_append(cells, finite.pairs(tail, ys), f) >>
+                Id.map(n => n + finite.sum(cells, f), ih) >>
+                Id.map(n => finite.sum(tail, row) + n, part)
+        }, xs)
+}
+
+# 不交换清单内部的顺序，也不假定下标无重复。
+pub fn exchange[A: Type@<0>, B: Type@<0>](
+    xs: List[A], ys: List[B], f: (A, B) -> Nat
+) -> (
+    finite.sum(xs, x => finite.subtotal(ys, y => f(x, y))) ~=
+        finite.sum(ys, y => finite.subtotal(xs, x => f(x, y)))
+) {
+    let row = (x: A) => finite.subtotal(ys, y => f(x, y));
+    List.induct[A](zs => finite.sum(zs, row) ~= finite.sum(ys, y => finite.subtotal(zs, x => f(x, y))),
+        Id.reverse(sum_zero(ys)),
+        (x, tail, ih) => {
+            let rest = (y: B) => finite.subtotal(tail, x => f(x, y));
+            let add = (y: B) => f(x, y);
+            Id.map(n => n + row(x), ih) >> sum_add(ys, rest, add)
+        }, xs)
+}
+
+# 如果每次命中都能证明总次数为一，那么没有命中时费用为零，否则恰付一次。
+fn pay_once[A: Type@<0>](xs: List[A], p: A -> Bool, w: Nat,
+    once: (x: A) -> (p(x) ~= true) -> (finite.count(xs, p) ~= finite.one)
+) -> at_most(w * finite.count(xs, p), w) {
+    let fits = (n: Nat) => ((x: A) -> (p(x) ~= true) -> (n ~= finite.one)) -> at_most(w * n, w);
+    List.induct[A](ys => fits(finite.count(ys, p)), _ => refl(true),
+        (x, tail, ih) => {
+            let n = finite.count(tail, p);
+            Bool.induct(b => (p(x) ~= b) -> fits(if b { next(n) } else { n }),
+                _ => ih, hit => unique =>
+                    Id.map(k => w * k <= w, unique(x)(hit)) >>
+                    Id.map(k => k <= w, zero_left(w)) >> reflexive(w), p(x))(refl(p(x)))
+        }, xs)(once)
+}
+
+fn charges[A: Type@<0>, B: Type@<0>](e: finite.Embedding[A, B], w: B -> Nat) -> (A, B) -> Nat {
+    (x, y) => if e.test(x, y) { w(y) } else { zero }
+}
+
+fn selected[A: Type@<0>, B: Type@<0>](
+    ys: finite.Enumeration[B], e: finite.Embedding[A, B], w: B -> Nat, x: A
+) -> at_most(w(e.at(x)), finite.subtotal(ys.rows, y => charges(e, w)(x, y))) {
+    let p = (y: B) => e.test(x, y);
+    let f = (y: B) => charges(e, w)(x, y);
+    let only = (y: B) => e.only(x, y);
+    let once = ys.once(e.at(x), p, e.hit(x), only);
+    let hit = Id.map(b => if b { w(e.at(x)) } else { zero }, e.hit(x));
+    let bound = term_bound(ys.rows, f, e.at(x), p, once, only);
+    Id.map(n => n <= finite.subtotal(ys.rows, f), Id.reverse(hit)) >> bound
+}
+
+fn no_reuse[A: Type@<0>, B: Type@<0>](
+    xs: finite.Enumeration[A], e: finite.Embedding[A, B], w: B -> Nat, y: B
+) -> at_most(finite.subtotal(xs.rows, x => charges(e, w)(x, y)), w(y)) {
+    let p = (x: A) => e.test(x, y);
+    let cap = pay_once(xs.rows, p, w(y), x => hit =>
+        xs.once(x, p, hit, z => h => e.injective(z, x)(Id.reverse(e.only(z, y)(h)) >> e.only(x, y)(hit))));
+    let value = weigh(xs.rows, p, w(y));
+    Id.map(n => n <= w(y), Id.reverse(value)) >> cap
+}
+
+# 按来源求和，每项都已入账；按目的地求和，每项最多入账一次。
+pub fn sum_injective[A: Type@<0>, B: Type@<0>](
+    xs: finite.Enumeration[A], ys: finite.Enumeration[B], e: finite.Embedding[A, B], w: B -> Nat
+) -> at_most(finite.sum(xs.rows, x => w(e.at(x))), finite.sum(ys.rows, w)) {
+    let f = charges(e, w);
+    let left = (x: A) => w(e.at(x));
+    let row = (x: A) => finite.subtotal(ys.rows, y => f(x, y));
+    let col = (y: B) => finite.subtotal(xs.rows, x => f(x, y));
+    let lo = sum_bound(xs.rows, left, row, x => selected(ys, e, w, x));
+    let hi = sum_bound(ys.rows, col, w, y => no_reuse(xs, e, w, y));
+    let flip = exchange(xs.rows, ys.rows, f);
+    trans(finite.sum(xs.rows, left), finite.sum(xs.rows, row), finite.sum(ys.rows, w),
+        lo, Id.map(n => n <= finite.sum(ys.rows, w), flip) >> hi)
+}
+
 pub fn distribute(a: Nat, b: Nat, n: Nat) -> ((a + b) * n ~= a * n + b * n) {
     Nat.induct(k => (a + b) * k ~= a * k + b * k, refl(zero),
         (k, ih) => Id.map(x => x + (a + b), ih) >> regroup(a * k, b * k, a, b), n)
@@ -226,6 +327,15 @@ fn test_below_average() -> Bool {
     let xs = [b, a, b];
     let best = below_average(zero, xs, n => n);
     if best.item == a { best.item * finite.size(xs) <= finite.sum(xs, n => n) } else { false }
+}
+
+fn test_repeated_pairs() -> Bool {
+    let xs = [false, false, true];
+    let ys = finite.bits.rows;
+    let w = (a: Bool, b: Bool) => if a { next(finite.one) } else { if b { finite.one } else { zero } };
+    let total = finite.sum(finite.pairs(xs, ys), p => w(p.fst, p.snd));
+    let by_col = finite.sum(ys, b => finite.subtotal(xs, a => w(a, b)));
+    if Int.of_nat(total) == 6 { by_col == total } else { false }
 }
 
 fn test_empty_average() -> Bool {
