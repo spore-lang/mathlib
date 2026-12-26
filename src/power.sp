@@ -13,6 +13,11 @@ pub fn pow[A: Type@<0>](m: monoid.Monoid[A], x: A, n: Nat) -> A {
     Nat.induct(_ => A, m.unit, (_, p) => m.join(p, x), n)
 }
 
+## Every natural power of the identity is the identity, including the zeroth power.
+pub fn unit[A: Type@<0>](m: monoid.Monoid[A], n: Nat) -> (pow(m, m.unit, n) ~= m.unit) {
+    Nat.induct(k => pow(m, m.unit, k) ~= m.unit, refl(m.unit), (k, ih) => m.right(pow(m, m.unit, k)) >> ih, n)
+}
+
 ## Raising an element to the first power returns the element.
 pub fn one[A: Type@<0>](m: monoid.Monoid[A], x: A) -> (pow(m, x, finite.one) ~= x) {
     m.left(x)

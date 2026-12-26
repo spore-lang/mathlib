@@ -1,0 +1,27 @@
+format = 1
+language = "zh-Hans"
+module = "elimination"
+
+[[entry]]
+kind = "module"
+name = "elimination"
+based_on = "v1:sha256:3612bf544bdd846da9ad3af9d0f3d111d7a3dc54d696f75b7163d4254c835b16"
+text = "不做除法的行消元，以及在矩阵乘积中删去已消零列的效果。"
+
+[[entry]]
+kind = "fn"
+name = "elimination.clear"
+based_on = "v1:sha256:b9b76be45af7715343dfaff091914562f891096c94586bba74dbfe22b887783f"
+text = "以第 `x` 行为主元行消去第 `k` 列。将第 `i` 行乘以主元，再减去 `a(i, k)` 倍的主元行。主元行本身也变成零行。这个操作不做除法。该列所有元素都与主元可交换时，整列变为零。"
+
+[[entry]]
+kind = "fn"
+name = "elimination.clear_at"
+based_on = "v1:sha256:dfd8515bb1bcb87d707a0fbc21b50cb6a6d76892318b4feb74a3a0ec810dd97e"
+text = "只要待消元素与主元可交换，该元素就会变成零。两者都允许是零。"
+
+[[entry]]
+kind = "fn"
+name = "elimination.clear_mul"
+based_on = "v1:sha256:dd5ea0050306053e1d68feca5c48604075920900da8230e9d2b2f535a3fe5758"
+text = "乘积也满足相同的行变换公式，而且可以从内层求和中删掉被消下标的一次出现。成员见证指定删除哪一次出现，其余下标无需互异。"

@@ -1,6 +1,7 @@
 @doc.module("Submodules, images with preimages as witnesses, and the kernel criterion for injectivity.")
 
 import finite;
+import fold;
 import linear_map;
 import monoid;
 import ring;
@@ -43,32 +44,14 @@ pub fn zero[R: Type@<0>, s: semiring.Semiring[R]](m: semimodule.Left[R, s]) -> S
     }
 }
 
-# Keep the membership callback fixed while the prefix grows. Passing a new callback
-# into each recursive call causes a spurious purity cycle on Spore alpha.2.
-fn combine_tail[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
-    p: Submodule[R, s, m], xs: List[I], c: I -> R, v: I -> m.V,
-    member: (i: I, listed: finite.Member[I, xs, i]) -> p.contains(v(i)),
-    before: List[I], ys: List[I], split: xs ~= List.append(before, ys)
-) -> p.contains(semimodule.combine(m, ys, c, v)) {
-    match ys {
-        List.Empty {} => p.zero,
-        List.Item { value: let i, rest: let tail } => {
-            let found = finite.Member[I, xs, i] { before: before, after: tail, split: split };
-            let head = p.scale(c(i), v(i), member(i, found));
-            let suffix = split >> Id.reverse(monoid.lists[I]().assoc(before, [i], tail));
-            let rest = combine_tail(p, xs, c, v, member, List.append(before, [i]), tail, suffix);
-            p.add(m.scale(c(i), v(i)), semimodule.combine(m, tail, c, v), head, rest)
-        }
-    }
-}
-
 ## A finite linear combination stays inside if each listed vector belongs.
 ## No condition is imposed on indices outside the list.
 pub fn combine[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
     p: Submodule[R, s, m], xs: List[I], c: I -> R, v: I -> m.V,
     member: (i: I, listed: finite.Member[I, xs, i]) -> p.contains(v(i))
 ) -> p.contains(semimodule.combine(m, xs, c, v)) {
-    combine_tail(p, xs, c, v, member, List[I].Empty {}, xs, refl(xs))
+    fold.closed(m.add, p.contains, p.zero, p.add, xs, i => m.scale(c(i), v(i)),
+        (i, h) => p.scale(c(i), v(i), member(i, h)))
 }
 
 ## Pulls a submodule back along `f`. Membership of `x` is membership of its image.

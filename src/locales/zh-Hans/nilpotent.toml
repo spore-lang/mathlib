@@ -1,0 +1,69 @@
+format = 1
+language = "zh-Hans"
+module = "nilpotent"
+
+[[entry]]
+kind = "module"
+name = "nilpotent"
+based_on = "v1:sha256:bf9fa42c6bd9c400422f29a06966d4fda8d9034760ec4c0f220bf8f768a547be"
+text = "半环中的幂零元素，显式记录使幂为零的指数。"
+
+[[entry]]
+kind = "type"
+name = "nilpotent.Witness"
+based_on = "v1:sha256:d9df1eed733ae24f2bae97849af4fc936e220341f8660d936de39a8f99e9d714"
+text = "给出一个使 `x` 的幂为零的指数，不要求它最小。只有在一等于零时，指数才可以取零。"
+
+[[entry]]
+kind = "field"
+name = "nilpotent.Witness.exponent"
+based_on = "v1:sha256:7260d4703088bfdd3c64cd4ff0703ec33985cab5b43ad3d8f3205f908fba7e34"
+text = "乘积中该元素出现的次数。"
+
+[[entry]]
+kind = "field"
+name = "nilpotent.Witness.vanishes"
+based_on = "v1:sha256:c5d9ad79d28e3334faba4f99bcb8eba6f531c52a51a43655f2c00047a7a20f7e"
+text = "该乘积等于给定半环中的零。"
+
+[[entry]]
+kind = "fn"
+name = "nilpotent.zero"
+based_on = "v1:sha256:48e0cca86463121e429941130381fadd4ad92c3c3024fe641d79fc422f28be1c"
+text = "零的一次幂为零，在平凡半环中也成立。"
+
+[[entry]]
+kind = "fn"
+name = "nilpotent.one_eq_zero"
+based_on = "v1:sha256:2a7ad63eec89b2b243d0b0113d1f34647a45d790d840a5d04a14af6b44f9f640"
+text = "若乘法单位元幂零，则一等于零。"
+
+[[entry]]
+kind = "fn"
+name = "nilpotent.of_square_zero"
+based_on = "v1:sha256:29fa3d4ffbf267ef9778f72654164b1c27d187428c10fb5ef8b350de172fe02e"
+text = "平方为零的元素幂零，指数可取二。元素本身可以非零。"
+
+[[entry]]
+kind = "fn"
+name = "nilpotent.of_power"
+based_on = "v1:sha256:68f2a17f29f9b2d255881bd9caf22f4fc67a87e7486f4c9405baba982a77dacc"
+text = "若一个元素的某次幂是幂零元，那么这个元素本身也是幂零元。把两个指数相乘就得到一个见证。"
+
+[[entry]]
+kind = "fn"
+name = "nilpotent.mul"
+based_on = "v1:sha256:ea8f1cfe0617f39a491b7b42773d3fa2f92f945e46d69a36e44d1e865e208268"
+text = "乘以一个与原元素可交换的因子，原来的幂零指数仍然有效。"
+
+[[entry]]
+kind = "fn"
+name = "nilpotent.add"
+based_on = "v1:sha256:05076d1b82a097449096b5f8a2dcc4d724e5ddc620f9d5c00d43d12a3842447e"
+text = "两个可交换的幂零元素相加仍然幂零。取原来两个指数之和即可。"
+
+[[entry]]
+kind = "fn"
+name = "nilpotent.sum"
+based_on = "v1:sha256:3262b07f0e5b1ce76c578d502d8437a2aed71e123fad66c3df4382a9052c0249"
+text = "在交换半环上，若清单中每一项都幂零，则总和幂零。只需给出 `xs` 中实际出现的项的见证。重复项计入求和，空和为零。"

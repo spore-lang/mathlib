@@ -16,6 +16,12 @@ text = "从左到右将 `n` 个 `x` 相乘。指数为零时取单位元。"
 
 [[entry]]
 kind = "fn"
+name = "power.unit"
+based_on = "v1:sha256:68d20b995d2e606b0b15cc12c6809106c6c0f0bd4bb8be6287a4d50648e2adf8"
+text = "单位元的任意自然数次幂仍是单位元，零次幂也不例外。"
+
+[[entry]]
+kind = "fn"
 name = "power.one"
 based_on = "v1:sha256:2055d86b962c12b969d381c3e4d3f56b0bc7e4123bd203047ef9ea80f8a0dfd3"
 text = "元素的一次幂等于自身。"

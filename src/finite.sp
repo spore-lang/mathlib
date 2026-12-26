@@ -337,6 +337,30 @@ pub fn later[A: Type@<0>, tail: List[A], x: A](
     }
 }
 
+## Deletes the occurrence specified by a membership witness, leaving equal entries elsewhere intact.
+pub fn erase[A: Type@<0>, xs: List[A], x: A](h: Member[A, xs, x]) -> List[A] {
+    List.append(h.before, h.after)
+}
+
+## Deleting a witnessed occurrence shortens the list by exactly one.
+pub fn size_erase[A: Type@<0>, xs: List[A], x: A](h: Member[A, xs, x]) -> (size(xs) ~= next(size(erase(h)))) {
+    let tail = List[A].Item { value: x, rest: h.after };
+    Id.map(ys => size(ys), h.split) >>
+        List.induct[A](ys => size(List.append(ys, tail)) ~= next(size(List.append(ys, h.after))),
+            refl(next(size(h.after))), (_, _, ih) => Id.map(next, ih), h.before)
+}
+
+## An empty list contains no occurrence, regardless of whether its element type has decidable equality.
+pub fn not_mem_empty[A: Type@<0>, x: A](h: Member[A, List[A].Empty {}, x]) -> Empty {
+    contradict(Id.map(n => one <= n, size_erase(h)))
+}
+
+fn test_erase_occurrence() -> Bool {
+    let h = later(true, later(false, here(true, [false])));
+    let code = List.fold_right[Bool, Nat]((b, n) => if b { next(n + n) } else { n + n }, zero, erase(h));
+    if size(erase(h)) == next(next(one)) { code == one } else { false }
+}
+
 fn test_product_sizes() -> Bool {
     if size(product(unit, bits).rows) == next(one) {
         size(product(empty, bits).rows) == zero

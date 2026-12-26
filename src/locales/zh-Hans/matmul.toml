@@ -76,6 +76,18 @@ text = "计算坐标行 `x` 与矩阵 `a` 的乘积。各坐标系数乘在矩�
 
 [[entry]]
 kind = "fn"
+name = "matmul.row_add"
+based_on = "v1:sha256:26041d12538e7fea1cb26af6353b9fd3e5fea0f61130ba154157e806cf36775e"
+text = "行向量右乘矩阵对行加法满足分配律，内层下标清单不受限制。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.row_scale"
+based_on = "v1:sha256:cef988ec8ac0a060a77ffb24ed9c94962c32cb23347dcd3e499bfadec862e870"
+text = "在行向量左侧乘上一个标量，再右乘矩阵，这个标量仍然乘在结果左侧。"
+
+[[entry]]
+kind = "fn"
 name = "matmul.row_mul_mul"
 based_on = "v1:sha256:d5ecd18adab0bf67df6894100bfe4493238b002df55716ea9708d1a0e0b53aa7"
 text = "对行向量依次右乘两个矩阵，等于一次右乘它们的乘积。"

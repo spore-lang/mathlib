@@ -40,10 +40,12 @@ fn test_row_norm() -> Bool {
 | [semiring](src/semiring.sp) | 半环、保幺同态、自然数半环 | `left`、`right` 将乘法变成加法同态；`square_add` 展开和的平方；`cast_unique` 证明自然数映射的唯一性 |
 | [ring](src/ring.sp) | 环、减法、整数环 | `neg_mul_neg`、`map_sub`、`int_comm`；`cast_unique` 证明整数映射的唯一性 |
 | [fields](src/fields.sp) | 带非零分母证明的除法、二元域、整数模二同态 | `div_unique`、`div_add_div`、`div_mul_div`、`map_div`、`injective` |
+| [dual_number](src/dual_number.sp) | 对偶数的加法、乘法和平方为零的变量 ε | `comm`、`square_zero` |
+| [nilpotent](src/nilpotent.sp) | 幂零元及其幂零指数见证 | `of_power`、`mul`、`add`、`sum`、`one_eq_zero` |
 | [equality](src/equality.sp) | 带证明的相等判定，可沿同构搬运或组合为积、列表的判定 | `diagonal` 证明自身必命中，`reflects` 将命中还原为等式 |
-| [fold](src/fold.sp) | 按清单顺序求积、按行求积、从单元素的像构造同态 | `append`、`map`、`unique`、`exchange`、`single` |
+| [fold](src/fold.sp) | 按清单顺序求积、按行求积、从单元素的像构造同态 | `append`、`map`、`unique`、`exchange`、`single`、`closed`、`erase_unit` |
 | [reindex](src/reindex.sp) | 凭次数证明构造枚举，计算每个值的贡献 | `histogram`、`same_counts`、`product_iso`、`sum_iso`、`size_iso` |
-| [finite](src/finite.sp) | 计数、自然数求和、积枚举和同构换名 | `product_size`、`sum_image`、`sum_pull` |
+| [finite](src/finite.sp) | 计数、自然数求和、积枚举和同构换名 | `product_size`、`sum_image`、`sum_pull`、`size_erase` |
 | [measure](src/measure.sp) | 从非空清单里选出权重不高于平均值的项 | `Choice.listed`、`Choice.bound`、`sum_bound`、`zero_budget` |
 | [selection](src/selection.sp) | 按布尔谓词累加系数 | `read_count` 允许重复；`read_back` 要求目标恰好命中一次 |
 | [integer](src/integer.sp) | 有符号整数的奇偶性、绝对值、平方 | `add`、`product` 证明奇偶运算律，`square_zero` 从平方为零推出原数为零 |
@@ -55,6 +57,8 @@ fn test_row_norm() -> Bool {
 | [bilinear](src/bilinear.sp) | 双线性映射、二元点积、二阶行列式 | `fix_left`、`fix_right` 给出线性映射；`alternate_self` 证明交替映射在对角线上为零 |
 | [matmul](src/matmul.sp) | 半环上矩形矩阵的加法、乘法、行向量右乘和迹 | `assoc`、`identity_mul`、`mul_identity`、`map_mul`、`trace_mul` |
 | [representation](src/representation.sp) | 线性映射的矩阵表示、从矩阵重建映射、换基 | `matrix_realize`、`realize_matrix`、`compose`、`change_inverse`、`trace_eq`、`size_eq` |
+| [elimination](src/elimination.sp) | 不做除法的行消元 | `clear_at` 证明指定元素变为零，`clear_mul` 证明删去该位置后乘积的变化 |
+| [dimension](src/dimension.sp) | 矩阵分解的大小限制、有限基等长 | `nilpotent_of_short`、`identity_bound`、`dual_le_generators`、`dual_le_basis`、`basis_size_eq` |
 | [vector](src/vector.sp) | 整数点积 | `parity` 给出点积最低位，`halve` 处理一侧系数全偶的情形 |
 | [matrix](src/matrix.sp) | 矩形整数矩阵的列平方和、总平方和及零列数 | `column_bound` 限制非零列数，`one_per_column` 计算每列恰有一个 1 的指示矩阵平方和 |
 
@@ -156,6 +160,41 @@ fn test_rectangular_trace() -> Bool {
 让 A 把旧坐标换成新坐标，让 B 接受新坐标，做完线性映射后输出旧坐标。A·B 和 B·A 就分别是同一映射在旧基和新基下的矩阵。`representation.trace_eq` 用这个办法证明了交换半环上的换基不变性，不必先假设两组基一样大。
 
 对恒等映射，迹是把每个基向量贡献的一相加。[独立应用](tests/consumer/src/matrices.sp)中的 `plane_size` 因而能证明整数平面的任意有限基都恰有两个向量。这里用到了自然数到整数的映射是单射。在二元域中，二和零的像相同：`test_characteristic_two` 检查二维平面的恒等映射的迹是零。此时单靠迹不能确定基的大小。
+
+## 迹读不出维数时怎么办？
+
+在二元域里，二维平面的恒等映射和零维空间的恒等映射都有迹零。为什么平面的基仍然只能有两个向量？
+
+假设有一组基只有一个向量。把标准坐标换成这组坐标再换回来，就能先把两个数压成一个数，再**线性地**还原两个数。这要求一个两行一列的矩阵乘一个一行两列的矩阵，乘积是二阶单位矩阵。`dimension.identity_bound` 排除了这种分解。交换两组基的角色，也排除了多于两个向量的基。
+
+[独立应用](tests/consumer/src/dimensions.sp)中的证明接收任意一组基，不枚举所有可能的基：
+
+```spore
+import coordinates;
+import dimension;
+import fields;
+import finite;
+import semimodule;
+
+fn binary_size[I: Type@<0>](
+    b: coordinates.Basis[I, Bool, fields.bits.scalars.base, semimodule.plane(fields.bits.scalars.base)]
+) -> (finite.size(b.dual.indices.rows) ~= finite.next(finite.one)) {
+    let f = fields.bits;
+    let s = f.scalars.base;
+    dimension.basis_size_eq(f.scalars, f.comm, f.distinct, semimodule.plane(s), b, coordinates.plane(s))
+}
+```
+
+这里不需要除法。设 A·B = w·I，内层位置比行数少。[消元](src/elimination.sp)把第一行某一位置的元素 p 当作主元，用 p 倍的其他行减去相应倍数的第一行，消去这一列。删去这一列和 B 对应的行，再去掉单位阵的第一行、第一列，就得到对角元为 p·w 的更小问题。
+
+为什么不必找一个可逆的 p？[证明](src/dimension.sp)对每个位置分别做这一步。内层为空时，乘积为零；归纳得每个 p·w 都是**幂零元**，即某次幂为零。把 A 的第一行与 B 的第一列相乘，得到 w。两边再乘 w，就把 w² 写成各个 p·w 的倍数之和。交换环中这些倍数和它们的和仍然幂零，所以 w 也幂零。若 w 是一，就只能有一等于零。
+
+“幂零”不能换成“等于零”。`test_short_factorization` 将两次[对偶数](src/dual_number.sp)构造叠在一起，得到 x² = y² = 0 而 xy ≠ 0 的两个元素。列 (x, y) 乘行 (y, x) 恰好得到对角元为 xy 的二阶标量矩阵。测试用证明返回的指数验证了 xy 的相应次幂为零。
+
+- 手里的清单不是基？只要能用它表示对偶族的每个向量，`dimension.dual_le_generators` 就给出清单长度的下界。独立应用中的 `generator_bound` 用它证明：二元域上的对偶数环有零因子，但它的平面仍至少需要两个生成元。
+- 只比较对偶族和基的大小，用 `dimension.dual_le_basis`。前者无需张成；仅有线性无关性并不能直接当作对偶族使用。
+- 已有两组有限基时，非平凡交换环用 `dimension.basis_size_eq`，包括正特征和有零因子的情形。不要求标量可判等。
+- 若标量只是交换半环，但自然数映入其中是单射，仍可用 `representation.size_eq`。这些结论都不假设每个模有基，也不负责寻找基。
 
 ## 什么时候能换顺序？
 

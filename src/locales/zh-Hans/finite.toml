@@ -265,3 +265,21 @@ kind = "fn"
 name = "finite.later"
 based_on = "v1:sha256:ed8afea9492c8a885b184af58e8589c0e7fe3ac4144a8664079c31897fb7ab2b"
 text = "在列表前添加一项后，将原成员见证移到相应的新位置。"
+
+[[entry]]
+kind = "fn"
+name = "finite.erase"
+based_on = "v1:sha256:c7ce2d15f035d4a3a15e5baef04b10fe739a3692a76cb2c8d76d1d2abcffa9ea"
+text = "只删除成员见证指定的那一次出现，其他位置的相等元素不受影响。"
+
+[[entry]]
+kind = "fn"
+name = "finite.size_erase"
+based_on = "v1:sha256:341105e491f2c8cac651ceef884250463977a9df0fedab56114cec40973d097c"
+text = "删去见证所在的一项后，清单长度恰好减一。"
+
+[[entry]]
+kind = "fn"
+name = "finite.not_mem_empty"
+based_on = "v1:sha256:5691809e4c997360e5aef7f2de52fe8a2350475a941db9ff49032caa47a6aff0"
+text = "空清单没有任何成员，无需判定元素是否相等。"
