@@ -112,12 +112,47 @@ pub fn combine[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     List.induct[I](_ => m.V, m.add.unit, (i, _, t) => m.add.join(m.scale(coeff(i), v(i)), t), xs)
 }
 
+## Pointwise equal families give the same combination with any coefficients, without function extensionality.
+pub fn combine_congr[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+    m: Left[R, s], xs: List[I], c: I -> R, v: I -> m.V, w: I -> m.V, eq: (i: I) -> (v(i) ~= w(i))
+) -> (combine(m, xs, c, v) ~= combine(m, xs, c, w)) {
+    # A row proof may itself use fold.congr during elimination on alpha.2.
+    List.induct[I](ys => combine(m, ys, c, v) ~= combine(m, ys, c, w),
+        refl(m.add.unit), (i, tail, ih) => Id.map(t => m.add.join(m.scale(c(i), v(i)), t), ih) >>
+            Id.map(t => m.add.join(m.scale(c(i), t), combine(m, tail, c, w)), eq(i)), xs)
+}
+
+## Assigning `a` to a fresh first index adds one term to the combination over `tail`.
+## The test `p` need only distinguish that index from those in the tail.
+pub fn combine_cons[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+    m: Left[R, s], x: I, tail: List[I], a: R, c: I -> R, v: I -> m.V, p: I -> Bool,
+    hit: p(x) ~= true, none: finite.count(tail, p) ~= finite.zero
+) -> (
+    combine(m, List[I].Item { value: x, rest: tail }, i => if p(i) { a } else { c(i) }, v) ~=
+        m.add.join(m.scale(a, v(x)), combine(m, tail, c, v))
+) {
+    let f = (i: I) => m.scale(if p(i) { a } else { c(i) }, v(i));
+    let rest = fold.congr_off(m.add, tail, f, i => m.scale(c(i), v(i)), p, none,
+        (i, miss) => Id.map(b => m.scale(if b { a } else { c(i) }, v(i)), miss));
+    Id.map(t => m.add.join(f(x), t), rest) >>
+        Id.map(b => m.add.join(m.scale(if b { a } else { c(x) }, v(x)), combine(m, tail, c, v)), hit)
+}
+
+## A combination vanishes if every listed coefficient is zero. Values outside the list are irrelevant.
+pub fn combine_zero_of_mem[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+    m: Left[R, s], xs: List[I], c: I -> R, v: I -> m.V,
+    zero: (i: I, h: finite.Member[I, xs, i]) -> (c(i) ~= s.add.unit)
+) -> (combine(m, xs, c, v) ~= m.add.unit) {
+    fold.closed(m.add, t => t ~= m.add.unit, refl(m.add.unit),
+        (x, y, hx, hy) => Id.map(t => m.add.join(t, y), hx) >> m.add.left(y) >> hy,
+        xs, i => m.scale(c(i), v(i)), (i, h) => Id.map(t => m.scale(t, v(i)), zero(i, h)) >> m.zero_scale(v(i)))
+}
+
 ## All coefficients zero give the zero vector, even for an empty list or repeated indices.
 pub fn combine_zero[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     m: Left[R, s], xs: List[I], v: I -> m.V
 ) -> (combine(m, xs, _ => s.add.unit, v) ~= m.add.unit) {
-    fold.congr(m.add, xs, i => m.scale(s.add.unit, v(i)), _ => m.add.unit, i => m.zero_scale(v(i))) >>
-        fold.unit(m.add, xs)
+    combine_zero_of_mem(m, xs, _ => s.add.unit, v, (_, _) => refl(s.add.unit))
 }
 
 ## The coefficients selecting only `j` give the vector at that index.

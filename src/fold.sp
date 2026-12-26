@@ -12,6 +12,57 @@ pub fn product[A: Type@<0>, M: Type@<0>](m: monoid.Monoid[M], xs: List[A], f: A 
     List.induct[A](_ => M, m.unit, (x, _, rest) => m.join(f(x), rest), xs)
 }
 
+fn cons[I: Type@<0>](x: I, tail: List[I]) -> List[I] { List[I].Item { value: x, rest: tail } }
+
+## Evidence for each entry of `xs`, stored as a nested pair in list order.
+## The empty list requires only `Unit`. Repeated values can have different witnesses.
+pub fn All[I: Type@<0>](xs: List[I], p: I -> Type@<0>) -> Type@<0> {
+    List.induct[I](_ => Type@<0>, Unit, (i, _, rest) => finite.Pair[p(i), rest], xs)
+}
+
+# Keep this traversal separate from closed_tail: a pivot witness can itself
+# use closed, which otherwise gives a false callback cycle on alpha.2.
+fn prove_tail[I: Type@<0>](
+    xs: List[I], p: I -> Type@<0>, member: (i: I, h: finite.Member[I, xs, i]) -> p(i),
+    before: List[I], ys: List[I], split: xs ~= List.append(before, ys)
+) -> All(ys, p) {
+    match ys {
+        List.Empty {} => (),
+        List.Item { value: let i, rest: let tail } => {
+            let at = finite.Member[I, xs, i] { before: before, after: tail, split: split };
+            let suffix = split >> Id.reverse(monoid.lists[I]().assoc(before, [i], tail));
+            finite.pair(member(i, at), prove_tail(xs, p, member, List.append(before, [i]), tail, suffix))
+        }
+    }
+}
+
+## Builds evidence for the entire list from a witness at each occurrence.
+pub fn prove_all[I: Type@<0>](
+    xs: List[I], p: I -> Type@<0>, member: (i: I, h: finite.Member[I, xs, i]) -> p(i)
+) -> All(xs, p) {
+    prove_tail(xs, p, member, List[I].Empty {}, xs, refl(xs))
+}
+
+fn fetch[I: Type@<0>](
+    p: I -> Type@<0>, before: List[I], x: I, after: List[I], all: All(List.append(before, cons(x, after)), p)
+) -> p(x) {
+    match before {
+        List.Empty {} => {
+            let head: finite.Pair[p(x), All(after, p)] = all;
+            head.fst
+        },
+        List.Item { value: let y, rest: let ys } => {
+            let data: finite.Pair[p(y), All(List.append(ys, cons(x, after)), p)] = all;
+            fetch(p, ys, x, after, data.snd)
+        }
+    }
+}
+
+## Looks up the witness at precisely the occurrence specified by `h`, without comparing values.
+pub fn use_all[I: Type@<0>, xs: List[I], x: I](p: I -> Type@<0>, all: All(xs, p), h: finite.Member[I, xs, x]) -> p(x) {
+    fetch(p, h.before, x, h.after, Id.transport(ys => All(ys, p), h.split, all))
+}
+
 # Keep the membership callback fixed while the prefix grows. Passing a new callback
 # into each recursive call causes a spurious purity cycle on Spore alpha.2.
 fn closed_tail[I: Type@<0>, M: Type@<0>](
@@ -48,6 +99,30 @@ pub fn congr[A: Type@<0>, M: Type@<0>](
     List.induct[A](ys => product(m, ys, f) ~= product(m, ys, g), refl(m.unit),
         (x, tail, ih) => Id.map(t => m.join(f(x), t), ih) >>
             Id.map(v => m.join(v, product(m, tail, g)), same(x)), xs)
+}
+
+fn no_hit(b: Bool, n: Nat, none: (if b { finite.next(n) } else { n }) ~= finite.zero) -> (b ~= false) {
+    match b {
+        Bool.False {} => refl(false),
+        Bool.True {} => Id.reverse(Id.map(k => k <= finite.zero, none))
+    }
+}
+
+## Factors may differ wherever `p` holds if the list contains no such entries.
+pub fn congr_off[I: Type@<0>, M: Type@<0>](
+    m: monoid.Monoid[M], xs: List[I], f: I -> M, g: I -> M, p: I -> Bool, none: finite.count(xs, p) ~= finite.zero,
+    same: (i: I, miss: p(i) ~= false) -> (f(i) ~= g(i))
+) -> (product(m, xs, f) ~= product(m, xs, g)) {
+    match xs {
+        List.Empty {} => refl(m.unit),
+        List.Item { value: let i, rest: let tail } => {
+            let n = finite.count(tail, p);
+            let miss = no_hit(p(i), n, none);
+            let rest = Id.reverse(Id.map(b => if b { finite.next(n) } else { n }, miss)) >> none;
+            Id.map(t => m.join(f(i), t), congr_off(m, tail, f, g, p, rest, same)) >>
+                Id.map(t => m.join(t, product(m, tail, g)), same(i, miss))
+        }
+    }
 }
 
 ## A product of identity elements is the identity, regardless of list length.
@@ -215,6 +290,16 @@ pub fn single[A: Type@<0>, M: Type@<0>](
 ) -> (product(m, xs.rows, i => if p(i) { f(i) } else { m.unit }) ~= f(j)) {
     select(m, xs.rows, f, p) >>
         selection.read_back(xs.rows, selection.from_monoid(m), f, p, j, only, xs.once(j, p, hit, only))
+}
+
+fn test_repeated_witness() -> Bool {
+    let xs = [true, false, true];
+    let p = (_: Bool) => Nat;
+    let positions = prove_all(xs, p, (_, h) => finite.size(h.before));
+    let last = finite.later(true, finite.later(false, finite.here(true, List[Bool].Empty {})));
+    if use_all(p, positions, finite.here(true, [false, true])) == finite.zero {
+        use_all(p, positions, last) == finite.next(finite.one)
+    } else { false }
 }
 
 fn test_substitution_order() -> Bool {

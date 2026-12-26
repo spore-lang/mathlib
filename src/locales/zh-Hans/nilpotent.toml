@@ -67,3 +67,9 @@ kind = "fn"
 name = "nilpotent.sum"
 based_on = "v1:sha256:3262b07f0e5b1ce76c578d502d8437a2aed71e123fad66c3df4382a9052c0249"
 text = "在交换半环上，若清单中每一项都幂零，则总和幂零。只需给出 `xs` 中实际出现的项的见证。重复项计入求和，空和为零。"
+
+[[entry]]
+kind = "fn"
+name = "nilpotent.of_annihilator"
+based_on = "v1:sha256:b9ce101e3cd910f2d6302c4ca8b980ade29e077820475c4b0a128fe94b349da3"
+text = "给定有限个幂零元，若 `q` 与它们的每个公共零化子相乘都得零，则 `q` 也幂零。只需清单中的项幂零。清单为空时，前提迫使 `q` 等于零。所得指数是给定各指数的乘积，不一定最小。"

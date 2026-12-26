@@ -5,6 +5,7 @@ import fold;
 import matmul;
 import monoid;
 import ring;
+import semimodule;
 
 infixr:30 ">>" = Id.compose;
 
@@ -28,6 +29,32 @@ pub fn clear_at[I: Type@<0>, J: Type@<0>, R: Type@<0>](
     Id.map(t => r.base.add.join(y, t), neg) >> monoid.right_inverse(r.negatives, y)
 }
 
+## A row of coefficients represents a vector as a linear combination. Clearing a column
+## and deleting that occurrence has the same effect as clearing the represented vectors.
+pub fn clear_combine[I: Type@<0>, J: Type@<0>, R: Type@<0>, ys: List[J], k: J](
+    r: ring.Ring[R], m: semimodule.Left[R, r.base], a: (I, J) -> R, v: J -> m.V,
+    x: I, h: finite.Member[J, ys, k], i: I,
+    swap: r.base.mul.join(a(x, k), a(i, k)) ~= r.base.mul.join(a(i, k), a(x, k))
+) -> (
+    semimodule.combine(m, finite.erase(h), j => clear(r, a, x, k)(i, j), v) ~=
+        m.add.join(m.scale(a(x, k), semimodule.combine(m, ys, j => a(i, j), v)),
+            m.scale(r.negatives.inv(a(i, k)), semimodule.combine(m, ys, j => a(x, j), v)))
+) {
+    let s = r.base;
+    let p = a(x, k);
+    let q = r.negatives.inv(a(i, k));
+    let u = (j: J) => s.mul.join(p, a(i, j));
+    let w = (j: J) => s.mul.join(q, a(x, j));
+    let term = (j: J) => m.scale(clear(r, a, x, k)(i, j), v(j));
+    let drop = Id.map(t => m.scale(t, v(k)), clear_at(r, a, x, k, i, swap)) >> m.zero_scale(v(k));
+    let result = Id.reverse(fold.erase_unit(m.add, h, term, drop)) >> semimodule.combine_add(m, ys, u, w, v) >>
+        Id.map(t => m.add.join(t, semimodule.combine(m, ys, w, v)),
+            Id.reverse(semimodule.scale_combine(m, p, ys, j => a(i, j), v))) >>
+        Id.map(t => m.add.join(m.scale(p, semimodule.combine(m, ys, j => a(i, j), v)), t),
+            Id.reverse(semimodule.scale_combine(m, q, ys, j => a(x, j), v)));
+    result
+}
+
 ## The same row operation acts on a product after one occurrence of the cleared index is removed.
 ## A membership witness chooses the occurrence; the other indices need not be distinct.
 pub fn clear_mul[
@@ -40,19 +67,7 @@ pub fn clear_mul[
         r.base.add.join(r.base.mul.join(a(x, k), matmul.mul(r.base, ys, a, b)(i, j)),
             r.base.mul.join(r.negatives.inv(a(i, k)), matmul.mul(r.base, ys, a, b)(x, j)))
 ) {
-    let s = r.base;
-    let m = s.mul;
-    let c = clear(r, a, x, k);
-    let p = a(x, k);
-    let q = r.negatives.inv(a(i, k));
-    let u = (t: J) => m.join(p, a(i, t));
-    let v = (t: J) => m.join(q, a(x, t));
-    let term = (t: J) => m.join(c(i, t), b(t, j));
-    let drop = Id.map(t => m.join(t, b(k, j)), clear_at(r, a, x, k, i, swap)) >> s.zero_mul(b(k, j));
-    let result = Id.reverse(fold.erase_unit(s.add, h, term, drop)) >> matmul.row_add(s, ys, u, v, b, j) >>
-        Id.map(t => s.add.join(t, matmul.row_mul(s, ys, v, b)(j)), matmul.row_scale(s, ys, p, t => a(i, t), b, j)) >>
-        Id.map(t => s.add.join(m.join(p, matmul.mul(s, ys, a, b)(i, j)), t), matmul.row_scale(s, ys, q, t => a(x, t), b, j));
-    result
+    clear_combine(r, semimodule.regular(r.base), a, t => b(t, j), x, h, i, swap)
 }
 
 fn test_nonunit_pivot() -> Bool {

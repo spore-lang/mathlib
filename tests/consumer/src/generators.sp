@@ -7,6 +7,7 @@ import fold;
 import halving;
 import integer;
 import linear_map;
+import matmul;
 import measure;
 import monoid;
 import reindex;
@@ -122,15 +123,20 @@ pub fn test_two_expressions() -> Bool {
 
 static integers = semimodule.regular(ring.integers.base);
 
+fn distinct(h: 1 ~= 0) -> Empty { fields.bits.distinct(Id.map(integer.odd, h)) }
+
+static id_map = linear_map.identity(integers);
+static twice = linear_map.add(id_map, id_map);
+
 # Multiplication by two is injective, but no integer-linear reader can send two to one.
+fn injective(x: Int, y: Int, eq: twice.apply(x) ~= twice.apply(y)) -> (x ~= y) {
+    submodule.injective_of_kernel(twice, ring.integers.negatives,
+        z => h => halving.unshift(z, halving.double(z) >> h), x, y, eq)
+}
+
 fn independent_two() -> span.Independent(integers, finite.unit, _ => 2) {
-    let id = linear_map.identity(integers);
-    let f = linear_map.add(id, id);
-    let injective = (x: Int, y: Int, eq: f.apply(x) ~= f.apply(y)) =>
-        submodule.injective_of_kernel(f, ring.integers.negatives,
-            z => h => halving.unshift(z, halving.double(z) >> h), x, y, eq);
     let d = coordinates.regular(ring.integers.base).dual;
-    span.map_independent(f, injective, finite.unit, d.vector, span.of_dual(d))
+    span.map_independent(twice, injective, finite.unit, d.vector, span.of_dual(d))
 }
 
 fn no_reader(f: linear_map.Map[Int, ring.integers.base, integers, integers], reads: f.apply(2) ~= 1) -> Empty {
@@ -199,4 +205,51 @@ pub fn test_projection() -> Bool {
     let h = span.surjective_of_spans(f, finite.bits, b.dual.vector, projected, -7);
     let x: finite.Pair[Int, Int] = h.input;
     if x.fst == -7 { x.snd == 1 } else { false }
+}
+
+fn doubling_bound[I: Type@<0>, J: Type@<0>](
+    b: coordinates.Basis[I, Int, ring.integers.base, integers], c: coordinates.Basis[J, Int, ring.integers.base, integers]
+) -> measure.at_most(finite.size(b.dual.indices.rows), finite.size(c.dual.indices.rows)) {
+    dimension.injective_bound(ring.integers, ring.int_comm, distinct, integers, integers, twice, injective, b, c)
+}
+
+fn even_range[J: Type@<0>](
+    ys: finite.Enumeration[J], v: J -> Int, spans: span.Spans(integers, ys, v)
+) -> measure.at_most(finite.one, finite.size(ys.rows)) {
+    dimension.independent_le_range_generators(ring.integers, ring.int_comm, distinct, integers, integers, twice,
+        equality.unit, finite.unit, _ => 2, independent_two(),
+        _ => submodule.hit(twice, submodule.whole(integers), 1, ()), ys, v, spans)
+}
+
+fn doubled[I: Type@<0>](d: equality.Decidable[I]) -> (I, I) -> Int {
+    let s = ring.integers.base;
+    let id = matmul.identity(s, d);
+    matmul.add(s, id, id)
+}
+
+fn doubled_kernel[I: Type@<0>](d: equality.Decidable[I], xs: finite.Enumeration[I]) -> (
+    matmul.TrivialLeftKernel(ring.integers.base, xs, doubled(d))
+) {
+    let s = ring.integers.base;
+    let id = matmul.identity(s, d);
+    (c, zero, i) => {
+        let row = (_: Unit, j: I) => c(j);
+        let once = matmul.mul_identity(s, d, xs, row, (), i);
+        let eq = matmul.mul_add(s, xs.rows, row, id, id, (), i) >> Id.map(t => t + t, once);
+        halving.unshift(c(i), halving.double(c(i)) >> Id.reverse(eq) >> zero(i))
+    }
+}
+
+# Even though 2 is not a unit, no factorization of 2I uses fewer positions than rows.
+fn doubled_bound[I: Type@<0>, J: Type@<0>](
+    d: equality.Decidable[I], xs: finite.Enumeration[I], ys: List[J], a: (I, J) -> Int, b: (J, I) -> Int,
+    same: (i: I, j: I) -> (matmul.mul(ring.integers.base, ys, a, b)(i, j) ~= doubled(d)(i, j))
+) -> measure.at_most(finite.size(xs.rows), finite.size(ys)) {
+    dimension.row_factor_bound(ring.integers, ring.int_comm, distinct, d, xs, ys, a, b, doubled(d), same, doubled_kernel(d, xs))
+}
+
+pub fn test_doubled() -> Bool {
+    let c = (i: Bool) => if i { 5 } else { -3 };
+    let y = matmul.row_mul(ring.integers.base, finite.bits.rows, c, doubled(equality.bits));
+    if y(false) == -6 { y(true) == 10 } else { false }
 }

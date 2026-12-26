@@ -39,6 +39,12 @@ based_on = "v1:sha256:d083b0aca5e05e20f85734661445d9816384233eea6fa2ea56f4a0f16d
 text = "由 `x ~= y` 推出测试命中，方向与 `Decidable.reflects` 相反。"
 
 [[entry]]
+kind = "fn"
+name = "equality.symmetric"
+based_on = "v1:sha256:aba3c28710b5097d99345d6151271719fa8be9cadca350dde7f551d02a046bfd"
+text = "交换两个输入不会改变相等判定的结果。"
+
+[[entry]]
 kind = "static"
 name = "equality.empty"
 based_on = "v1:sha256:5b0ab5a9b58480ed73e05cdbbad38280483444a516e1f328f4dff528f505408f"

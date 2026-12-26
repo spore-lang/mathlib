@@ -5,8 +5,8 @@ module = "dimension"
 [[entry]]
 kind = "module"
 name = "dimension"
-based_on = "v1:sha256:aca23e77f085fd7d0f807aac3d2e2fffea77a640ef070a9d8fb2fbbf8923aa2c"
-text = "非平凡交换环上单位矩阵分解的大小限制与有限基的大小。"
+based_on = "v1:sha256:9b7673363e5893a3f323bd33e08896299d9d6273bc16e085ac5e5eb4307985a4"
+text = "非平凡交换环上线性无关族、矩阵分解与有限基的大小界。"
 
 [[entry]]
 kind = "fn"
@@ -19,6 +19,42 @@ kind = "fn"
 name = "dimension.identity_bound"
 based_on = "v1:sha256:f6fa667d444057d005ca26f79649d35e80df1dab481c1fc28344ae40c47019ca"
 text = "在非平凡交换环上，单位矩阵不能经由更短的内层清单分解。内层下标类型不需要完整枚举或相等判定。"
+
+[[entry]]
+kind = "fn"
+name = "dimension.row_factor_bound"
+based_on = "v1:sha256:bd4f72f58333a36d6e57ed04e8424961fecc08784812b595ee6fa74f93971de3"
+text = "若一组线性无关的行都由同一份清单展开，行数不会超过清单长度。只需证明：若线性组合在每列都为零，则所有系数为零。无需枚举输出列，也无需给出逆矩阵。"
+
+[[entry]]
+kind = "fn"
+name = "dimension.row_bound"
+based_on = "v1:sha256:6ee1dd602438cca77cf27f058982c627ebdfd2da4c57cd69b112b93995207980"
+text = "若矩阵各行线性无关，行数就不超过列数。只需判定下标是否相等，不必比较标量、指定域结构或选出主元。"
+
+[[entry]]
+kind = "fn"
+name = "dimension.independent_le_generators"
+based_on = "v1:sha256:6538a938c05a926daaf2f26718f8691b12dd65727e80ac52da352b2b64c949a2"
+text = "能逐个表示有限线性无关族中所有向量的清单，长度至少为该族的大小。只需判定无关族的下标是否相等，不要求线性坐标读取函数。清单中的下标可以重复，也不必张成整个模。"
+
+[[entry]]
+kind = "fn"
+name = "dimension.independent_le_range_generators"
+based_on = "v1:sha256:ff469a8d30008e4182034c588eaa022a7122d9da21c799fcfc394a9d766c5145"
+text = "用源模的生成元数限制值域中线性无关族的大小。只需为这个向量族选择原像。无需给出分裂映射，也不要求源模或目标模是自由模。"
+
+[[entry]]
+kind = "fn"
+name = "dimension.independent_le_basis"
+based_on = "v1:sha256:ff33e59cd8388ab78754ef3b9018d0c31a707c45c3d9308e3e8d8a9b93bfcf88"
+text = "模中任意有限线性无关族的大小都不超过一组有限基的长度。只从给定的基读取坐标。线性无关族不必能扩充为基。"
+
+[[entry]]
+kind = "fn"
+name = "dimension.injective_bound"
+based_on = "v1:sha256:2e0f59feb5796ae0969507d147a0015d8f89ac7049be9e3cc2e272f46f40e12d"
+text = "具有有限基的模之间，单射线性映射不会降低维数。即使环有零因子，也只需单射性，无需线性左逆。"
 
 [[entry]]
 kind = "fn"
