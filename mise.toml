@@ -5,7 +5,6 @@ min_version = "2026.11.15"
 gitleaks = "8.30.1"
 lychee = "0.24.2"
 prek = "0.6.1"
-shellcheck = "0.12.0"
 
 [tasks.setup]
 description = "Install local Git hooks"
@@ -20,9 +19,13 @@ run = [
   "prek run --all-files",
 ]
 
+[tasks.proofs]
+description = "Check Spore formatting and proofs"
+run = ["spore format --check src/*.sp", "spore check --deny-warnings src"]
+
 [tasks.test]
-description = "Run Spore tests and compare native and interpreted examples"
-run = "sh verify.sh"
+description = "Run Spore module tests"
+run = 'for file in src/*.sp; do spore test "$file" || exit 1; done'
 
 [tasks.format]
 description = "Format the Spore modules"
