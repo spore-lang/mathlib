@@ -106,6 +106,59 @@ pub fn inverse_inverse[A: Type@<0>, m: Monoid[A]](g: Inverses[A, m], x: A) -> (g
     Id.reverse(inverse_unique(g, g.inv(x), x, g.left(x)))
 }
 
+## Inverts a product by reversing the order of the two inverses.
+pub fn inverse_product[A: Type@<0>, m: Monoid[A]](g: Inverses[A, m], x: A, y: A) -> (
+    g.inv(m.join(x, y)) ~= m.join(g.inv(y), g.inv(x))
+) {
+    let reduce = Id.reverse(m.assoc(y, g.inv(y), g.inv(x))) >>
+        Id.map(t => m.join(t, g.inv(x)), right_inverse(g, y)) >> m.left(g.inv(x));
+    let right = m.assoc(x, y, m.join(g.inv(y), g.inv(x))) >>
+        Id.map(t => m.join(x, t), reduce) >> right_inverse(g, x);
+    Id.reverse(inverse_unique(g, m.join(x, y), m.join(g.inv(y), g.inv(x)), right))
+}
+
+## If every element squares to the identity, each is its own inverse and the monoid is commutative.
+pub fn comm_of_square[A: Type@<0>](
+    m: Monoid[A], square: (x: A) -> (m.join(x, x) ~= m.unit)
+) -> Commutative(m) {
+    let g = Inverses[A, m] { inv: x => x, left: square };
+    (x, y) => inverse_product(g, x, y)
+}
+
+## Conjugation by `x` sends `y` to `x * y * x⁻¹` and preserves ordered products.
+pub fn conjugate[A: Type@<0>, m: Monoid[A]](g: Inverses[A, m], x: A) -> Hom[A, A, m, m] {
+    let a = g.inv(x);
+    Hom[A, A, m, m] {
+        apply: y => m.join(m.join(x, y), a),
+        unit: Id.map(t => m.join(t, a), m.right(x)) >> right_inverse(g, x),
+        join: (y, z) => {
+            let xy = m.join(x, y);
+            let cancel = m.assoc(xy, a, m.join(x, z)) >>
+                Id.map(t => m.join(xy, t), undo(g, x, z)) >> m.assoc(x, y, z);
+            Id.map(t => m.join(t, a), Id.reverse(cancel)) >> m.assoc(m.join(xy, a), m.join(x, z), a)
+        }
+    }
+}
+
+## The commutator `x * y * x⁻¹ * y⁻¹`, with the order of the inverses fixed as shown.
+pub fn commutator[A: Type@<0>, m: Monoid[A]](g: Inverses[A, m], x: A, y: A) -> A {
+    m.join(conjugate(g, x).apply(y), g.inv(y))
+}
+
+## The image of a commutator is the identity if the two images commute.
+## The target need not be a group or globally commutative.
+pub fn map_commutator[A: Type@<0>, B: Type@<0>, m: Monoid[A], n: Monoid[B]](
+    h: Hom[A, B, m, n], g: Inverses[A, m], x: A, y: A,
+    swap: n.join(h.apply(x), h.apply(y)) ~= n.join(h.apply(y), h.apply(x))
+) -> (h.apply(commutator(g, x, y)) ~= n.unit) {
+    let flip = h.join(x, y) >> swap >> Id.reverse(h.join(y, x));
+    let cancel = m.assoc(y, x, g.inv(x)) >> Id.map(t => m.join(y, t), right_inverse(g, x)) >> m.right(y);
+    let fix = h.join(m.join(x, y), g.inv(x)) >> Id.map(t => n.join(t, h.apply(g.inv(x))), flip) >>
+        Id.reverse(h.join(m.join(y, x), g.inv(x))) >> Id.map(h.apply, cancel);
+    h.join(conjugate(g, x).apply(y), g.inv(y)) >> Id.map(t => n.join(t, h.apply(g.inv(y))), fix) >>
+        Id.reverse(h.join(y, g.inv(y))) >> Id.map(h.apply, right_inverse(g, y)) >> h.unit
+}
+
 ## A monoid homomorphism between groups preserves inverses without an additional axiom.
 pub fn map_inverse[A: Type@<0>, B: Type@<0>, m: Monoid[A], n: Monoid[B]](
     f: Hom[A, B, m, n], g: Inverses[A, m], h: Inverses[B, n], x: A

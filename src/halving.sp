@@ -4,6 +4,7 @@ import int_add;
 import integer;
 import measure;
 import monoid;
+import ring;
 
 infixr:30 ">>" = Id.compose;
 static zero: Nat = Nat.Zero {};
@@ -54,16 +55,10 @@ fn negate(x: Int) -> (shift(Int.negate(x)) ~= Int.negate(shift(x))) {
     monoid.map_inverse(doubling, int_add.opposites, int_add.opposites, x)
 }
 
-fn positive_product(n: Nat, y: Int) -> (shift(Int.of_nat(n) * y) ~= Int.of_nat(n) * shift(y)) {
-    Nat.induct(k => shift(Int.of_nat(k) * y) ~= Int.of_nat(k) * shift(y), refl(0),
-        (k, ih) => add(Int.of_nat(k) * y, y) >> Id.map(t => t + shift(y), ih), n)
-}
-
 ## Moves doubling from a product to its second factor.
 pub fn product(x: Int, y: Int) -> (shift(x * y) ~= x * shift(y)) {
-    Int.induct(a => shift(a * y) ~= a * shift(y),
-        n => positive_product(n, y),
-        k => negate(Int.of_nat(next(k)) * y) >> Id.map(Int.negate, positive_product(next(k), y)), x)
+    double(x * y) >> Id.reverse(ring.integers.base.mul_add(x, y, y)) >>
+        Id.map(t => x * t, Id.reverse(double(y)))
 }
 
 fn half_nat(n: Nat) -> Nat {

@@ -34,8 +34,12 @@ fn test_row_norm() -> Bool {
 
 | 模块 | 计算 | 证明 |
 | --- | --- | --- |
-| [monoid](src/monoid.sp) | 幺半群、同态、逆元和列表拼接 | `interchange`、`cancel_left`、`right_inverse`、`map_inverse` |
-| [int_add](src/int_add.sp) | 有符号整数加法群 | `comm`、`assoc`、`inverse`，包括和跨过零的情形 |
+| [monoid](src/monoid.sp) | 幺半群、同态、逆元和列表拼接 | `cancel_left`、`inverse_product`、`conjugate`、`map_commutator` |
+| [int_add](src/int_add.sp) | 有符号整数加法群 | `induct` 从零向两侧归纳；`comm`、`assoc`、`inverse` 包括和跨过零的情形 |
+| [power](src/power.sp) | 幺半群中的自然数次幂、群中的整数次幂 | `add`、`signed_add`、`map_signed`；`unique` 证明整数加法群同态由一的像决定 |
+| [semiring](src/semiring.sp) | 半环、保幺同态、自然数半环 | `left`、`right` 将乘法变成加法同态；`square_add` 展开和的平方；`cast_unique` 证明自然数映射的唯一性 |
+| [ring](src/ring.sp) | 环、减法、整数环 | `neg_mul_neg`、`map_sub`、`int_comm`；`cast_unique` 证明整数映射的唯一性 |
+| [fields](src/fields.sp) | 带非零分母证明的除法、二元域、整数模二同态 | `div_unique`、`div_add_div`、`div_mul_div`、`map_div`、`injective` |
 | [equality](src/equality.sp) | 带证明的相等判定，可沿同构搬运或组合为积、列表的判定 | `diagonal` 证明自身必命中，`reflects` 将命中还原为等式 |
 | [fold](src/fold.sp) | 按清单顺序求积、按行求积、从单元素的像构造同态 | `append`、`map`、`unique`、`exchange`、`single` |
 | [reindex](src/reindex.sp) | 凭次数证明构造枚举，计算每个值的贡献 | `histogram`、`same_counts`、`product_iso`、`sum_iso`、`size_iso` |
@@ -52,6 +56,41 @@ fn test_row_norm() -> Bool {
 - `List` 可以重复，求和与点积按出现次数计算。`Enumeration.once` 要求每个能单独识别目标的谓词恰好命中一次，并不假定所有类型都能判定相等。
 - `measure.below_average(fallback, xs, weight)` 只在空表时使用备用值。非空时，`listed` 证明清单可以在所选项处拆开；`bound` 证明所选权重乘以清单长度不超过权重总和。
 - `matrix.frobenius_sq` 返回每格平方之和，不开平方根。行列下标可以是不同类型；传入重复行或列会重复计数。目前不提供一般域上的矩阵秩或实数范数。
+
+## 一条证明能换几种数？
+
+把自然数 3 代入多项式，得到 3² + 3 + 1 = 13。先把 3 化成模二的 1 再代入，得到 1。两个结果模二相同，原因是约化同时保持加法、乘法和一。
+
+```spore
+import fields;
+import finite;
+import ring;
+import semiring;
+
+fn test_reduce() -> Bool {
+    let h = semiring.compose(fields.parity, ring.of_nat);
+    let three = finite.next(finite.next(finite.one));
+    let b = h.apply(three);
+    let s = fields.bits.scalars.base;
+    if h.apply(three * three + three + finite.one) {
+        s.add.join(s.add.join(s.mul.join(b, b), b), s.mul.unit)
+    } else { false }
+}
+```
+
+[独立应用中的 `map_quadratic`](tests/consumer/src/algebra.sp) 对**任意**保幺半环同态和输入证明了这个等式。选接口时注意：
+
+- `power.pow` 只要求幺半群。允许负指数的 `power.signed` 还需要逆元。在加法群中，幂表示倍数；[整数乘法](src/ring.sp)的结合律由同态保持整数倍推出。
+- `semiring.Semiring` 不要求乘法可交换。要展开两个元素乘积的幂，给出这两个元素可交换的证明即可。对 `semiring.Hom` 使用 `additive` 或 `multiplicative`，即可复用 `fold.map` 和 `power.map`。
+- `semiring.cast` 和 `ring.cast` 是唯一的保幺同态，但不一定是单射：在二元域中，二和零的像相同。`fields.injective` 要求**源**是相等性可判定的域，**目标**是零与一不同的半环。整数到二元域不符合这个前提。
+
+对照 Rattle/AnTT 的 [Start](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/mathlib/examples/src/Start.antt)、[Algebra](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/mathlib/examples/src/Algebra.antt) 和 [Arithmetic](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/mathlib/examples/src/Arithmetic.antt)，可在独立应用中找到以下证明：
+
+- `conj_mul` 和 `comm_of_sq`：共轭保持乘法；若每个元素的平方都是单位元，则乘法可交换。
+- `commutator_mem_ker` 和 `map_quadratic`：交换子经同态映入交换幺半群后是单位元；保幺半环同态保持上面的二次式。
+- `nat_ring` 和 `cast_down`：展开自然数之和的平方；将自然数表达式 `m * n + 1` 映入任意半环。`odd_next` 和 `nat_linear` 用奇偶位证明奇数的后继为偶数、满足 `a + 2 * b = 7` 的自然数 `a` 必为奇数。
+
+这些证明不导入外部证明项。这里用半环而非具体实数来表述 `cast_down`，用布尔值而非余数来表述奇偶性；没有构造实数，也没有证明两套系统的定义等价。
 
 ## 什么时候能换顺序？
 
