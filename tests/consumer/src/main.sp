@@ -23,6 +23,19 @@ fn test_row_norm() -> Bool {
     if Int.of_nat(norm) == 13 { vector.dot(finite.bits.rows, row, row) == 13 } else { false }
 }
 
+fn test_selected_square() -> Bool {
+    let value = selection.mix(finite.bits.rows, selection.numbers, j => integer.square(row(j)), j => j);
+    Int.of_nat(value) == 9
+}
+
+# 用整数奇偶性的两条定理构造减半所需的证据。
+fn restore_negated_double(x: Int) -> (
+    halving.shift(halving.half(Int.negate(x + x))) ~= Int.negate(x + x)
+) {
+    let twice = x + x;
+    halving.restore(Int.negate(twice), Id.compose(integer.opposite(twice), integer.double(x)))
+}
+
 fn test_low_bit() -> Bool {
     let odd = (j: Bool) => integer.odd(row(j));
     let value = selection.mix(finite.bits.rows, vector.binary, odd, odd);
@@ -35,5 +48,5 @@ fn test_halved_dot() -> Bool {
 }
 
 fn main() -> Bool {
-    if (test_row_norm(), test_low_bit()) { test_halved_dot() } else { false }
+    if (test_row_norm(), test_selected_square(), test_low_bit()) { test_halved_dot() } else { false }
 }

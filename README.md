@@ -1,6 +1,6 @@
 # Spore Mathlib
 
-Spore 的通用数学库，提供有限求和、整数运算、向量和矩阵的可计算定义与证明。库本身没有平台依赖，当前用 Spore `0.0.1-alpha.2` 验证。
+Spore 的通用数学库，提供有限求和、整数运算、向量和矩阵的可计算定义与证明。库本身没有平台依赖，需要 Spore `0.0.1-alpha.3` 或更高版本。
 
 ## 作为依赖使用
 
@@ -44,6 +44,7 @@ fn test_row_norm() -> Bool {
 
 ## 使用边界
 
+- 跨模块证明可以展开标有 `open` 的定义，如 `finite.sum` 和 `selection.mix`。整数奇偶性和减半的实现保持封装。[消费示例](tests/consumer/src/main.sp)中的 `restore_negated_double` 用 `integer.opposite` 和 `integer.double` 证明偶数取反后仍为偶数，再调用 `halving.restore`。
 - `List` 可以重复，求和与点积按出现次数计算。`Enumeration.once` 要求每个能单独识别目标的谓词恰好命中一次，并不假定所有类型都能判定相等。
 - `measure.below_average(fallback, xs, weight)` 只在空表时使用备用值。非空时，`listed` 证明清单可以在所选项处拆开；`bound` 证明所选权重乘以清单长度不超过权重总和。
 - `matrix.frobenius_sq` 返回每格平方之和，不开平方根。行列下标可以是不同类型；传入重复行或列会重复计数。目前不提供一般域上的矩阵秩或实数范数。

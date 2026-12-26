@@ -2,10 +2,10 @@ import finite;
 
 infixr:30 ">>" = Id.compose;
 
-static zero = finite.zero;
-static next = finite.next;
+open static zero = finite.zero;
+open static next = finite.next;
 
-pub fn at_most(a: Nat, b: Nat) -> Type { (a <= b) ~= true }
+pub open fn at_most(a: Nat, b: Nat) -> Type { (a <= b) ~= true }
 
 fn impossible[A: Type@<0>](p: false ~= true) -> A {
     Id.transport[Bool, false, true](x => if x { A } else { Unit }, p, ())
@@ -96,7 +96,7 @@ pub fn below_zero(n: Nat, h: at_most(n, zero)) -> (n ~= zero) {
     match n { Nat.Zero {} => refl(zero), Nat.Succ { ... } => impossible(h) }
 }
 
-pub fn is_zero(n: Nat) -> Bool { n <= zero }
+pub open fn is_zero(n: Nat) -> Bool { n <= zero }
 
 pub fn next_left(a: Nat, b: Nat) -> (next(a) + b ~= next(a + b)) {
     Nat.induct(k => next(a) + k ~= next(a + k), refl(next(a)), (_, ih) => Id.map(next, ih), b)

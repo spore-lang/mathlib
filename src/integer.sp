@@ -1,9 +1,9 @@
 # 取整数最低位。负数的构造参数 k 表示 -(k+1)。
 infixr:30 ">>" = Id.compose;
 
-fn flip(x: Bool) -> Bool { if x { false } else { true } }
+open fn flip(x: Bool) -> Bool { if x { false } else { true } }
 
-pub fn xor(a: Bool, b: Bool) -> Bool { if b { flip(a) } else { a } }
+pub open fn xor(a: Bool, b: Bool) -> Bool { if b { flip(a) } else { a } }
 
 fn cancel(a: Bool) -> (flip(flip(a)) ~= a) {
     match a { Bool.True {} => refl(true), Bool.False {} => refl(false) }
@@ -68,11 +68,11 @@ pub fn double(x: Int) -> (odd(x + x) ~= false) {
     add(x, x) >> same(odd(x))
 }
 
-fn next(n: Nat) -> Nat { Nat.Succ { previous: n } }
+open fn next(n: Nat) -> Nat { Nat.Succ { previous: n } }
 
-pub fn magnitude(x: Int) -> Nat { Int.induct(_ => Nat, n => n, next, x) }
+pub open fn magnitude(x: Int) -> Nat { Int.induct(_ => Nat, n => n, next, x) }
 
-pub fn square(x: Int) -> Nat { magnitude(x) * magnitude(x) }
+pub open fn square(x: Int) -> Nat { magnitude(x) * magnitude(x) }
 
 pub fn period(n: Nat) -> (odd(Int.of_nat(next(next(n)))) ~= odd(Int.of_nat(n))) {
     cancel(low(n))
@@ -93,7 +93,7 @@ pub fn square_zero(x: Int, h: square(x) ~= Nat.Zero {}) -> (x ~= 0) {
         x)(h)
 }
 
-fn opposite(x: Int) -> (odd(Int.negate(x)) ~= odd(x)) {
+pub fn opposite(x: Int) -> (odd(Int.negate(x)) ~= odd(x)) {
     Int.induct(y => odd(Int.negate(y)) ~= odd(y),
         n => match n {
             Nat.Zero {} => refl(false),
@@ -125,7 +125,7 @@ pub fn product(x: Int, y: Int) -> (odd(x * y) ~= (if odd(x) { odd(y) } else { fa
         k => opposite(Int.of_nat(next(k)) * y) >> positive_product(next(k), y), x)
 }
 
-pub fn bit(x: Bool) -> Int { if x { 1 } else { 0 } }
+pub open fn bit(x: Bool) -> Int { if x { 1 } else { 0 } }
 
 pub fn odd_bit(x: Bool) -> (odd(bit(x)) ~= x) {
     match x { Bool.True {} => refl(true), Bool.False {} => refl(false) }

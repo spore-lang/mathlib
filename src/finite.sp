@@ -23,11 +23,11 @@ pub type Iso[A: Type@<0>, B: Type@<0>] {
     pub field total: (b: B) -> (pack(open(b)) ~= b);
 }
 
-pub static zero: Nat = Nat.Zero {};
-pub fn next(n: Nat) -> Nat { Nat.Succ { previous: n } }
-pub static one = next(zero);
+pub open static zero: Nat = Nat.Zero {};
+pub open fn next(n: Nat) -> Nat { Nat.Succ { previous: n } }
+pub open static one = next(zero);
 
-pub fn count[A: Type@<0>](xs: List[A], p: A -> Bool) -> Nat {
+pub open fn count[A: Type@<0>](xs: List[A], p: A -> Bool) -> Nat {
     List.induct[A](_ => Nat, zero, (x, _, n) => if p(x) { next(n) } else { n }, xs)
 }
 
@@ -108,7 +108,7 @@ pub fn pull[A: Type@<0>, B: Type@<0>](e: Iso[A, B], ys: Enumeration[B]) -> Enume
 }
 
 # Nat.plus 对右参数递归。把当前项放在右边，便能直接化简“加零”和“加一”。
-pub fn sum[A: Type@<0>](xs: List[A], f: A -> Nat) -> Nat {
+pub open fn sum[A: Type@<0>](xs: List[A], f: A -> Nat) -> Nat {
     List.induct[A](_ => Nat, zero, (x, _, tail) => tail + f(x), xs)
 }
 
@@ -119,7 +119,7 @@ pub fn same_sum[A: Type@<0>](
         (x, tail, ih) => Id.map(n => n + f(x), ih) >> Id.map(n => sum(tail, g) + n, same(x)), xs)
 }
 
-fn indicator(b: Bool) -> Nat { if b { one } else { zero } }
+open fn indicator(b: Bool) -> Nat { if b { one } else { zero } }
 fn add_bit(n: Nat, b: Bool) -> (n + indicator(b) ~= (if b { next(n) } else { n })) {
     match b { Bool.True {} => refl(next(n)), Bool.False {} => refl(n) }
 }
@@ -204,7 +204,7 @@ pub fn product[A: Type@<0>, B: Type@<0>](
     }
 }
 
-pub fn size[A: Type@<0>](xs: List[A]) -> Nat { count(xs, _ => true) }
+pub open fn size[A: Type@<0>](xs: List[A]) -> Nat { count(xs, _ => true) }
 
 pub fn pull_size[A: Type@<0>, B: Type@<0>](
     e: Iso[A, B], ys: Enumeration[B]

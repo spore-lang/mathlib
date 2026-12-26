@@ -10,13 +10,13 @@ pub type Scalars {
     pub field right_zero: (x: K) -> (add(x, zero) ~= x);
 }
 
-pub static numbers = Scalars { K: Nat, zero: finite.zero, add: Nat.plus, right_zero: n => refl(n) };
+pub open static numbers = Scalars { K: Nat, zero: finite.zero, add: Nat.plus, right_zero: n => refl(n) };
 
 pub fn copies(k: Scalars, n: Nat, x: k.K) -> k.K {
     Nat.induct(_ => k.K, k.zero, (_, tail) => k.add(x, tail), n)
 }
 
-pub fn mix[A: Type@<0>](
+pub open fn mix[A: Type@<0>](
     xs: List[A], k: Scalars, v: A -> k.K, lit: A -> Bool
 ) -> k.K {
     List.induct[A](_ => k.K, k.zero, (x, _, tail) => if lit(x) { k.add(v(x), tail) } else { tail }, xs)
