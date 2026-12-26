@@ -71,7 +71,7 @@ hooks = [
     name = "Check Spore formatting and proofs",
     entry = "mise run proofs",
     language = "system",
-    files = '^(src/.*\.sp|spore\.toml|mise\.toml|mise\.lock)$',
+    files = '^(src/.*\.sp|tests/.*(\.sp|/spore\.toml)|spore\.toml|mise\.toml|mise\.lock)$',
     pass_filenames = false,
   },
   {

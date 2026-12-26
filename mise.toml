@@ -21,12 +21,20 @@ run = [
 
 [tasks.proofs]
 description = "Check Spore formatting and proofs"
-run = ["spore format --check src/*.sp", "spore check --deny-warnings src"]
+run = [
+  "spore format --check src tests",
+  "spore check --deny-warnings tests/consumer/spore.toml",
+]
 
 [tasks.test]
-description = "Run Spore module tests"
-run = 'for file in src/*.sp; do spore test "$file" || exit 1; done'
+description = "Test the modules and run a standalone consumer"
+run = [
+  'for file in src/*.sp; do spore test "$file" || exit 1; done',
+  "spore test tests/consumer/spore.toml",
+  "spore run --interpret tests/consumer/spore.toml",
+  "spore run tests/consumer/spore.toml",
+]
 
 [tasks.format]
 description = "Format the Spore modules"
-run = "spore format src/*.sp"
+run = "spore format src tests"
