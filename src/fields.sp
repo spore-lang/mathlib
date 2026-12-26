@@ -122,15 +122,10 @@ pub fn injective[A: Type@<0>, B: Type@<0>](
     f: Field[A], d: equality.Decidable[A], s: semiring.Semiring[B], h: semiring.Hom[A, B, f.scalars.base, s],
     distinct: Nonzero(s, s.mul.unit), x: A, y: A, same: h.apply(x) ~= h.apply(y)
 ) -> (x ~= y) {
-    let r = f.scalars;
-    let a = r.negatives.inv(y);
-    let zero = h.add(x, a) >> Id.map(t => s.add.join(t, h.apply(a)), same) >>
-        Id.reverse(h.add(y, a)) >> Id.map(h.apply, monoid.right_inverse(r.negatives, y)) >> h.zero;
-    equality.by_cases(d, x, y, eq => eq, different => {
-        let nz = map_nonzero(f, s, h, distinct, ring.sub(r, x, y),
-            p => different(ring.sub_eq_zero(r, x, y, p)));
-        match nz(zero) {}
-    })
+    let trivial = (a: A, zero: h.apply(a) ~= s.add.unit) =>
+        equality.by_cases(d, a, f.scalars.base.add.unit, eq => eq, nz =>
+            match map_nonzero(f, s, h, distinct, a, nz)(zero) {});
+    monoid.injective_of_kernel(semiring.additive(h), f.scalars.negatives, trivial, x, y, same)
 }
 
 ## A field homomorphism preserves quotients for any proof of nonvanishing in the target.

@@ -136,6 +136,12 @@ text = "证明 `x` 的任意右逆元 `y` 都等于为 `x` 指定的逆元。"
 
 [[entry]]
 kind = "fn"
+name = "monoid.inverse_unit"
+based_on = "v1:sha256:e42d118c4203c6302ee815e8ab8383658201a1437c24528d395bbd4a7edf2cc3"
+text = "群的单位元是自身的逆元。"
+
+[[entry]]
+kind = "fn"
 name = "monoid.inverse_inverse"
 based_on = "v1:sha256:50841358b4ad518978f6cba3035054ba1cbf2151bd4c37cd38cbd41306d56922"
 text = "连续两次取逆元得到原元素。"
@@ -169,6 +175,12 @@ kind = "fn"
 name = "monoid.map_commutator"
 based_on = "v1:sha256:33896bf2651a0cd848ad7bd8483c930a0ec452e9db7f59dffd486306b8eaaa02"
 text = "若两个元素的像彼此可交换，则它们的交换子的像为单位元。目标只需是幺半群，不要求所有元素可逆或彼此可交换。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.injective_of_kernel"
+based_on = "v1:sha256:5ab759b16151e267cc537bbc1cb84887cc34f0615ec7892983886efbf53b51cc"
+text = "若从群出发的同态只有单位元映到单位元，则该同态是单射。消去公共因子的步骤在源群中进行，所以目标可以是任意幺半群。"
 
 [[entry]]
 kind = "fn"

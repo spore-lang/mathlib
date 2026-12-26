@@ -8,6 +8,7 @@ import integer;
 import matrix;
 import measure;
 import monoid;
+import operators;
 import reindex;
 import selection;
 import vector;
@@ -114,6 +115,8 @@ fn test_relabel() -> Bool {
 
 fn main() -> Bool {
     if (test_row_norm(), test_low_bit(), test_halved_dot(), test_parity_sum(), test_relabel()) {
-        if algebra.test_signs() { algebra.test_casts() } else { false }
+        if (algebra.test_signs(), algebra.test_casts(), operators.test_shear(), operators.test_from_columns()) {
+            operators.test_binary_plane()
+        } else { false }
     } else { false }
 }
