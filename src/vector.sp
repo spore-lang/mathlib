@@ -1,50 +1,46 @@
-import integer;
+import equality;
+import finite;
+import fold;
 import halving;
+import int_add;
+import integer;
+import reindex;
 import selection;
 
 infixr:30 ">>" = Id.compose;
 
-pub static binary = selection.Scalars {
-    K: Bool, zero: false, add: integer.xor, right_zero: x => refl(x)
-};
+pub static binary = selection.from_monoid(integer.xor_monoid);
 
+## 清单中的重复坐标按出现次数计入。
 pub fn dot[A: Type@<0>](rows: List[A], z: A -> Int, v: A -> Int) -> Int {
-    List.induct[A](_ => Int, 0, (i, _, tail) => z(i) * v(i) + tail, rows)
+    fold.product(int_add.addition, rows, i => z(i) * v(i))
 }
 
-fn parity_step(x: Int, y: Int, tail: Int) -> (
-    integer.odd(x * y + tail) ~=
-        (if integer.odd(x) { integer.xor(integer.odd(y), integer.odd(tail)) } else { integer.odd(tail) })
-) {
-    let pick = (b: Bool, flag: Bool) => if flag { integer.xor(b, integer.odd(tail)) } else { integer.odd(tail) };
-    let off = Bool.induct(b => integer.xor(false, b) ~= b, refl(false), refl(true), integer.odd(tail));
-    let choose = Bool.induct(b =>
-        integer.xor(if b { integer.odd(y) } else { false }, integer.odd(tail)) ~= pick(integer.odd(y), b),
-        off, refl(integer.xor(integer.odd(y), integer.odd(tail))), integer.odd(x));
-    integer.add(x * y, tail) >> Id.map(b => integer.xor(b, integer.odd(tail)), integer.product(x, y)) >> choose
+pub fn dot_reindex[A: Type@<0>](
+    d: equality.Decidable[A], xs: finite.Enumeration[A], ys: finite.Enumeration[A], z: A -> Int, v: A -> Int
+) -> (dot(xs.rows, z, v) ~= dot(ys.rows, z, v)) {
+    reindex.product(int_add.addition, int_add.comm, d, xs, ys, i => z(i) * v(i))
 }
 
 pub fn parity[A: Type@<0>](rows: List[A], z: A -> Int, v: A -> Int) -> (
     integer.odd(dot(rows, z, v)) ~= selection.mix(rows, binary, i => integer.odd(v(i)), i => integer.odd(z(i)))
 ) {
-    let bits = (xs: List[A]) => selection.mix(xs, binary, i => integer.odd(v(i)), i => integer.odd(z(i)));
-    List.induct[A](xs => integer.odd(dot(xs, z, v)) ~= bits(xs), refl(false),
-        (i, tail, ih) => parity_step(z(i), v(i), dot(tail, z, v)) >>
-            Id.map(b => if integer.odd(z(i)) { integer.xor(integer.odd(v(i)), b) } else { b }, ih), rows)
+    let term = (i: A) => z(i) * v(i);
+    let value = (i: A) => integer.odd(v(i));
+    let hit = (i: A) => integer.odd(z(i));
+    fold.map(integer.parity, rows, term) >>
+        fold.select_eq(integer.xor_monoid, rows, i => integer.odd(term(i)), value, hit,
+            i => integer.product(z(i), v(i)))
 }
 
 pub fn halve[A: Type@<0>](
     rows: List[A], z: A -> Int, v: A -> Int, even: (i: A) -> (integer.odd(v(i)) ~= false)
 ) -> (halving.shift(dot(rows, z, i => halving.half(v(i)))) ~= dot(rows, z, v)) {
-    let half = (i: A) => halving.half(v(i));
-    List.induct[A](xs => halving.shift(dot(xs, z, half)) ~= dot(xs, z, v), refl(0),
-        (i, tail, ih) => {
-            let term = halving.product(z(i), half(i)) >>
-                Id.map(x => z(i) * x, halving.restore(v(i), even(i)));
-            halving.add(z(i) * half(i), dot(tail, z, half)) >>
-                Id.map(x => x + halving.shift(dot(tail, z, half)), term) >>
-                Id.map(y => z(i) * v(i) + y, ih)
-        }, rows)
+    let term = (i: A) => z(i) * halving.half(v(i));
+    fold.map(halving.doubling, rows, term) >>
+        fold.congr(int_add.addition, rows, i => halving.shift(term(i)), i => z(i) * v(i),
+            i => halving.product(z(i), halving.half(v(i))) >>
+                Id.map(x => z(i) * x, halving.restore(v(i), even(i))))
 }
 
 fn test_empty_dot() -> Bool {
@@ -55,6 +51,12 @@ fn test_signed_dot() -> Bool {
     let z = (i: Bool) => if i { -3 } else { 2 };
     let v = (i: Bool) => if i { 5 } else { -4 };
     dot([true, false], z, v) == -23
+}
+
+fn test_multiplicity() -> Bool {
+    let z = (b: Bool) => if b { 3 } else { -4 };
+    let v = (b: Bool) => if b { 2 } else { 1 };
+    if dot([true, false, true], z, v) == 8 { dot([false, true], z, v) == 2 } else { false }
 }
 
 fn test_even_coefficients() -> Bool {

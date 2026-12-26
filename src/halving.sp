@@ -1,5 +1,7 @@
+import int_add;
 import integer;
 import measure;
+import monoid;
 
 infixr:30 ">>" = Id.compose;
 static zero: Nat = Nat.Zero {};
@@ -32,45 +34,18 @@ fn shift_size(x: Int) -> (magnitude(shift(x)) ~= twice(magnitude(x))) {
         n => refl(twice(n)), k => refl(twice(next(k))), x)
 }
 
-fn negate(x: Int) -> (shift(Int.negate(x)) ~= Int.negate(shift(x))) {
-    Int.induct(y => shift(Int.negate(y)) ~= Int.negate(shift(y)),
-        n => match n {
-            Nat.Zero {} => refl(0),
-            Nat.Succ { previous: let k } => refl(Int.neg_succ(next(twice(k))))
-        },
-        k => refl(Int.of_nat(twice(next(k)))), x)
-}
-
-fn plus(a: Nat, b: Nat) -> (twice(a + b) ~= twice(a) + twice(b)) {
-    Nat.induct(k => twice(a + k) ~= twice(a) + twice(k), refl(twice(a)),
-        (_, ih) => Id.map(x => next(next(x)), ih), b)
-}
-
-fn mixed(a: Nat, b: Nat) -> (
-    shift(Int.of_nat(a) + Int.neg_succ(b)) ~= shift(Int.of_nat(a)) + shift(Int.neg_succ(b))
-) {
-    match a {
-        Nat.Zero {} => refl(shift(Int.neg_succ(b))),
-        Nat.Succ { previous: let m } => match b {
-            Nat.Zero {} => refl(shift(Int.of_nat(m))),
-            Nat.Succ { previous: let k } => mixed(m, k)
-        }
-    }
-}
-
-fn negatives(a: Nat, b: Nat) -> (
-    shift(Int.neg_succ(a) + Int.neg_succ(b)) ~= shift(Int.neg_succ(a)) + shift(Int.neg_succ(b))
-) {
-    let left = measure.next_left(twice(a), twice(b));
-    Id.map(x => Int.neg_succ(next(next(x))), Id.map(next, plus(a, b)) >> Id.reverse(left))
-}
-
 pub fn add(x: Int, y: Int) -> (shift(x + y) ~= shift(x) + shift(y)) {
-    Int.induct(a => shift(a + y) ~= shift(a) + shift(y),
-        a => Int.induct(b => shift(Int.of_nat(a) + b) ~= shift(Int.of_nat(a)) + shift(b),
-            b => Id.map(Int.of_nat, plus(a, b)), b => mixed(a, b), y),
-        a => Int.induct(b => shift(Int.neg_succ(a) + b) ~= shift(Int.neg_succ(a)) + shift(b),
-            b => mixed(b, a), b => negatives(a, b), y), x)
+    double(x + y) >> monoid.interchange(int_add.addition, int_add.comm, x, y, x, y) >>
+        Id.map(a => a + (y + y), Id.reverse(double(x))) >>
+        Id.map(b => shift(x) + b, Id.reverse(double(y)))
+}
+
+pub static doubling = monoid.Hom[Int, Int, int_add.addition, int_add.addition] {
+    apply: shift, unit: refl(0), join: add
+};
+
+fn negate(x: Int) -> (shift(Int.negate(x)) ~= Int.negate(shift(x))) {
+    monoid.map_inverse(doubling, int_add.opposites, int_add.opposites, x)
 }
 
 fn positive_product(n: Nat, y: Int) -> (shift(Int.of_nat(n) * y) ~= Int.of_nat(n) * shift(y)) {

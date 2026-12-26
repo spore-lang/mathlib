@@ -1,6 +1,8 @@
+import equality;
 import finite;
 import integer;
 import measure;
+import reindex;
 
 infixr:30 ">>" = Id.compose;
 
@@ -98,6 +100,35 @@ pub fn one_per_column[A: Type@<0>, B: Type@<0>](
                 Id.map(finite.next, one_per_column(rows, tail, p, once))
         }
     }
+}
+
+pub fn relabel[A: Type@<0>, B: Type@<0>, C: Type@<0>, D: Type@<0>](
+    row: finite.Iso[A, C], col: finite.Iso[B, D], matrix: (C, D) -> Int
+) -> (A, B) -> Int {
+    (i, j) => matrix(row.pack(i), col.pack(j))
+}
+
+## 行列各自沿同构换名。四份枚举可以独立选择，矩阵不必是方阵。
+pub fn reindex_sq[A: Type@<0>, B: Type@<0>, C: Type@<0>, D: Type@<0>](
+    da: equality.Decidable[A], db: equality.Decidable[B],
+    row: finite.Iso[A, C], col: finite.Iso[B, D],
+    xs: finite.Enumeration[A], ys: finite.Enumeration[B],
+    rows: finite.Enumeration[C], cols: finite.Enumeration[D], matrix: (C, D) -> Int
+) -> (
+    frobenius_sq(xs.rows, ys.rows, relabel(row, col, matrix)) ~=
+        frobenius_sq(rows.rows, cols.rows, matrix)
+) {
+    let renamed = relabel(row, col, matrix);
+    let column = (j: B) => {
+        let k = col.pack(j);
+        column_formula(xs.rows, renamed, j) >>
+            reindex.sum_iso(da, row, xs, rows, squared(matrix, k)) >>
+            Id.reverse(column_formula(rows.rows, matrix, k))
+    };
+    frobenius_formula(xs.rows, ys.rows, renamed) >>
+        finite.same_sum(ys.rows, weights(xs.rows, renamed), j => column_sq(rows.rows, matrix, col.pack(j)), column) >>
+        reindex.sum_iso(db, col, ys, cols, weights(rows.rows, matrix)) >>
+        Id.reverse(frobenius_formula(rows.rows, cols.rows, matrix))
 }
 
 fn test_signed_off_diagonal_energy() -> Bool {

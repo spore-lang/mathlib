@@ -1,4 +1,5 @@
 import finite;
+import monoid;
 
 infixr:30 ">>" = Id.compose;
 
@@ -197,9 +198,12 @@ pub fn swap(a: Nat, b: Nat) -> (a + b ~= b + a) {
         (k, ih) => Id.map(next, ih) >> Id.reverse(next_left(k, a)), b)
 }
 
+pub static addition = monoid.Monoid[Nat] {
+    unit: zero, join: Nat.plus, left: zero_left, right: x => refl(x), assoc: assoc
+};
+
 pub fn regroup(a: Nat, b: Nat, c: Nat, d: Nat) -> ((a + b) + (c + d) ~= (a + c) + (b + d)) {
-    let middle = Id.reverse(assoc(b, c, d)) >> Id.map(x => x + d, swap(b, c)) >> assoc(c, b, d);
-    assoc(a, b, c + d) >> Id.map(x => a + x, middle) >> Id.reverse(assoc(a, c, b + d))
+    monoid.interchange(addition, swap, a, b, c, d)
 }
 
 pub fn sum_zero[A: Type@<0>](xs: List[A]) -> (finite.sum(xs, _ => zero) ~= zero) {

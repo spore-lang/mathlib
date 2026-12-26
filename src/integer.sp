@@ -1,3 +1,6 @@
+import int_add;
+import monoid;
+
 # 取整数最低位。负数的构造参数 k 表示 -(k+1)。
 infixr:30 ">>" = Id.compose;
 
@@ -17,12 +20,20 @@ fn flip_both(a: Bool, b: Bool) -> (xor(a, b) ~= xor(flip(a), flip(b))) {
     match b { Bool.True {} => refl(flip(a)), Bool.False {} => Id.reverse(cancel(a)) }
 }
 
-fn swap(a: Bool, b: Bool) -> (xor(a, b) ~= xor(b, a)) {
+pub fn xor_comm(a: Bool, b: Bool) -> (xor(a, b) ~= xor(b, a)) {
     match a {
         Bool.False {} => match b { Bool.False {} => refl(false), Bool.True {} => refl(true) },
         Bool.True {} => match b { Bool.False {} => refl(true), Bool.True {} => refl(false) }
     }
 }
+
+pub static xor_monoid = monoid.Monoid[Bool] {
+    unit: false, join: xor, left: x => xor_comm(false, x), right: x => refl(x),
+    assoc: (x, y, z) => match z {
+        Bool.False {} => refl(xor(x, y)),
+        Bool.True {} => flip_right(x, y)
+    }
+};
 
 fn low(n: Nat) -> Bool { Nat.induct(_ => Bool, false, (_, b) => flip(b), n) }
 
@@ -40,7 +51,7 @@ fn mixed(a: Nat, b: Nat) -> (
     odd(Int.of_nat(a) + Int.neg_succ(b)) ~= xor(low(a), flip(low(b)))
 ) {
     match a {
-        Nat.Zero {} => Id.reverse(swap(false, flip(low(b)))),
+        Nat.Zero {} => Id.reverse(xor_comm(false, flip(low(b)))),
         Nat.Succ { previous: let m } => match b {
             Nat.Zero {} => Id.reverse(cancel(low(m))),
             Nat.Succ { previous: let k } => mixed(m, k) >> flip_both(low(m), flip(low(k)))
@@ -59,13 +70,20 @@ pub fn add(x: Int, y: Int) -> (odd(x + y) ~= xor(odd(x), odd(y))) {
         a => Int.induct(b => odd(Int.of_nat(a) + b) ~= xor(low(a), odd(b)),
             b => sum(a, b), b => mixed(a, b), y),
         a => Int.induct(b => odd(Int.neg_succ(a) + b) ~= xor(flip(low(a)), odd(b)),
-            b => mixed(b, a) >> swap(low(b), flip(low(a))), b => negatives(a, b), y),
+            b => mixed(b, a) >> xor_comm(low(b), flip(low(a))), b => negatives(a, b), y),
         x)
 }
 
+pub static parity = monoid.Hom[Int, Bool, int_add.addition, xor_monoid] {
+    apply: odd, unit: refl(false), join: add
+};
+
+pub static xor_inverses = monoid.Inverses[Bool, xor_monoid] {
+    inv: b => b, left: b => Bool.induct(x => xor(x, x) ~= false, refl(false), refl(false), b)
+};
+
 pub fn double(x: Int) -> (odd(x + x) ~= false) {
-    let same = (b: Bool) => Bool.induct(x => xor(x, x) ~= false, refl(false), refl(false), b);
-    add(x, x) >> same(odd(x))
+    add(x, x) >> xor_inverses.left(odd(x))
 }
 
 fn next(n: Nat) -> Nat { Nat.Succ { previous: n } }
@@ -93,13 +111,8 @@ pub fn square_zero(x: Int, h: square(x) ~= Nat.Zero {}) -> (x ~= 0) {
         x)(h)
 }
 
-fn opposite(x: Int) -> (odd(Int.negate(x)) ~= odd(x)) {
-    Int.induct(y => odd(Int.negate(y)) ~= odd(y),
-        n => match n {
-            Nat.Zero {} => refl(false),
-            Nat.Succ { previous: let k } => refl(flip(low(k)))
-        },
-        k => refl(flip(low(k))), x)
+pub fn opposite(x: Int) -> (odd(Int.negate(x)) ~= odd(x)) {
+    monoid.map_inverse(parity, int_add.opposites, xor_inverses, x)
 }
 
 fn toggle(a: Bool, b: Bool) -> (

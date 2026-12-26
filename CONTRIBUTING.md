@@ -27,6 +27,15 @@ mise run test
 2. 模块应能独立于具体应用复用。专题教材和应用代码放在库外。
 3. 每个新模块提供可独立运行的 `test_*` 行为测试。修改证明时，尝试一个错误见证，确认检查器会拒绝它。
 
+## 公共接口的审阅标准
+
+- **前提**：指出每条定律在哪一步使用。能分段计算不代表能换序；能判定相等不代表能列举全部元素。将额外定律作为原结构上的证据传入，避免为每种组合再定义一套运算。
+- **复用**：先检查是否已有同态、逐项相等或换元定理。优先让具体证明成为通用定理的实例，例如 [点积的奇偶性与减半](src/vector.sp) 共用 [同态保持有限积](src/fold.sp)。
+- **可组合性**：除数值例子外，在独立应用中用未指定的输入组合公共证明。不要依赖私有实现化简到某个常量。纯证明只在允许擦除的位置标记 `erased`；普通定理函数仍需读取的证据不能放入擦除字段。
+- **边界**：验证空输入、重复项、非交换实例等能区分相邻命题的例子。外部项目可以帮助发现缺口，但保留库内可独立运行的最小复现，不将下游项目列为构建依赖。
+
+参考 [Lean Mathlib 的列表积](https://github.com/leanprover-community/mathlib4/blob/28937b8d861110361b10e1743d8059f5ce64e728/Mathlib/Algebra/BigOperators/Group/List/Basic.lean) 区分定理的代数前提，参考 [Agda 标准库](https://github.com/agda/agda-stdlib/blob/abf5762b78bfe9c7e924d84cd79b1fd80a0b85dc/src/Algebra/Structures.agda) 和 [Cubical Agda](https://github.com/agda/cubical/blob/374ed7622f9f22181c4dd7e4baa3cd0396d5c83e/Cubical/Algebra/Monoid/Base.agda) 分离运算与定律。对照 [Rattle 的 AnTT Mathlib 指南](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/mathlib/GUIDE.md) 检查读者能否从命题找到用法。这些是设计参考，不是 Spore 证明的前提。
+
 ## 提交与审阅
 
 提交和 PR 标题使用 [ZenDev](https://github.com/zendev-lab/zendev) 的 `zendev` 规范，例如

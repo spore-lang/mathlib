@@ -23,6 +23,31 @@ pub type Iso[A: Type@<0>, B: Type@<0>] {
     pub field total: (b: B) -> (pack(open(b)) ~= b);
 }
 
+pub fn identity[A: Type@<0>]() -> Iso[A, A] {
+    Iso[A, A] { pack: x => x, open: x => x, restore: x => refl(x), total: x => refl(x) }
+}
+
+pub fn inverse[A: Type@<0>, B: Type@<0>](e: Iso[A, B]) -> Iso[B, A] {
+    Iso[B, A] { pack: e.open, open: e.pack, restore: e.total, total: e.restore }
+}
+
+## 先用 f 换名，再用 g 换名。还原时顺序相反。
+pub fn compose[A: Type@<0>, B: Type@<0>, C: Type@<0>](g: Iso[B, C], f: Iso[A, B]) -> Iso[A, C] {
+    Iso[A, C] {
+        pack: x => g.pack(f.pack(x)),
+        open: z => f.open(g.open(z)),
+        restore: x => Id.map(f.open, g.restore(f.pack(x))) >> f.restore(x),
+        total: z => Id.map(g.pack, f.total(g.open(z))) >> g.total(z)
+    }
+}
+
+pub fn swap[A: Type@<0>, B: Type@<0>]() -> Iso[Pair[A, B], Pair[B, A]] {
+    Iso[Pair[A, B], Pair[B, A]] {
+        pack: p => pair(p.snd, p.fst), open: p => pair(p.snd, p.fst),
+        restore: p => refl(p), total: p => refl(p)
+    }
+}
+
 pub static zero: Nat = Nat.Zero {};
 pub fn next(n: Nat) -> Nat { Nat.Succ { previous: n } }
 pub static one = next(zero);
@@ -127,6 +152,14 @@ fn add_bit(n: Nat, b: Bool) -> (n + indicator(b) ~= (if b { next(n) } else { n }
 pub fn sum_indicator[A: Type@<0>](xs: List[A], p: A -> Bool) -> (sum(xs, x => indicator(p(x))) ~= count(xs, p)) {
     List.induct[A](ys => sum(ys, x => indicator(p(x))) ~= count(ys, p), refl(zero),
         (x, tail, ih) => Id.map(n => n + indicator(p(x)), ih) >> add_bit(count(tail, p), p(x)), xs)
+}
+
+pub fn same_count[A: Type@<0>](
+    xs: List[A], p: A -> Bool, q: A -> Bool, same: (x: A) -> (p(x) ~= q(x))
+) -> (count(xs, p) ~= count(xs, q)) {
+    Id.reverse(sum_indicator(xs, p)) >>
+        same_sum(xs, x => indicator(p(x)), x => indicator(q(x)), x => Id.map(indicator, same(x))) >>
+        sum_indicator(xs, q)
 }
 
 fn take(b: Bool, n: Nat) -> Nat { if b { next(n) } else { n } }
@@ -275,6 +308,13 @@ fn test_count_product() -> Bool {
 fn test_image_preserves_multiplicity() -> Bool {
     let xs = image(bits.rows, _ => one);
     sum(xs, n => n) == next(one)
+}
+
+fn test_compose_inverse() -> Bool {
+    let e = swap[Bool, Unit]();
+    let round = compose(inverse(e), e);
+    let x = pair(true, ());
+    if e.pack(x).snd { round.open(x).fst } else { false }
 }
 
 fn test_pull_swaps_labels() -> Bool {

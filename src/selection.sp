@@ -1,4 +1,5 @@
 import finite;
+import monoid;
 
 infixr:30 ">>" = Id.compose;
 
@@ -8,6 +9,11 @@ pub type Scalars {
     pub field zero: K;
     pub field add: (K, K) -> K;
     pub field right_zero: (x: K) -> (add(x, zero) ~= x);
+}
+
+## 只保留读回单个系数所需的右单位律，条件累加本身不要求交换律。
+pub fn from_monoid[A: Type@<0>](m: monoid.Monoid[A]) -> Scalars {
+    Scalars { K: A, zero: m.unit, add: m.join, right_zero: m.right }
 }
 
 pub static numbers = Scalars { K: Nat, zero: finite.zero, add: Nat.plus, right_zero: n => refl(n) };
