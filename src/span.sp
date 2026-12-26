@@ -231,28 +231,50 @@ pub fn map_independent[
         linear_map.map_combine(f, xs.rows, a, v) >> same >> Id.reverse(linear_map.map_combine(f, xs.rows, b, v))), i)
 }
 
+## Compares coefficients of two expressions for equal vectors. The witnesses may carry different data.
+pub fn coeff_eq[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s],
+    xs: finite.Enumeration[I], v: I -> m.V, x: m.V, y: m.V
+](
+    unique: Independent(m, xs, v), a: Expression[I, R, s, m, xs, v, x],
+    b: Expression[I, R, s, m, xs, v, y], same: x ~= y, i: I
+) -> (a.coeff(i) ~= b.coeff(i)) {
+    unique(a.coeff, b.coeff, a.expands >> same >> Id.reverse(b.expands), i)
+}
+
+## A coordinate of `f(x)` in an independent family varies linearly with `x`.
+## Only the values of the map need expressions. No basis of the ambient target is needed.
+pub fn pull_coord[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]
+](
+    f: linear_map.Map[R, s, m, n], xs: finite.Enumeration[I], v: I -> n.V,
+    express: (x: m.V) -> Expression[I, R, s, n, xs, v, f.apply(x)], unique: Independent(n, xs, v), i: I
+) -> linear_map.Map[R, s, m, semimodule.regular(s)] {
+    let p = generated(n, xs, v);
+    let read = (x: m.V) => express(x).coeff(i);
+    let a = semimodule.regular(s);
+    linear_map.Map[R, s, m, a] {
+        apply: read,
+        laws: linear_map.Laws[R, s, m, a, read] {
+            zero: coeff_eq(unique, express(m.add.unit), p.zero, f.laws.zero, i),
+            add: (x, y) => coeff_eq(unique, express(m.add.join(x, y)),
+                p.add(f.apply(x), f.apply(y), express(x), express(y)), f.laws.add(x, y), i),
+            scale: (t, x) => coeff_eq(unique, express(m.scale(t, x)),
+                p.scale(t, f.apply(x), express(x)), f.laws.scale(t, x), i)
+        }
+    }
+}
+
 ## A spanning independent family is a basis. Coordinate readers use the supplied expressions;
 ## uniqueness proves that these readers are linear. No additive inverses are needed.
 pub fn basis[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     m: semimodule.Left[R, s], xs: finite.Enumeration[I], d: equality.Decidable[I], v: I -> m.V,
     spans: Spans(m, xs, v), unique: Independent(m, xs, v)
 ) -> coordinates.Basis[I, R, s, m] {
-    let p = generated(m, xs, v);
-    let n = semimodule.regular(s);
-    let read = (i: I) => (x: m.V) => spans(x).coeff(i);
-    let agree = (x: m.V, h: Expression[I, R, s, m, xs, v, x], i: I) =>
-        unique(spans(x).coeff, h.coeff, spans(x).expands >> Id.reverse(h.expands), i);
     let dual = coordinates.Dual[I, R, s, m] {
         indices: xs, equal: d, vector: v,
-        coord: i => linear_map.Map[R, s, m, n] {
-            apply: read(i),
-            laws: linear_map.Laws[R, s, m, n, read(i)] {
-                zero: agree(m.add.unit, p.zero, i),
-                add: (x, y) => agree(m.add.join(x, y), p.add(x, y, spans(x), spans(y)), i),
-                scale: (a, x) => agree(m.scale(a, x), p.scale(a, x, spans(x)), i)
-            }
-        },
-        delta: (i, j) => agree(v(i), generator(m, xs, d, v, i), j)
+        coord: i => pull_coord(linear_map.identity(m), xs, v, spans, unique, i),
+        delta: (i, j) => coeff_eq(unique, spans(v(i)), generator(m, xs, d, v, i), refl(v(i)), j)
     };
     coordinates.Basis[I, R, s, m] { dual: dual, expand: x => spans(x).expands }
 }
@@ -308,6 +330,16 @@ pub fn zero_basis[R: Type@<0>, s: semiring.Semiring[R]](
     }
 }
 
+fn members[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+    q: submodule.Submodule[R, s, m], v: I -> m.V
+) -> I -> Type@<0> { i => q.contains(v(i)) }
+
+fn push[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], p: submodule.Submodule[R, s, m]
+](
+    b: BasisOf[I, R, s, m, p], q: submodule.Submodule[R, s, m], forward: submodule.Included(p, q)
+) -> (i: I) -> q.contains(b.vector(i)) { i => forward(b.vector(i))(b.member(i)) }
+
 ## Keeps the vectors and transfers the basis along mutual inclusions.
 ## The two types of membership witnesses need not be equal or isomorphic.
 pub fn transfer[
@@ -318,10 +350,19 @@ pub fn transfer[
 ) -> BasisOf[I, R, s, m, q] {
     BasisOf[I, R, s, m, q] {
         indices: b.indices, equal: b.equal, vector: b.vector,
-        member: fold.tabulate(b.indices, b.equal, i => q.contains(b.vector(i)),
-            i => forward(b.vector(i))(b.member(i))),
+        member: fold.tabulate(b.indices, b.equal, members(q, b.vector), push(b, q, forward)),
         express: (x, h) => b.express(x, back(x)(h)), independent: b.independent
     }
+}
+
+## Basis transfer keeps the specific witness returned by `forward`, including any chosen preimage.
+pub fn transfer_member[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], p: submodule.Submodule[R, s, m]
+](
+    b: BasisOf[I, R, s, m, p], q: submodule.Submodule[R, s, m],
+    forward: submodule.Included(p, q), back: submodule.Included(q, p), i: I
+) -> (transfer(b, q, forward, back).member(i) ~= forward(b.vector(i))(b.member(i))) {
+    fold.tabulate_at(b.indices, b.equal, members(q, b.vector), push(b, q, forward), i)
 }
 
 ## An injective linear map carries a submodule basis to a basis of its image.

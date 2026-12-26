@@ -150,6 +150,21 @@ pub fn commutator[A: Type@<0>, m: Monoid[A]](g: Inverses[A, m], x: A, y: A) -> A
     m.join(conjugate(g, x).apply(y), g.inv(y))
 }
 
+## Multiplying `x * y⁻¹` on the right by `y` recovers `x`, without commuting the factors.
+pub fn div_mul[A: Type@<0>, m: Monoid[A]](g: Inverses[A, m], x: A, y: A) -> (
+    m.join(m.join(x, g.inv(y)), y) ~= x
+) {
+    m.assoc(x, g.inv(y), y) >> Id.map(t => m.join(x, t), g.left(y)) >> m.right(x)
+}
+
+## Equal images imply that `x * y⁻¹` maps to the identity. Only the source needs inverses.
+pub fn map_div_eq_unit[A: Type@<0>, B: Type@<0>, m: Monoid[A], n: Monoid[B]](
+    h: Hom[A, B, m, n], g: Inverses[A, m], x: A, y: A, same: h.apply(x) ~= h.apply(y)
+) -> (h.apply(m.join(x, g.inv(y))) ~= n.unit) {
+    h.join(x, g.inv(y)) >> Id.map(t => n.join(t, h.apply(g.inv(y))), same) >>
+        Id.reverse(h.join(y, g.inv(y))) >> Id.map(h.apply, right_inverse(g, y)) >> h.unit
+}
+
 ## The image of a commutator is the identity if the two images commute.
 ## The target need not be a group or globally commutative.
 pub fn map_commutator[A: Type@<0>, B: Type@<0>, m: Monoid[A], n: Monoid[B]](
@@ -160,8 +175,7 @@ pub fn map_commutator[A: Type@<0>, B: Type@<0>, m: Monoid[A], n: Monoid[B]](
     let cancel = m.assoc(y, x, g.inv(x)) >> Id.map(t => m.join(y, t), right_inverse(g, x)) >> m.right(y);
     let fix = h.join(m.join(x, y), g.inv(x)) >> Id.map(t => n.join(t, h.apply(g.inv(x))), flip) >>
         Id.reverse(h.join(m.join(y, x), g.inv(x))) >> Id.map(h.apply, cancel);
-    h.join(conjugate(g, x).apply(y), g.inv(y)) >> Id.map(t => n.join(t, h.apply(g.inv(y))), fix) >>
-        Id.reverse(h.join(y, g.inv(y))) >> Id.map(h.apply, right_inverse(g, y)) >> h.unit
+    map_div_eq_unit(h, g, conjugate(g, x).apply(y), y, fix)
 }
 
 ## A homomorphism out of a group is injective if only the identity maps to the identity.
@@ -171,8 +185,7 @@ pub fn injective_of_kernel[A: Type@<0>, B: Type@<0>, m: Monoid[A], n: Monoid[B]]
     x: A, y: A, same: h.apply(x) ~= h.apply(y)
 ) -> (x ~= y) {
     let a = g.inv(y);
-    let killed = h.join(x, a) >> Id.map(t => n.join(t, h.apply(a)), same) >>
-        Id.reverse(h.join(y, a)) >> Id.map(h.apply, right_inverse(g, y)) >> h.unit;
+    let killed = map_div_eq_unit(h, g, x, y, same);
     cancel_right(g, a, x, y, trivial(m.join(x, a), killed) >> Id.reverse(right_inverse(g, y)))
 }
 

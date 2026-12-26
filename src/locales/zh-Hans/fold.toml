@@ -40,6 +40,12 @@ text = "按完整枚举的顺序，为每个下标保存一份见证。查找时
 
 [[entry]]
 kind = "fn"
+name = "fold.tabulate_at"
+based_on = "v1:sha256:69a986ac5de265ef901265e1c7b9f6faabe2bbc686e722202c710ee4cf6b707e"
+text = "即使同一个下标有多份可选见证，查表得到的也正是建表时选定的那一份。"
+
+[[entry]]
+kind = "fn"
 name = "fold.closed"
 based_on = "v1:sha256:e1523da23d145819393275577b33b39c858ac230d1419c3075a994d0b26d31d0"
 text = "若一个条件在单位元上成立，且对乘法封闭，那么只要它在各个因子上成立，在整个乘积上也成立。只需为 `xs` 中实际出现的项提供证据。"

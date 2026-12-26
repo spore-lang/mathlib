@@ -172,6 +172,18 @@ text = "交换子 `x * y * x⁻¹ * y⁻¹`，两个逆元的顺序按此约定�
 
 [[entry]]
 kind = "fn"
+name = "monoid.div_mul"
+based_on = "v1:sha256:b009b473323d3dd7b17d57a7aaad10af8ee9a339096d6ed54bd0f33d8159be72"
+text = "将 `x * y⁻¹` 右乘 `y` 就能还原 `x`，不需要交换因子。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.map_div_eq_unit"
+based_on = "v1:sha256:dfe2ea35b84bd1e8635174db89ff213c847fc545a1f880968bbe3d4bb1e259f8"
+text = "两个元素的像相等时，`x * y⁻¹` 映到单位元。只有源需要逆元。"
+
+[[entry]]
+kind = "fn"
 name = "monoid.map_commutator"
 based_on = "v1:sha256:33896bf2651a0cd848ad7bd8483c930a0ec452e9db7f59dffd486306b8eaaa02"
 text = "若两个元素的像彼此可交换，则它们的交换子的像为单位元。目标只需是幺半群，不要求所有元素可逆或彼此可交换。"
