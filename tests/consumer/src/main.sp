@@ -1,6 +1,7 @@
 import finite;
 import halving;
 import integer;
+import integer_order;
 import matrix;
 import measure;
 import selection;
@@ -47,6 +48,21 @@ fn test_halved_dot() -> Bool {
     halving.half(vector.dot(finite.bits.rows, row, twice)) == 13
 }
 
+# 有序的三个整数可以跨过零。两段距离都非负，平方才保持次序。
+fn squared_span(a: Int, b: Int, c: Int, ab: when (a <= b), bc: when (b <= c)) ->
+    when ((b - a) * (b - a) <= (c - a) * (c - a)) {
+    let nonnegative = integer_order.subtract_nonnegative(b, a, ab);
+    let bound = integer_order.subtract_bound(b, c, a, a, bc, integer_order.reflexive(a));
+    integer_order.square_bound(b - a, c - a, nonnegative, bound)
+}
+
+fn compare_squares(a: Int, b: Int, _: when (a <= b)) -> Bool { a <= b }
+
+fn test_squared_span() -> Bool {
+    compare_squares(9, 25, squared_span(-2, 1, 3, (), ()))
+}
+
 fn main() -> Bool {
-    if (test_row_norm(), test_selected_square(), test_low_bit()) { test_halved_dot() } else { false }
+    if (test_row_norm(), test_selected_square(), test_low_bit(), test_halved_dot()) { test_squared_span() }
+    else { false }
 }
