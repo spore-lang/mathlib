@@ -34,6 +34,18 @@ text = "能用向量族 `v` 表示的向量构成的子模。成员见证保留�
 
 [[entry]]
 kind = "fn"
+name = "span.concat"
+based_on = "v1:sha256:a76a7817c7f95f451fe0965910e45e6eabb41c81e4b1b2a1210fc958d6959c32"
+text = "拼接两个向量的展开，得到它们的和 `x` 的展开。两个向量族可以重叠，也可以有重复向量。"
+
+[[entry]]
+kind = "fn"
+name = "span.split"
+based_on = "v1:sha256:69d68ad2c448e96489c83032d9c13e8df5f3b39d290cb7fcaf9f0238465380af"
+text = "将拼接族中的一个展开拆成两个张成子模中向量的和。每个分量保留原来的系数，无需判定下标是否相等。"
+
+[[entry]]
+kind = "fn"
 name = "span.generator"
 based_on = "v1:sha256:760a4522b69eed1c1bf62bb02dcf326e7218a8b169f7e81a90accf277929d362"
 text = "每个生成元都属于张成子模。只要求下标可判等。"
@@ -91,6 +103,12 @@ kind = "fn"
 name = "span.Independent"
 based_on = "v1:sha256:5830b85cd8a3d2bcb81e89b3558dce87e20f1a69fd3521d5ee5fb121c1581570"
 text = "线性无关指相等线性组合的系数逐项相等。在半环上，只要求零向量的表示唯一可能更弱。"
+
+[[entry]]
+kind = "fn"
+name = "span.independent_parts"
+based_on = "v1:sha256:e6cb376c11ba084be3f9ee587d9ddc3ed67b447cc915b85237826cd32a543a09"
+text = "拼接后的向量族线性无关，则两侧各自线性无关。无需下标相等判定。"
 
 [[entry]]
 kind = "fn"
@@ -187,6 +205,12 @@ kind = "field"
 name = "span.BasisOf.independent"
 based_on = "v1:sha256:52a592eeb9f9160f897bfa09476955181efa8503f82cea4c0219e62b916a97a8"
 text = "即使成员见证不唯一，展开系数也唯一。"
+
+[[entry]]
+kind = "fn"
+name = "span.generated_basis"
+based_on = "v1:sha256:0296b28d95c8ed3fd3cc7a34d84f28a6474012f8df5904ac577c467121a8d648"
+text = "线性无关族是自身张成子模的一组基。成员见证已经给出了系数。"
 
 [[entry]]
 kind = "fn"

@@ -22,6 +22,12 @@ text = "对选定原像的线性组合施加 `f`，得到像基下系数相同�
 
 [[entry]]
 kind = "fn"
+name = "projection.preimages_basis"
+based_on = "v1:sha256:35249ee8f52c74caeff1332bbad664f643ba34088095a30d03eef20199f01072"
+text = "由像基选定的原像构成其张成子模的一组基。施加 `f` 即能区分所有系数，即使 `f` 在源上不是单射。"
+
+[[entry]]
+kind = "fn"
 name = "projection.lift"
 based_on = "v1:sha256:6bb699883d448ff40274da1fa8c635c14bc9e9b2f957d0cfd9cf597b4813328a"
 text = "将 `g` 沿 `f` 提升为取值于 `p` 的线性映射。为各个输出提供的原像无需随输入线性变化。提升时只线性组合像基向量选定的原像。"

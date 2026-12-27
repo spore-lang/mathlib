@@ -69,6 +69,78 @@ based_on = "v1:sha256:0aa662d57322486c2038437e245924fcf355da127377dcf5d60aee0272
 text = "若一个子模同时包含于另外两个子模，它也包含于二者的交。"
 
 [[entry]]
+kind = "type"
+name = "submodule.Summands"
+based_on = "v1:sha256:544378a1c2dd70d94e58e4133c5eecd5752d212a5daca41b1d6ff8d4cdd8834e"
+text = "将 `x` 分解为两个子模中的向量之和，不假定分解唯一。"
+
+[[entry]]
+kind = "field"
+name = "submodule.Summands.left"
+based_on = "v1:sha256:9aa36581c58007226cd7eeaf78cdb64c0b539cd45b25c3983d3cd67e31376d61"
+text = "属于 `p` 的分量。"
+
+[[entry]]
+kind = "field"
+name = "submodule.Summands.right"
+based_on = "v1:sha256:5652e512f769a683b28721143f5bc028b2e05dcf0852b70b5eb89bf35cee8959"
+text = "属于 `q` 的分量。"
+
+[[entry]]
+kind = "field"
+name = "submodule.Summands.in_left"
+based_on = "v1:sha256:a09454a354f70c280a5057af5b9f884d85d3db07052240ba6db3f84ff93cddb0"
+text = "左分量的成员见证。"
+
+[[entry]]
+kind = "field"
+name = "submodule.Summands.in_right"
+based_on = "v1:sha256:98349296d3352b58e9d92c6b7f6e84158b5afa63e4d6e84cb266f8ba40a209d1"
+text = "右分量的成员见证。"
+
+[[entry]]
+kind = "field"
+name = "submodule.Summands.total"
+based_on = "v1:sha256:f408dde5076607492641d7adfebce74bafee203993893484dbd12a38f2c6fee6"
+text = "两个分量相加还原指定向量。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.sum"
+based_on = "v1:sha256:6df7521e0004763726501213426bb1c0aed79df5c066d20b8b842712b3fc3c61"
+text = "两个子模的和。成员见证给出两个分量及其各自的成员见证。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.le_sum_left"
+based_on = "v1:sha256:bb54a0a4e1caa49fd75bcb18dcfa59a8b8a5e4188b86c472073b0a288c2e0418"
+text = "令右分量为零，将 `p` 嵌入两个子模的和。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.le_sum_right"
+based_on = "v1:sha256:8dc85eb636edda375a3bba9b46af275976e7d2851df3d00355e9d0df5eebf01e"
+text = "令左分量为零，将 `q` 嵌入两个子模的和。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.sum_le"
+based_on = "v1:sha256:e7e1df43bcabf5034a4803fdef7a8e1da31c92a49e88befb8752437ae56ec1a0"
+text = "同时包含两个子模的子模也包含它们的和。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.swap_sum"
+based_on = "v1:sha256:52ba267e4a7b5381d75f50a0ce3a46c3d715f06593af23d8f204883a0a6f83dc"
+text = "交换分量的次序，保留原有的成员见证。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.sum_mono"
+based_on = "v1:sha256:76936102c4a433cef633614537268ff088b1492abfdddba04d8eecb77226bb0d"
+text = "扩大任一子模时，给定分解中的两个分量向量都保持不变。"
+
+[[entry]]
 kind = "fn"
 name = "submodule.combine"
 based_on = "v1:sha256:b898c1cb05826116cdf007b81507fb442012f2be0f64465d4a9fd90e9c0361f8"

@@ -1,4 +1,5 @@
 import algebra;
+import decompositions;
 import dimensions;
 import equality;
 import finite;
@@ -126,7 +127,9 @@ fn main() -> Bool {
         dimensions.test_binary_pivot(), dimensions.test_zero_divisor(), dimensions.test_annihilated(),
         generators.test_diagonal(), generators.test_two_expressions(), generators.test_projection(), generators.test_doubled(),
         generators.test_lifted_basis(), generators.test_two_preimages(), generators.test_restricted_basis(),
-        generators.test_linear_lift(), generators.test_complementary_projections()
+        generators.test_linear_lift(), generators.test_complementary_projections(),
+        decompositions.test_two_splits(), decompositions.test_axis_basis(),
+        generators.test_even_strip(), generators.test_image_split(), generators.test_split_basis()
     ];
     List.fold_right[Bool, Bool]((ok, rest) => if ok { rest } else { false }, true, results)
 }

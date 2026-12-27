@@ -70,6 +70,12 @@ text = "同一子模的任意两组有限基等长，即使没有定义在整个
 
 [[entry]]
 kind = "fn"
+name = "dimension.direct_sum_size"
+based_on = "v1:sha256:bd86e58383e729796555d9dd872f27b36dd804bb9d11d2294eb863a42e7029f8"
+text = "直和的基长等于两个子模的基长之和。这里不要求和为全模。只有与另一组基比较长度时，才要求标量环非平凡且交换。"
+
+[[entry]]
+kind = "fn"
 name = "dimension.dual_le_generators"
 based_on = "v1:sha256:8970f7f4e9e2feb3600c200fdfc599cea2e560e6e5fc091ad8c41a9b9fa344b0"
 text = "只要清单中的向量能表示对偶族 `d` 的每个向量，清单长度就不小于该族的大小。无需给出一组基，也不要求清单中的向量张成整个模。重复下标按出现次数计入。"
