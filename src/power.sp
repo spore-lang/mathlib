@@ -9,7 +9,7 @@ import monoid;
 infixr:30 ">>" = Id.compose;
 
 ## Multiplies `n` copies of `x` from left to right. Exponent zero gives the identity.
-pub fn pow[A: Type@<0>](m: monoid.Monoid[A], x: A, n: Nat) -> A {
+pub open fn pow[A: Type@<0>](m: monoid.Monoid[A], x: A, n: Nat) -> A {
     Nat.induct(_ => A, m.unit, (_, p) => m.join(p, x), n)
 }
 
@@ -96,7 +96,7 @@ pub fn product[A: Type@<0>](
 }
 
 ## Negative exponents invert the power of the magnitude. In an additive group this is integer scaling.
-pub fn signed[A: Type@<0>, m: monoid.Monoid[A]](g: monoid.Inverses[A, m], x: A, n: Int) -> A {
+pub open fn signed[A: Type@<0>, m: monoid.Monoid[A]](g: monoid.Inverses[A, m], x: A, n: Int) -> A {
     Int.induct(_ => A, k => pow(m, x, k), k => g.inv(pow(m, x, finite.next(k))), n)
 }
 
@@ -146,7 +146,7 @@ pub fn signed_add[A: Type@<0>, m: monoid.Monoid[A]](
 }
 
 ## The homomorphism from integer addition that sends one to `x`.
-pub fn extend[A: Type@<0>, m: monoid.Monoid[A]](
+pub open fn extend[A: Type@<0>, m: monoid.Monoid[A]](
     g: monoid.Inverses[A, m], x: A
 ) -> monoid.Hom[Int, A, int_add.addition, m] {
     monoid.Hom[Int, A, int_add.addition, m] {

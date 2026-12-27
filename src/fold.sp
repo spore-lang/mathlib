@@ -8,7 +8,7 @@ import selection;
 infixr:30 ">>" = Id.compose;
 
 ## Combines the values of `f` in list order, counting every occurrence. The empty product is `m.unit`.
-pub fn product[A: Type@<0>, M: Type@<0>](m: monoid.Monoid[M], xs: List[A], f: A -> M) -> M {
+pub open fn product[A: Type@<0>, M: Type@<0>](m: monoid.Monoid[M], xs: List[A], f: A -> M) -> M {
     List.induct[A](_ => M, m.unit, (x, _, rest) => m.join(f(x), rest), xs)
 }
 
@@ -16,13 +16,13 @@ fn cons[I: Type@<0>](x: I, tail: List[I]) -> List[I] { List[I].Item { value: x, 
 
 ## Evidence for each entry of `xs`, stored as a nested pair in list order.
 ## The empty list requires only `Unit`. Repeated values can have different witnesses.
-pub fn All[I: Type@<0>](xs: List[I], p: I -> Type@<0>) -> Type@<0> {
+pub open fn All[I: Type@<0>](xs: List[I], p: I -> Type@<0>) -> Type@<0> {
     List.induct[I](_ => Type@<0>, Unit, (i, _, rest) => finite.Pair[p(i), rest], xs)
 }
 
 # Keep this traversal separate from closed_tail: a pivot witness can itself
 # use closed, which otherwise gives a false callback cycle on alpha.2.
-fn prove_tail[I: Type@<0>](
+open fn prove_tail[I: Type@<0>](
     xs: List[I], p: I -> Type@<0>, member: (i: I, h: finite.Member[I, xs, i]) -> p(i),
     before: List[I], ys: List[I], split: xs ~= List.append(before, ys)
 ) -> All(ys, p) {
@@ -37,13 +37,13 @@ fn prove_tail[I: Type@<0>](
 }
 
 ## Builds evidence for the entire list from a witness at each occurrence.
-pub fn prove_all[I: Type@<0>](
+pub open fn prove_all[I: Type@<0>](
     xs: List[I], p: I -> Type@<0>, member: (i: I, h: finite.Member[I, xs, i]) -> p(i)
 ) -> All(xs, p) {
     prove_tail(xs, p, member, List[I].Empty {}, xs, refl(xs))
 }
 
-fn fetch[I: Type@<0>](
+open fn fetch[I: Type@<0>](
     p: I -> Type@<0>, before: List[I], x: I, after: List[I], all: All(List.append(before, cons(x, after)), p)
 ) -> p(x) {
     match before {
@@ -58,12 +58,12 @@ fn fetch[I: Type@<0>](
     }
 }
 
-fn move[I: Type@<0>, xs: List[I], ys: List[I]](
+open fn move[I: Type@<0>, xs: List[I], ys: List[I]](
     p: I -> Type@<0>, eq: xs ~= ys, data: All(xs, p)
 ) -> All(ys, p) { Id.transport(zs => All(zs, p), eq, data) }
 
 ## Looks up the witness at precisely the occurrence specified by `h`, without comparing values.
-pub fn use_all[I: Type@<0>, xs: List[I], x: I](p: I -> Type@<0>, all: All(xs, p), h: finite.Member[I, xs, x]) -> p(x) {
+pub open fn use_all[I: Type@<0>, xs: List[I], x: I](p: I -> Type@<0>, all: All(xs, p), h: finite.Member[I, xs, x]) -> p(x) {
     fetch(p, h.before, x, h.after, move[I, xs, List.append(h.before, cons(x, h.after))](p, h.split, all))
 }
 
@@ -240,7 +240,7 @@ pub fn map[
 }
 
 ## Extends `f` to a homomorphism from list concatenation to `m` by multiplying the images in order.
-pub fn extend[A: Type@<0>, M: Type@<0>](
+pub open fn extend[A: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], f: A -> M
 ) -> monoid.Hom[List[A], M, monoid.lists[A](), m] {
     monoid.Hom[List[A], M, monoid.lists[A](), m] {
@@ -282,13 +282,13 @@ pub fn pointwise[A: Type@<0>, M: Type@<0>](
 
 # Keep this induction separate from product and List.append's fold_right.
 # On alpha.2 their callbacks can otherwise form a false cycle through finite.product.
-fn inner[A: Type@<0>, M: Type@<0>](m: monoid.Monoid[M], xs: List[A], f: A -> M) -> M {
+open fn inner[A: Type@<0>, M: Type@<0>](m: monoid.Monoid[M], xs: List[A], f: A -> M) -> M {
     List.induct[A](_ => M, m.unit, (x, _, rest) => m.join(f(x), rest), xs)
 }
 
 ## Takes each row product over `ys`, then combines the rows in `xs` order.
 ## Either list may be empty or contain repeats.
-pub fn rectangle[A: Type@<0>, B: Type@<0>, M: Type@<0>](
+pub open fn rectangle[A: Type@<0>, B: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], xs: List[A], ys: List[B], f: (A, B) -> M
 ) -> M {
     product(m, xs, x => inner(m, ys, y => f(x, y)))

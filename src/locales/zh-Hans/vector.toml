@@ -11,13 +11,13 @@ text = "下标列表上的整数点积、点积的奇偶性与精确减半。"
 [[entry]]
 kind = "static"
 name = "vector.binary"
-based_on = "v1:sha256:fd1af58f3a7a166715ee4c4c81a1fc550997823c481fc59034fb82ec73be3a01"
+based_on = "v1:sha256:6e2a400fcfd7fdee3293cca698a6c372a0313573d12d84793318c60e7b6750d5"
 text = "用异或累加选中的比特，没有选中任何项时返回 `false`。"
 
 [[entry]]
 kind = "fn"
 name = "vector.dot"
-based_on = "v1:sha256:ec430c99737eadf68aa9df0597167e642ac35917b765843b2278a864e9580c38"
+based_on = "v1:sha256:8abe2db70974895b36a8a6ca207251e3ccf1deb324c0a14f80c2d8b51126029b"
 text = "对所列下标逐项累加 `z(i) * v(i)`。重复下标重复计入，空列表得到零。"
 
 [[entry]]

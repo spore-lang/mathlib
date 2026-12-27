@@ -63,6 +63,15 @@ pub fn test_two_splits() -> Bool {
     } else { false }
 }
 
+fn sum_of_projections[
+    R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s],
+    p: submodule.Submodule[R, s, m], q: submodule.Submodule[R, s, m]
+](d: direct_sum.Complementary[R, s, m, p, q], x: m.V) -> (
+    m.add.join(direct_sum.project(direct_sum.swap(d)).apply(x), direct_sum.project(d).apply(x)) ~= x
+) {
+    d.split(x).total
+}
+
 fn recover_projection[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
     h: linear_map.Map[R, s, m, m], g: monoid.Inverses[m.V, m.add],
     idem: (x: m.V) -> (h.apply(h.apply(x)) ~= h.apply(x)), x: m.V

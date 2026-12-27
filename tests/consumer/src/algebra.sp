@@ -73,15 +73,16 @@ fn natural_parity(n: Nat) -> (integer.odd(Int.of_nat(n)) ~= semiring.cast(fields
 }
 
 fn odd_next(a: Int, odd: integer.odd(a) ~= true) -> (integer.odd(a + 1) ~= false) {
-    fields.parity.add(a, 1) >> Id.map(t => integer.xor(t, true), odd)
+    fields.parity.add(a, 1) >> Id.map(t => integer.xor(integer.odd(a), t), fields.parity.one) >>
+        Id.map(t => integer.xor(t, true), odd)
 }
 
 static seven = finite.next(two) + two + two;
 
 fn nat_linear(a: Nat, b: Nat, equation: a + two * b ~= seven) -> (low.apply(a) ~= true) {
-    let even = low.mul(two, b);
+    let even = low.mul(two, b) >> Id.map(t => if t { low.apply(b) } else { false }, integer.double(1));
     Id.reverse(low.add(a, two * b) >> Id.map(t => integer.xor(low.apply(a), t), even)) >>
-        Id.map(low.apply, equation)
+        Id.map(low.apply, equation) >> integer.add_even(1, 6, integer.double(3)) >> low.one
 }
 
 fn map_ratio[A: Type@<0>, B: Type@<0>](

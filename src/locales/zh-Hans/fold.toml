@@ -11,25 +11,25 @@ text = "幺半群上的有序积。只有重排因子的定理需要交换律。
 [[entry]]
 kind = "fn"
 name = "fold.product"
-based_on = "v1:sha256:de2b96645a02af22127d01dcafc911533769c354e0e2a00bc38f60104fdcfcb8"
+based_on = "v1:sha256:a21b1d511682c56877de016831690c436a13d7f79e014cf9092428ba2371738f"
 text = "按列表顺序合并 `f` 的值，每次出现都计入。空积为 `m.unit`。"
 
 [[entry]]
 kind = "fn"
 name = "fold.All"
-based_on = "v1:sha256:3036d75dd85a811c53e51988c08e04d944184c334ba78f30b9fc0c44e6438a53"
+based_on = "v1:sha256:e6389e7a3938e37b17c013c464533bbab9bca48d7501d8bd9a43ea2f6df591fa"
 text = "按清单顺序把 `xs` 中每个位置的见证保存为嵌套的有序对。空清单只需 `Unit`，相等的值在不同位置可以携带不同的见证。"
 
 [[entry]]
 kind = "fn"
 name = "fold.prove_all"
-based_on = "v1:sha256:caa14f4960c35afe20db55974b7056b9e1d9dced017fae1761333b14ef40b19b"
+based_on = "v1:sha256:60f92396d9ac74d8384b72bba63c1b0ba4f337e57739600287c79a7002737f98"
 text = "根据每次出现的见证，为整个清单构造证据。"
 
 [[entry]]
 kind = "fn"
 name = "fold.use_all"
-based_on = "v1:sha256:ead06fca09a16c429ae613310dd48fa2ffd0e361d46f10b879c09f10d416527c"
+based_on = "v1:sha256:b540c220dcac9c329f99e11785e40fe748c42a21fdae92a547262ded7d50eea8"
 text = "取出 `h` 指定位置的见证，无需比较元素是否相等。"
 
 [[entry]]
@@ -101,7 +101,7 @@ text = "幺半群同态保持有序积，包括空积。"
 [[entry]]
 kind = "fn"
 name = "fold.extend"
-based_on = "v1:sha256:6e08aa46f4197f6264ebeca9b75ced8a2b9b6ce6a5cbaa87f8e706e2482a6ac4"
+based_on = "v1:sha256:1d0b25c861b25e45947718c3800711d28ada8007d5eb20b44a56620a3be1e52d"
 text = "将各项的像依次相乘，把 `f` 延拓为从列表拼接幺半群到 `m` 的同态。"
 
 [[entry]]
@@ -125,7 +125,7 @@ text = "在交换幺半群中，两个沿同一列表求得的积相乘，等于
 [[entry]]
 kind = "fn"
 name = "fold.rectangle"
-based_on = "v1:sha256:957f48dbea6426920ed16c867c2c50e7a59c098c3df8dccbfc47a3fd660bacfb"
+based_on = "v1:sha256:03d0f94cb3601d71a1360b2bb338c89971c234620c61e59dff6d194936550d5b"
 text = "先沿 `ys` 逐行求积，再按 `xs` 的顺序合并各行。两个列表都允许为空或含有重复项。"
 
 [[entry]]

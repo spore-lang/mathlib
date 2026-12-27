@@ -11,7 +11,7 @@ text = "带非零分母证明的除法、域同态的单射性与二元域。"
 [[entry]]
 kind = "fn"
 name = "fields.Nonzero"
-based_on = "v1:sha256:a0243fd625caeb0503985c1132d79049664440d1dada00f05b4999890fd96197"
+based_on = "v1:sha256:112e995391293c34e2692285e5447b3166a8141a70fdd6230bf8211990e260d8"
 text = "证明 `x` 不等于 `s` 的加法单位元。"
 
 [[entry]]
@@ -113,11 +113,11 @@ text = "域同态保持商，无论目标域中使用哪份分母非零证明。
 [[entry]]
 kind = "static"
 name = "fields.bits"
-based_on = "v1:sha256:919f0a32f22af6c4e94b2e4c7892a38cf391a19f936fe3f3f6d013d56b2ecd62"
+based_on = "v1:sha256:cda81fab7038b62834eaf16aa7e327ec683112b6d4d8f8a1e67a565c367b1750"
 text = "二元域：以异或为加法，以逻辑与为乘法。"
 
 [[entry]]
 kind = "static"
 name = "fields.parity"
-based_on = "v1:sha256:da979111511765c854e1d4f552432ae288ac7f4604370791de12944d662eb23f"
+based_on = "v1:sha256:1d73f212a1e5e98b29c2042ae8d7ce06d5f19e643e8cc9bbaf4321ef71025424"
 text = "将整数模二约化到二元域的保幺环同态。"

@@ -53,7 +53,7 @@ text = "证明 `apply` 保持零向量、加法和数乘。"
 [[entry]]
 kind = "fn"
 name = "linear_map.additive"
-based_on = "v1:sha256:65aee74e232d96beda45d05ff065e13beb6af6256b9bb06afba576c888c7c755"
+based_on = "v1:sha256:0ac702d55c39647c70fd3190338164421029a503d4e4a17b44ca9d56ee53796f"
 text = "只取加法同态结构，便可用 `fold.map` 处理有限和。"
 
 [[entry]]
@@ -65,43 +65,43 @@ text = "线性映射作用于有限线性组合，等于保留全部系数并将
 [[entry]]
 kind = "fn"
 name = "linear_map.identity"
-based_on = "v1:sha256:437e32ab2aba23e6e1fd60acda6710d1a35dc21988fd9ea15b79b18c0e772dec"
+based_on = "v1:sha256:15287a247d1cabfe8c2efcef0d450f335e884e7310e4a63bbf2e6a2d57aac780"
 text = "左半模上的恒等映射。"
 
 [[entry]]
 kind = "fn"
 name = "linear_map.compose"
-based_on = "v1:sha256:6bc73bf1e491f5309af2efa84db65be571c74603c08e0d16c44b6110183dced3"
+based_on = "v1:sha256:1a8300a9fa496a58f7cafe2012989b7c724e3ce18002a5e643428f901af4e330"
 text = "复合线性映射，先应用 `f` 再应用 `g`。"
 
 [[entry]]
 kind = "fn"
 name = "linear_map.add"
-based_on = "v1:sha256:2dcafb2f046ddb887843e9e4deb753305d987532aacb8abd4314ac38419c9daf"
+based_on = "v1:sha256:2b171b34886dde87f771858d6708d1f4cac9653ed2d1c8faf280d224ad995e12"
 text = "将两个映射的值逐点相加，不需要加法逆元。"
 
 [[entry]]
 kind = "fn"
 name = "linear_map.scale"
-based_on = "v1:sha256:adf2131543dbb416d1028f9bfe61aef412f4a5b7bd596766e4df7eb9f2e003ab"
+based_on = "v1:sha256:89b2f99ae97c78aba9be66b0c7e7ab8778aef2216f817dfd2ae943060a2f158d"
 text = "若 `a` 与每个标量都可交换，则左乘 `a` 是线性映射。"
 
 [[entry]]
 kind = "fn"
 name = "linear_map.negate"
-based_on = "v1:sha256:654538bf86b7c3a3431f5faab32b4cf6d777bac4594d00c2737a833453b659be"
+based_on = "v1:sha256:7c0e93c966e52fa66766abec44f4cce6dbf861f9e173ee10ccb3979bf3d5ae4f"
 text = "只要向量的加法幺半群有逆元，向量取负就是线性映射。"
 
 [[entry]]
 kind = "fn"
 name = "linear_map.sub"
-based_on = "v1:sha256:7800f7645e44a90cfa5555baa1c45f0b898f7c7930faf28e5d52efef906e24fa"
+based_on = "v1:sha256:1f42732be56288e597faefb39957768d397c0256764f49f883c6e413ebc26bae"
 text = "逐点相减得到线性映射。只要求目标半模有加法逆元。"
 
 [[entry]]
 kind = "fn"
 name = "linear_map.extend"
-based_on = "v1:sha256:8107941b94f07ea73b0508785e63476cb545e06d22d7f5f26587eca33e062c7e"
+based_on = "v1:sha256:5c3e39624baea895f5a5d562b3f5a52c92804b1320fdd5f0e8f19c2496e13ece"
 text = "将标量 `a` 映到一个固定向量的 `a` 倍。一的像就是该向量。"
 
 [[entry]]
@@ -113,29 +113,29 @@ text = "从标量半模出发的线性映射由一的像确定。"
 [[entry]]
 kind = "fn"
 name = "linear_map.sum"
-based_on = "v1:sha256:948e5a9fb57963616fe668ccb560359a74b7e5d0d49033e0b13775d1d16a2d8f"
+based_on = "v1:sha256:f804a4607bf2b96f20fb25bf056b8f9a71fc79b5ca746efb9d25df09143ebc40"
 text = "按下标清单将一族线性映射逐点求和，重复下标重复计入。"
 
 [[entry]]
 kind = "fn"
 name = "linear_map.zero"
-based_on = "v1:sha256:e33805f09970888c5439f368aac0166440202abfd7d0e16b18cb2144d499c2c2"
+based_on = "v1:sha256:ba1f2b79fb2908cbc2ce15191ff2975c8977a9f949bd5cb6c156bf0c1c18a94c"
 text = "同一标量半环上的任意两个半模之间都存在零映射。"
 
 [[entry]]
 kind = "fn"
 name = "linear_map.first"
-based_on = "v1:sha256:f490f7b2ac9295b644daf035832990a2f81e8c87e3b6ba9a51b91a964d50766b"
+based_on = "v1:sha256:06a91c8b490470f9c709743fc911edb034bccef0d64da7799ab75df7666d6f7f"
 text = "将积半模中的向量投影到第一分量。"
 
 [[entry]]
 kind = "fn"
 name = "linear_map.second"
-based_on = "v1:sha256:db46f0beda47911a545968679d92b38d622c8fcdffaa02828efdb94426471617"
+based_on = "v1:sha256:eb600947be08f6fa924c4a7c2655f8563a539a09a002965a9e166cad70854d48"
 text = "将积半模中的向量投影到第二分量。"
 
 [[entry]]
 kind = "fn"
 name = "linear_map.pair"
-based_on = "v1:sha256:7bbfb413af9bb79f3e9fc1291a6fce941284861e3547d574238f88e6630f2979"
+based_on = "v1:sha256:a93eeb6d4e891078166abbf2c33e9916cd59af6b1c781a8def7c058e8925c6b9"
 text = "将两个同源线性映射的像配成有序对，得到映入积半模的线性映射。"

@@ -26,7 +26,7 @@ pub type Expression[
 
 ## The submodule of vectors expressible in `v`. Membership retains the actual coefficients.
 ## The enumeration lists indices, not distinct vector values.
-pub fn generated[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+pub open fn generated[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     m: semimodule.Left[R, s], xs: finite.Enumeration[I], v: I -> m.V
 ) -> submodule.Submodule[R, s, m] {
     let sum = (c: I -> R) => semimodule.combine(m, xs.rows, c, v);
@@ -49,7 +49,7 @@ pub fn generated[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
 }
 
 ## Joins two expressions for vectors whose sum is `x`. The families may overlap or have repeated vectors.
-pub fn concat[
+pub open fn concat[
     I: Type@<0>, J: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s],
     xs: finite.Enumeration[I], ys: finite.Enumeration[J], u: I -> m.V, v: J -> m.V, y: m.V, z: m.V, x: m.V
 ](
@@ -66,7 +66,7 @@ pub fn concat[
 
 ## Splits an expression in the concatenated family into a sum of members of the two spans.
 ## Each component retains its original coefficients. No equality test on the indices is needed.
-pub fn split[I: Type@<0>, J: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+pub open fn split[I: Type@<0>, J: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     m: semimodule.Left[R, s], xs: finite.Enumeration[I], ys: finite.Enumeration[J], u: I -> m.V, v: J -> m.V
 ) -> submodule.Included(generated(m, finite.either(xs, ys), finite.concat(u, v)),
     submodule.sum(generated(m, xs, u), generated(m, ys, v))) {
@@ -85,7 +85,7 @@ pub fn split[I: Type@<0>, J: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     }
 
 ## Each generator belongs to the span. Decidable equality is required only on indices.
-pub fn generator[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+pub open fn generator[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     m: semimodule.Left[R, s], xs: finite.Enumeration[I], d: equality.Decidable[I], v: I -> m.V, j: I
 ) -> Expression[I, R, s, m, xs, v, v(j)] {
     Expression[I, R, s, m, xs, v, v(j)] {
@@ -103,7 +103,7 @@ pub fn le[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[
 }
 
 ## A linear map takes an expression to one in the image family with unchanged coefficients.
-pub fn map[
+pub open fn map[
     I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s],
     xs: finite.Enumeration[I], v: I -> m.V, x: m.V
 ](f: linear_map.Map[R, s, m, n], h: Expression[I, R, s, m, xs, v, x]) -> (
@@ -156,7 +156,7 @@ pub fn le_image[
 }
 
 ## A spanning family supplies coefficients for every vector. The choice need not be linear.
-pub fn Spans[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+pub open fn Spans[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     m: semimodule.Left[R, s], xs: finite.Enumeration[I], v: I -> m.V
 ) -> Type {
     (x: m.V) -> Expression[I, R, s, m, xs, v, x]
@@ -193,7 +193,7 @@ pub fn surjective_of_spans[
 
 ## Independence means that equal combinations have pointwise equal coefficients.
 ## Over a semiring, requiring only the zero vector to have unique coefficients can be weaker.
-pub fn Independent[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+pub open fn Independent[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     m: semimodule.Left[R, s], xs: finite.Enumeration[I], v: I -> m.V
 ) -> Type {
     (a: I -> R, b: I -> R, same: semimodule.combine(m, xs.rows, a, v) ~= semimodule.combine(m, xs.rows, b, v), i: I) ->
@@ -300,7 +300,7 @@ pub fn coeff_eq[
 
 ## A coordinate of `f(x)` in an independent family varies linearly with `x`.
 ## Only the values of the map need expressions. No basis of the ambient target is needed.
-pub fn pull_coord[
+pub open fn pull_coord[
     I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]
 ](
     f: linear_map.Map[R, s, m, n], xs: finite.Enumeration[I], v: I -> n.V,
@@ -323,7 +323,7 @@ pub fn pull_coord[
 
 ## A spanning independent family is a basis. Coordinate readers use the supplied expressions;
 ## uniqueness proves that these readers are linear. No additive inverses are needed.
-pub fn basis[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+pub open fn basis[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     m: semimodule.Left[R, s], xs: finite.Enumeration[I], d: equality.Decidable[I], v: I -> m.V,
     spans: Spans(m, xs, v), unique: Independent(m, xs, v)
 ) -> coordinates.Basis[I, R, s, m] {
@@ -355,7 +355,7 @@ pub type BasisOf[
 }
 
 ## An independent family is a basis of its own span. The membership witness already gives the coefficients.
-pub fn generated_basis[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+pub open fn generated_basis[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     m: semimodule.Left[R, s], xs: finite.Enumeration[I], d: equality.Decidable[I], v: I -> m.V,
     unique: Independent(m, xs, v)
 ) -> BasisOf[I, R, s, m, generated(m, xs, v)] {
@@ -366,7 +366,7 @@ pub fn generated_basis[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
 }
 
 ## Treats a basis of the ambient semimodule as a basis of its whole submodule.
-pub fn whole_basis[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+pub open fn whole_basis[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
     b: coordinates.Basis[I, R, s, m]
 ) -> BasisOf[I, R, s, m, submodule.whole(m)] {
     let d = b.dual;
@@ -384,7 +384,7 @@ pub fn as_basis[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule
 }
 
 ## The empty family is a basis of the zero submodule, including over a trivial semiring.
-pub fn zero_basis[R: Type@<0>, s: semiring.Semiring[R]](
+pub open fn zero_basis[R: Type@<0>, s: semiring.Semiring[R]](
     m: semimodule.Left[R, s]
 ) -> BasisOf[Empty, R, s, m, submodule.zero(m)] {
     let v = (_: Empty) => m.add.unit;
@@ -409,7 +409,7 @@ fn push[
 
 ## Keeps the vectors and transfers the basis along mutual inclusions.
 ## The two types of membership witnesses need not be equal or isomorphic.
-pub fn transfer[
+pub open fn transfer[
     I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], p: submodule.Submodule[R, s, m]
 ](
     b: BasisOf[I, R, s, m, p], q: submodule.Submodule[R, s, m],
@@ -434,7 +434,7 @@ pub fn transfer_member[
 
 ## An injective linear map carries a submodule basis to a basis of its image.
 ## A witness in the image supplies the input whose coordinates are used.
-pub fn image_basis[
+pub open fn image_basis[
     I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s],
     p: submodule.Submodule[R, s, m]
 ](

@@ -35,7 +35,7 @@ text = "任意固定第一个参数时，对第二个参数线性。"
 [[entry]]
 kind = "fn"
 name = "bilinear.fix_right"
-based_on = "v1:sha256:f3ea1235567048048433bb98fefc8c2554b26a60b524a6381c8fee4ffb98774e"
+based_on = "v1:sha256:5aa5654fbb78c2e9daf068c7e35256788955c45ea049e95a293228036de1d67e"
 text = "固定第二个向量，得到以第一个向量为输入的线性映射。"
 
 [[entry]]
@@ -97,3 +97,9 @@ kind = "fn"
 name = "bilinear.det_pair"
 based_on = "v1:sha256:10bc9e9725a8931d0ffaf53383073112b27520c9724ef945a2245c2d0e3b6bc0"
 text = "交换环上由两行构成的二阶行列式，写成交替形式 `x₁y₂ - y₁x₂`。"
+
+[[entry]]
+kind = "fn"
+name = "bilinear.det_pair_apply"
+based_on = "v1:sha256:aa7f0d4dddd95a15e4dfdc07e34c80649e6f9e29c764594779b0d3ad61c26c99"
+text = "给出两行向量的行列式计算公式，无需展开交替形式的构造。"

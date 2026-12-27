@@ -41,25 +41,25 @@ text = "成员的任意左标量倍仍在子半模内。"
 [[entry]]
 kind = "fn"
 name = "submodule.Included"
-based_on = "v1:sha256:6d8115734f95d1752262ed86c568a5b4f9f294cbac4861c4803cd8db1506fcfe"
+based_on = "v1:sha256:b5d5dedf85545a2c4675d514ee496befd429b4bfa2a4aae5e466fff3fdfe3c7c"
 text = "包含关系将同一向量属于 `p` 的证据转成它属于 `q` 的证据。"
 
 [[entry]]
 kind = "fn"
 name = "submodule.whole"
-based_on = "v1:sha256:acf6faec35e4ed5b9cd8d5db6b5a871bbc3752c50e4a5754cbb9d9fbb777db07"
+based_on = "v1:sha256:d4e40660b24f9250a762501af96c42e4b7063bfea1d6b728dd16ed8cc3a0d766"
 text = "包含全部向量的子半模。"
 
 [[entry]]
 kind = "fn"
 name = "submodule.zero"
-based_on = "v1:sha256:1d2cbd6439e93351826d9030b2214806ca227b040b353586b8c639c19d58e3e5"
+based_on = "v1:sha256:1226e6823bd64b5621c2d9a691052b88c6e2a59a3797efc909ca9d88db373136"
 text = "恰好由与零向量相等的向量组成的子半模。"
 
 [[entry]]
 kind = "fn"
 name = "submodule.inter"
-based_on = "v1:sha256:b52a398467ff7ff85b115db14db0e3fe6c6f6c9fe46b26b2794a93e3e4262a44"
+based_on = "v1:sha256:cc8a37aecca0122b7fa6c8f1b5c16fad41e3a98ad71fca31d02d46b0cb5f47c8"
 text = "交子模的成员证据同时保留两侧的见证，二者可以携带不同的数据。"
 
 [[entry]]
@@ -107,19 +107,19 @@ text = "两个分量相加还原指定向量。"
 [[entry]]
 kind = "fn"
 name = "submodule.sum"
-based_on = "v1:sha256:6df7521e0004763726501213426bb1c0aed79df5c066d20b8b842712b3fc3c61"
+based_on = "v1:sha256:2f8884370b343ff7dc736e3d06501c0576e01e2d771f621b6933f45e1c5a8099"
 text = "两个子模的和。成员见证给出两个分量及其各自的成员见证。"
 
 [[entry]]
 kind = "fn"
 name = "submodule.le_sum_left"
-based_on = "v1:sha256:bb54a0a4e1caa49fd75bcb18dcfa59a8b8a5e4188b86c472073b0a288c2e0418"
+based_on = "v1:sha256:00033630efe0f92e05011bae4155917a00467ca8bb69f93684bbc23c9cb43b04"
 text = "令右分量为零，将 `p` 嵌入两个子模的和。"
 
 [[entry]]
 kind = "fn"
 name = "submodule.le_sum_right"
-based_on = "v1:sha256:8dc85eb636edda375a3bba9b46af275976e7d2851df3d00355e9d0df5eebf01e"
+based_on = "v1:sha256:e92dc1cd88a2b911af4e0fc21d97d23fe579aac44b4b042a386a18a1f3a95f99"
 text = "令左分量为零，将 `q` 嵌入两个子模的和。"
 
 [[entry]]
@@ -131,13 +131,13 @@ text = "同时包含两个子模的子模也包含它们的和。"
 [[entry]]
 kind = "fn"
 name = "submodule.swap_sum"
-based_on = "v1:sha256:52ba267e4a7b5381d75f50a0ce3a46c3d715f06593af23d8f204883a0a6f83dc"
+based_on = "v1:sha256:bbfa270d79be2d0b0a61152f7d660e331aa229aed25b9865fedacfd5a6b06d79"
 text = "交换分量的次序，保留原有的成员见证。"
 
 [[entry]]
 kind = "fn"
 name = "submodule.sum_mono"
-based_on = "v1:sha256:76936102c4a433cef633614537268ff088b1492abfdddba04d8eecb77226bb0d"
+based_on = "v1:sha256:d10c79f59323a16843ad069e459a11df10b8b48463ce795b885f5754fe7398e6"
 text = "扩大任一子模时，给定分解中的两个分量向量都保持不变。"
 
 [[entry]]
@@ -149,7 +149,7 @@ text = "只要清单中每个下标对应的向量都在子半模内，有限线
 [[entry]]
 kind = "fn"
 name = "submodule.preimage"
-based_on = "v1:sha256:11f9247ce1b721a7e375a9eee66419eb5cec02dbbee5057e7f046a01a9901874"
+based_on = "v1:sha256:9e50376a09e7a1ef03e21cd5d296bbfcb03611bc826f8d08a0ac4e9654a9796c"
 text = "沿 `f` 取子半模的原像。`x` 属于原像，恰好表示它的像属于给定子半模。"
 
 [[entry]]
@@ -179,7 +179,7 @@ text = "该输入经映射得到指定的输出。"
 [[entry]]
 kind = "fn"
 name = "submodule.image"
-based_on = "v1:sha256:d69a9df0cac8540a14f79a2d1344ca82273140388d7b05203c47e410e590c1a5"
+based_on = "v1:sha256:a2f2dd710368c1188c51402e7b0216d95823a6e1bb6cf5a25d3c9a1b65ec4401"
 text = "取子半模的像，每份成员证据都保留具体的输入。"
 
 [[entry]]
@@ -203,13 +203,13 @@ text = "`image_le` 的逆向推论：从像的包含关系得到相应的原像�
 [[entry]]
 kind = "fn"
 name = "submodule.kernel"
-based_on = "v1:sha256:1f064bbdf8637d79f3b76f1c8e1d8f0b297a8ddd20ad8934c9d26b983463108f"
+based_on = "v1:sha256:412f2911a7b37135e4f1d84abb50001639a9595f638ff9a2586d1491ed523a95"
 text = "线性映射的核是零子半模的原像。"
 
 [[entry]]
 kind = "fn"
 name = "submodule.range"
-based_on = "v1:sha256:a7a40a4f95385502ab54ed5fba638464fe8da8c29e2a3e32ce94a68fedeb8bf8"
+based_on = "v1:sha256:d740361fb72a1f2e0ed860355e17f4e5d28f14793f7f9b0126ab9f7b749f5614"
 text = "值域是整个源半模的像。成员证据保留输入，而非仅给出一个布尔值。"
 
 [[entry]]

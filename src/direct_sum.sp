@@ -16,7 +16,7 @@ infixr:30 ">>" = Id.compose;
 
 ## Decompositions of the same vector have equal components. Their membership witnesses need not agree.
 ## The sum need not contain every vector.
-pub fn Direct[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+pub open fn Direct[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
     p: submodule.Submodule[R, s, m], q: submodule.Submodule[R, s, m]
 ) -> Type {
     (x: m.V, a: submodule.Summands[R, s, m, p, q, x], b: submodule.Summands[R, s, m, p, q, x]) ->
@@ -89,7 +89,7 @@ pub type Complementary[
 }
 
 ## Projection onto the right summand along the left one. Linearity follows from uniqueness, without subtraction.
-pub fn project[
+pub open fn project[
     R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s],
     p: submodule.Submodule[R, s, m], q: submodule.Submodule[R, s, m]
 ](d: Complementary[R, s, m, p, q]) -> linear_map.Map[R, s, m, m] {
@@ -107,7 +107,7 @@ pub fn project[
 }
 
 ## Swaps the two summands, so the same projection construction gives the other component.
-pub fn swap[
+pub open fn swap[
     R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s],
     p: submodule.Submodule[R, s, m], q: submodule.Submodule[R, s, m]
 ](d: Complementary[R, s, m, p, q]) -> Complementary[R, s, m, q, p] {
@@ -354,7 +354,7 @@ pub fn independent[I: Type@<0>, J: Type@<0>, R: Type@<0>, s: semiring.Semiring[R
 
 ## The two bases together form a basis of their sum if decompositions have unique components.
 ## The left and right labels distinguish even identical index types. No subtraction or ambient basis is needed.
-pub fn sum_basis[
+pub open fn sum_basis[
     I: Type@<0>, J: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s],
     p: submodule.Submodule[R, s, m], q: submodule.Submodule[R, s, m]
 ](
@@ -376,7 +376,7 @@ pub fn sum_basis[
 }
 
 ## Bases of complementary submodules give a basis of the ambient semimodule.
-pub fn basis[
+pub open fn basis[
     I: Type@<0>, J: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s],
     p: submodule.Submodule[R, s, m], q: submodule.Submodule[R, s, m]
 ](

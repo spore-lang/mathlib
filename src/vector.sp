@@ -12,10 +12,10 @@ import selection;
 infixr:30 ">>" = Id.compose;
 
 ## Accumulates selected bits by exclusive or, with `false` as the empty result.
-pub static binary = selection.from_monoid(integer.xor_monoid);
+pub open static binary = selection.from_monoid(integer.xor_monoid);
 
 ## Sums `z(i) * v(i)` once per occurrence of each index. The empty list gives zero.
-pub fn dot[A: Type@<0>](rows: List[A], z: A -> Int, v: A -> Int) -> Int {
+pub open fn dot[A: Type@<0>](rows: List[A], z: A -> Int, v: A -> Int) -> Int {
     fold.product(int_add.addition, rows, i => z(i) * v(i))
 }
 

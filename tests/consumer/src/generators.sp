@@ -78,6 +78,23 @@ fn diagonal[R: Type@<0>](r: ring.Ring[R]) -> coordinates.Basis[Bool, R, r.base, 
     span.basis(m, finite.bits, equality.bits, vectors(s), solve(r), unique)
 }
 
+fn other_label[R: Type@<0>, s: semiring.Semiring[R]](m: semimodule.Left[R, s], x: m.V) -> (
+    span.generator(m, finite.either(finite.unit, finite.unit), equality.either(equality.unit, equality.unit),
+        _ => x, finite.left[Unit, Unit](())).coeff(finite.right[Unit, Unit](())) ~= s.add.unit
+) {
+    refl(s.add.unit)
+}
+
+fn scale_coefficient[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]
+](
+    f: linear_map.Map[R, s, m, n], xs: finite.Enumeration[I], v: I -> n.V,
+    e: (x: m.V) -> span.Expression[I, R, s, n, xs, v, f.apply(x)], unique: span.Independent(n, xs, v),
+    i: I, a: R, x: m.V
+) -> (e(m.scale(a, x)).coeff(i) ~= s.mul.join(a, e(x).coeff(i))) {
+    span.pull_coord(f, xs, v, e, unique, i).laws.scale(a, x)
+}
+
 fn check_coordinates(
     b: coordinates.Basis[Bool, Int, ring.integers.base, semimodule.plane(ring.integers.base)]
 ) -> Bool {
@@ -126,8 +143,6 @@ pub fn test_two_expressions() -> Bool {
 
 static integers = semimodule.regular(ring.integers.base);
 
-fn distinct(h: 1 ~= 0) -> Empty { fields.bits.distinct(Id.map(integer.odd, h)) }
-
 static id_map = linear_map.identity(integers);
 static twice = linear_map.add(id_map, id_map);
 
@@ -143,7 +158,8 @@ fn independent_two() -> span.Independent(integers, finite.unit, _ => 2) {
 }
 
 fn no_reader(f: linear_map.Map[Int, ring.integers.base, integers, integers], reads: f.apply(2) ~= 1) -> Empty {
-    fields.bits.distinct(Id.map(integer.odd, Id.reverse(reads) >> f.laws.add(1, 1)) >> integer.double(f.apply(1)))
+    let even = Id.map(integer.odd, Id.reverse(reads) >> f.laws.add(1, 1)) >> integer.double(f.apply(1));
+    fields.bits.distinct(Id.reverse(integer.odd_bit(true)) >> even)
 }
 
 fn graph_zero[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
@@ -213,13 +229,13 @@ pub fn test_projection() -> Bool {
 fn doubling_bound[I: Type@<0>, J: Type@<0>](
     b: coordinates.Basis[I, Int, ring.integers.base, integers], c: coordinates.Basis[J, Int, ring.integers.base, integers]
 ) -> measure.at_most(finite.size(b.dual.indices.rows), finite.size(c.dual.indices.rows)) {
-    dimension.injective_bound(ring.integers, ring.int_comm, distinct, integers, integers, twice, injective, b, c)
+    dimension.injective_bound(ring.integers, ring.int_comm, integer.one_ne_zero, integers, integers, twice, injective, b, c)
 }
 
 fn even_range[J: Type@<0>](
     ys: finite.Enumeration[J], v: J -> Int, spans: span.Spans(integers, ys, v)
 ) -> measure.at_most(finite.one, finite.size(ys.rows)) {
-    dimension.independent_le_range_generators(ring.integers, ring.int_comm, distinct, integers, integers, twice,
+    dimension.independent_le_range_generators(ring.integers, ring.int_comm, integer.one_ne_zero, integers, integers, twice,
         equality.unit, finite.unit, _ => 2, independent_two(),
         _ => submodule.hit(twice, submodule.whole(integers), 1, ()), ys, v, spans)
 }
@@ -248,7 +264,7 @@ fn doubled_bound[I: Type@<0>, J: Type@<0>](
     d: equality.Decidable[I], xs: finite.Enumeration[I], ys: List[J], a: (I, J) -> Int, b: (J, I) -> Int,
     same: (i: I, j: I) -> (matmul.mul(ring.integers.base, ys, a, b)(i, j) ~= doubled(d)(i, j))
 ) -> measure.at_most(finite.size(xs.rows), finite.size(ys)) {
-    dimension.row_factor_bound(ring.integers, ring.int_comm, distinct, d, xs, ys, a, b, doubled(d), same, doubled_kernel(d, xs))
+    dimension.row_factor_bound(ring.integers, ring.int_comm, integer.one_ne_zero, d, xs, ys, a, b, doubled(d), same, doubled_kernel(d, xs))
 }
 
 pub fn test_doubled() -> Bool {
@@ -290,6 +306,17 @@ fn evens() -> span.BasisOf[Unit, Int, ring.integers.base, integers, submodule.ra
     evens_with(3)
 }
 
+fn basis_vectors[I: Type@<0>, J: Type@<0>, R: Type@<0>](
+    r: ring.Ring[R], m: semimodule.Left[R, r.base], n: semimodule.Left[R, r.base],
+    f: linear_map.Map[R, r.base, m, n],
+    b: span.BasisOf[I, R, r.base, m, submodule.kernel(f)], c: span.BasisOf[J, R, r.base, n, submodule.range(f)],
+    k: Either[I, J]
+) -> (
+    rank_nullity.basis(r, m, n, f, b, c).dual.vector(k) ~= finite.concat[I, J, m.V](b.vector, j => c.member(j).input)(k)
+) {
+    refl(finite.concat[I, J, m.V](b.vector, j => c.member(j).input)(k))
+}
+
 fn check_lift(b: coordinates.Basis[Either[Unit, Unit], Int, ring.integers.base, plane]) -> Bool {
     let left = finite.left[Unit, Unit](());
     let right = finite.right[Unit, Unit](());
@@ -308,7 +335,7 @@ pub fn test_lifted_basis() -> Bool {
 fn plane_dimension[I: Type@<0>](
     b: coordinates.Basis[I, Int, ring.integers.base, plane]
 ) -> (finite.next(finite.one) ~= finite.size(b.dual.indices.rows)) {
-    rank_nullity.formula(ring.integers, ring.int_comm, distinct, plane, integers, read_first, vertical(), evens(), b)
+    rank_nullity.formula(ring.integers, ring.int_comm, integer.one_ne_zero, plane, integers, read_first, vertical(), evens(), b)
 }
 
 fn trivial_kernel(p: submodule.Submodule[Int, ring.integers.base, integers]) -> span.BasisOf[
@@ -328,7 +355,7 @@ fn double_size[I: Type@<0>, J: Type@<0>](
     b: span.BasisOf[I, Int, ring.integers.base, integers, p],
     c: span.BasisOf[J, Int, ring.integers.base, integers, submodule.image(twice, p)]
 ) -> (finite.size(c.indices.rows) ~= finite.size(b.indices.rows)) {
-    rank_nullity.restricted_formula(ring.integers, ring.int_comm, distinct,
+    rank_nullity.restricted_formula(ring.integers, ring.int_comm, integer.one_ne_zero,
         integers, integers, twice, p, trivial_kernel(p), c, b)
 }
 
@@ -340,6 +367,24 @@ pub fn test_two_preimages() -> Bool {
     let a = b.express(-6, first);
     let c = b.express(-6, second);
     if a.coeff(()) == -3 { c.coeff(()) == -3 } else { false }
+}
+
+fn chosen_vector[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]
+](
+    f: linear_map.Map[R, s, m, n], p: submodule.Submodule[R, s, m],
+    c: span.BasisOf[I, R, s, n, submodule.image(f, p)], i: I
+) -> (projection.preimages_basis(f, p, c).vector(i) ~= c.member(i).input) {
+    refl(c.member(i).input)
+}
+
+fn lifted_member[I: Type@<0>, J: Type@<0>, R: Type@<0>](
+    r: ring.Ring[R], m: semimodule.Left[R, r.base], n: semimodule.Left[R, r.base],
+    f: linear_map.Map[R, r.base, m, n], p: submodule.Submodule[R, r.base, m],
+    b: span.BasisOf[I, R, r.base, m, submodule.inter(p, submodule.kernel(f))],
+    c: span.BasisOf[J, R, r.base, n, submodule.image(f, p)], j: J
+) -> (rank_nullity.restricted_basis(r, m, n, f, p, b, c).member(finite.right[I, J](j)) ~= c.member(j).inside) {
+    refl(c.member(j).inside)
 }
 
 # On the even integers the image of doubling is generated by four, not two.

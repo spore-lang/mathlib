@@ -42,12 +42,13 @@ fn det_shear[R: Type@<0>](r: ring.Ring[R], comm: monoid.Commutative(r.base.mul),
         r.base.mul.unit
 ) {
     let s = r.base;
-    Id.map(t => s.add.join(t, r.negatives.inv(s.mul.join(s.add.unit, a))), s.mul.left(s.mul.unit)) >>
+    bilinear.det_pair_apply(r, comm, finite.pair(s.mul.unit, a), finite.pair(s.add.unit, s.mul.unit)) >>
+        Id.map(t => s.add.join(t, r.negatives.inv(s.mul.join(s.add.unit, a))), s.mul.left(s.mul.unit)) >>
         Id.map(t => s.add.join(s.mul.unit, t), Id.map(r.negatives.inv, s.zero_mul(a)) >> monoid.inverse_unit(r.negatives)) >>
         s.add.right(s.mul.unit)
 }
 
-pub fn shear[R: Type@<0>](s: semiring.Semiring[R], a: R) -> (
+pub open fn shear[R: Type@<0>](s: semiring.Semiring[R], a: R) -> (
     linear_map.Map[R, s, semimodule.plane(s), semimodule.plane(s)]
 ) {
     let m = semimodule.regular(s);

@@ -13,7 +13,7 @@ import submodule;
 infixr:30 ">>" = Id.compose;
 
 ## Reads one preimage in `p` for each image basis vector, using its membership witness.
-pub fn preimages[
+pub open fn preimages[
     J: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]
 ](
     f: linear_map.Map[R, s, m, n], p: submodule.Submodule[R, s, m],
@@ -37,7 +37,7 @@ pub fn map_preimages[
 
 ## The preimages selected by an image basis form a basis of their own span.
 ## Applying `f` detects all coefficients even if `f` is not injective on the source.
-pub fn preimages_basis[
+pub open fn preimages_basis[
     I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]
 ](
     f: linear_map.Map[R, s, m, n], p: submodule.Submodule[R, s, m], c: span.BasisOf[I, R, s, n, submodule.image(f, p)]
@@ -286,7 +286,7 @@ pub fn complement_idempotent[R: Type@<0>, s: semiring.Semiring[R], m: semimodule
 }
 
 ## Subtracts the representative to project onto the kernel. Only source vectors need additive inverses.
-pub fn kernel[
+pub open fn kernel[
     I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]
 ](
     f: linear_map.Map[R, s, m, n], c: span.BasisOf[I, R, s, n, submodule.range(f)], g: monoid.Inverses[m.V, m.add]

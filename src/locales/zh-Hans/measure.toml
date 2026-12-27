@@ -11,7 +11,7 @@ text = "自然数不等式、有限和的界，以及选取权重不超过平均
 [[entry]]
 kind = "fn"
 name = "measure.at_most"
-based_on = "v1:sha256:23ab5afd8e239ea963bcbc11a420c3a8a8114cad0d7facfaef28dee9ee9be2d3"
+based_on = "v1:sha256:df15d6367513eb9f8120ae3305d87979b6c361b54dfa107a442f85f4970c04e5"
 text = "表示自然数比较 `a <= b` 成立的命题。"
 
 [[entry]]
@@ -77,7 +77,7 @@ text = "两个自然数互为对方的上界时相等。"
 [[entry]]
 kind = "fn"
 name = "measure.is_zero"
-based_on = "v1:sha256:8213e0c6580a41526e1648d80b59d0e2b434b1893213d9fd8c43f5af56be9f11"
+based_on = "v1:sha256:edbd1096fcca2b65e2f431579a451b9b2ebbda953746241119bbf756b8bb371b"
 text = "判断自然数是否为零。"
 
 [[entry]]
@@ -143,7 +143,7 @@ text = "交换自然数加法中的两个加数。"
 [[entry]]
 kind = "static"
 name = "measure.addition"
-based_on = "v1:sha256:aac66aff97a43381b515ca8996994cc924a280e55bb442e82cbb44c783d3a502"
+based_on = "v1:sha256:6376e5bbacec4f941c83f616063576443308c3d6bbdad636de9ea0727f7af3bc"
 text = "以零为单位元的自然数加法幺半群。交换律由 `swap` 给出。"
 
 [[entry]]

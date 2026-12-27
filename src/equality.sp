@@ -44,17 +44,17 @@ pub static empty = Decidable[Empty] {
 };
 
 ## Equality on `Unit`. Every pair of inputs matches.
-pub static unit = Decidable[Unit] {
+pub open static unit = Decidable[Unit] {
     same: (_, _) => true, diagonal: _ => refl(true),
     reflects: (x, y) => _ => match x { Unit {} => match y { Unit {} => refl(()) } }
 };
 
-fn same_bit(x: Bool, y: Bool) -> Bool {
+open fn same_bit(x: Bool, y: Bool) -> Bool {
     if x { y } else { if y { false } else { true } }
 }
 
 ## Boolean equality: two bits match exactly when they have the same truth value.
-pub static bits = Decidable[Bool] {
+pub open static bits = Decidable[Bool] {
     same: same_bit,
     diagonal: x => match x { Bool.True {} => refl(true), Bool.False {} => refl(true) },
     reflects: (x, y) => match x {
@@ -145,7 +145,7 @@ pub fn product[A: Type@<0>, B: Type@<0>](
 }
 
 ## Compares indices within their own side of a disjoint union. Opposite sides never match.
-pub fn either[A: Type@<0>, B: Type@<0>](
+pub open fn either[A: Type@<0>, B: Type@<0>](
     a: Decidable[A], b: Decidable[B]
 ) -> Decidable[Either[A, B]] {
     let same = (i: Either[A, B], j: Either[A, B]) => match i {

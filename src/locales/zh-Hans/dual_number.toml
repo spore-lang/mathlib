@@ -11,19 +11,19 @@ text = "对偶数：用一对系数表示带有一个平方为零的中心变量
 [[entry]]
 kind = "fn"
 name = "dual_number.mul"
-based_on = "v1:sha256:47b283a1a20f3411f50b068de584b7259b0f337306bce26213f5d4b299c43e20"
+based_on = "v1:sha256:d2934065df50e75f1d394b3902ddba0e7ecc24d3475aa98dd70ea1a9b126479c"
 text = "把表示 `a + bε` 的两对系数相乘，其中 ε 与标量可交换且 ε² 为零。第一分量是常数项，第二分量是 ε 的系数。"
 
 [[entry]]
 kind = "fn"
 name = "dual_number.scalars"
-based_on = "v1:sha256:a8b8762f6eae2b9a26aa39975a005609e03174b0edabdb651fb69c5797963af3"
+based_on = "v1:sha256:b46079c5368b3bc0da4e3d25b0c159dadabcfa499f1a7c8be9b5800f1853dbba"
 text = "对偶数构成的半环，不要求标量乘法可交换。"
 
 [[entry]]
 kind = "fn"
 name = "dual_number.over"
-based_on = "v1:sha256:f5554e25a80e520881cc5a302c41f5cbeabca2b409c4ae04aa06ecd6127b22bb"
+based_on = "v1:sha256:8deffff933b3ca774112b7fea2458309cf8b598cf5e6bdd4ac2b8cb4b12d446b"
 text = "环上的对偶数按分量取加法逆元。"
 
 [[entry]]
@@ -35,7 +35,7 @@ text = "标量乘法可交换时，对偶数乘法也可交换。"
 [[entry]]
 kind = "fn"
 name = "dual_number.epsilon"
-based_on = "v1:sha256:7d8f208d56de65e8b3d89304e8eaf528723169a69541017dc58b6956b40fe404"
+based_on = "v1:sha256:23ebab90e3f571ef439b976b55fd6189abe6e2dd03f7d26e6c904c3cb12c4ba6"
 text = "变量 ε 的常数项为零，一次项系数为一。"
 
 [[entry]]

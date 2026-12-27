@@ -11,7 +11,7 @@ text = "利用像的有限基提升线性映射，并构造源上的互补投影
 [[entry]]
 kind = "fn"
 name = "projection.preimages"
-based_on = "v1:sha256:ccc42f1b8090cc0ec4f14f197d0d8f78407072d4c27e1d667c36c5dc21c46772"
+based_on = "v1:sha256:a5a1223fda948716ea3b13f5671c91dcff751b583bd855232bb6f171076888f6"
 text = "从像基向量的成员见证中，逐个取出属于 `p` 的原像。"
 
 [[entry]]
@@ -23,7 +23,7 @@ text = "对选定原像的线性组合施加 `f`，得到像基下系数相同�
 [[entry]]
 kind = "fn"
 name = "projection.preimages_basis"
-based_on = "v1:sha256:35249ee8f52c74caeff1332bbad664f643ba34088095a30d03eef20199f01072"
+based_on = "v1:sha256:3cc9dc057285b747cde67acf5c3412e8ed55dbe9c4d82ea027b353233d62b14b"
 text = "由像基选定的原像构成其张成子模的一组基。施加 `f` 即能区分所有系数，即使 `f` 在源上不是单射。"
 
 [[entry]]
@@ -137,7 +137,7 @@ text = "若 `h` 在 `x` 处幂等，则互补映射在该点也幂等。"
 [[entry]]
 kind = "fn"
 name = "projection.kernel"
-based_on = "v1:sha256:be8e438c258a440af281aa458126ffe900d2a5dafa39d2212c957e46693b338b"
+based_on = "v1:sha256:91d07f60ba6a6976cdcf3f88137f77e0f072d56fdc07d179e2d5de2d78e1af7f"
 text = "减去代表向量就得到核上的投影。只有源向量需要加法逆元。"
 
 [[entry]]

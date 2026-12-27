@@ -29,7 +29,7 @@ text = "各元素的加法逆元及其左逆元律。"
 [[entry]]
 kind = "fn"
 name = "ring.sub"
-based_on = "v1:sha256:32fb1cd4d8b35578957f55ac33464dd471714237f2b09aa56ae8695f5c117103"
+based_on = "v1:sha256:09fb97fd3293d838a3105275fff51bd5cbf6e49dd6511cef3c470fa89658c85c"
 text = "减去 `y`，也就是在右侧加上它的相反数。"
 
 [[entry]]
@@ -71,13 +71,13 @@ text = "左乘和右乘给出的加法同态在整数一上的取值相同，因
 [[entry]]
 kind = "static"
 name = "ring.integers"
-based_on = "v1:sha256:f010b1de10094fb0d1891da7c47d9c08525297118ffcf20e2ba87a0a9f09cf42"
+based_on = "v1:sha256:b28c215761c8ce4e32c621095732522cc1eb39223927bcf16f34de95bf4fc6eb"
 text = "由内置整数加法、取负和乘法构成的整数环。"
 
 [[entry]]
 kind = "static"
 name = "ring.of_nat"
-based_on = "v1:sha256:a357c76a89bef1c579bb22e7abe76b5863144e7b8852d856926c28cf07d41884"
+based_on = "v1:sha256:b708f70e1d6aea401f7c32c6eaffa0a71cefbe25e52654433d13c9e9695872e1"
 text = "用 `Int.of_nat` 将自然数嵌入整数，保持加法和乘法。"
 
 [[entry]]

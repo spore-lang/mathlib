@@ -11,13 +11,13 @@ text = "半环上的矩形矩阵乘法与迹，显式给出参与求和的下标
 [[entry]]
 kind = "fn"
 name = "matmul.mul"
-based_on = "v1:sha256:f8d382b3a8d32b39ea9ddbd5abcabf89faa6d4984407fabc297585cd45bdfb59"
+based_on = "v1:sha256:c95cf05cbb17268fbd4ddc13bd147fab37929096959d7a984530daaa1988193f"
 text = "将行列下标为 `I`、`J` 的矩阵乘以行列下标为 `J`、`K` 的矩阵，因子顺序不变。`xs` 中每次出现的下标都贡献一项。内层清单为空时，结果为零矩阵。"
 
 [[entry]]
 kind = "fn"
 name = "matmul.add"
-based_on = "v1:sha256:33eb911cb4a1a772228b900d6afd52aa55178462725f361d97b92d078219e187"
+based_on = "v1:sha256:6fc9e3226f368433da2994c514dd56f140d7b04b2c61b97b65af1b068ddba95f"
 text = "同形矩阵逐项相加，不需要枚举下标。"
 
 [[entry]]
@@ -35,7 +35,7 @@ text = "矩阵右乘对矩阵加法满足分配律，保留各标量的相乘顺
 [[entry]]
 kind = "fn"
 name = "matmul.identity"
-based_on = "v1:sha256:68f8596607c794c4c05a5cfcba61c6b61a067fa9013d52b1cae167db68875a9b"
+based_on = "v1:sha256:80745ef5db72bdd66ed4137ec51af7d240f17a6f5ec0fc8816eed00fec3eeebf"
 text = "单位矩阵的对角元为一，其余为零。只需判定下标相等。"
 
 [[entry]]
@@ -71,13 +71,13 @@ text = "改变三个矩形矩阵相乘时的括号位置，不交换标量因子
 [[entry]]
 kind = "fn"
 name = "matmul.row_mul"
-based_on = "v1:sha256:1822d6d778ccd8de6923a77147cba4608ec4dc624f2a340e68a104bad8783fa4"
+based_on = "v1:sha256:dfe9361a13e604cf5d74311cccfbc702a4de281a256858608d806c9bcd7c2eb0"
 text = "计算坐标行 `x` 与矩阵 `a` 的乘积。各坐标系数乘在矩阵元素的左侧。"
 
 [[entry]]
 kind = "fn"
 name = "matmul.TrivialLeftKernel"
-based_on = "v1:sha256:d413c27de52cc6363f0d4ca0dad7ce42034ed95287cc59f680f024f1a526eeda"
+based_on = "v1:sha256:aa43481514d21f14729ab73902c6a46e68f35106ff89d57673ffa783c1d8ef1c"
 text = "输入行向量右乘 `a` 后若每一列都为零，则原行向量为零。这在环上等价于行向量线性无关；在一般半环上未必能推出单射性。"
 
 [[entry]]
@@ -101,7 +101,7 @@ text = "对行向量依次右乘两个矩阵，等于一次右乘它们的乘积
 [[entry]]
 kind = "fn"
 name = "matmul.trace"
-based_on = "v1:sha256:0d023284786bf55e92b8c19d39c328b1fd992ee5fd2d7e012719cdc59b4390e4"
+based_on = "v1:sha256:6b34e67f6d18165363472dcf03981befb248466859e4ed76ac339edb943a07f9"
 text = "将清单指定的对角元相加。用完整无重复枚举得到通常的迹。"
 
 [[entry]]

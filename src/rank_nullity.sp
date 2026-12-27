@@ -48,7 +48,7 @@ fn independent[I: Type@<0>, J: Type@<0>, R: Type@<0>](
 
 ## Combines a basis of the kernel inside `p` with lifts of a basis of its image to form a basis of `p`.
 ## Each lift comes from its image witness. No linear section or commutative multiplication is needed.
-pub fn restricted_basis[I: Type@<0>, J: Type@<0>, R: Type@<0>](
+pub open fn restricted_basis[I: Type@<0>, J: Type@<0>, R: Type@<0>](
     r: ring.Ring[R], m: semimodule.Left[R, r.base], n: semimodule.Left[R, r.base],
     f: linear_map.Map[R, r.base, m, n], p: submodule.Submodule[R, r.base, m],
     b: span.BasisOf[I, R, r.base, m, submodule.inter(p, submodule.kernel(f))],
@@ -81,7 +81,7 @@ fn on_whole[
 
 ## For the entire source, additive inverses of vectors suffice to combine kernel and image bases.
 ## Neither a ring of scalars nor additive inverses in the target are required.
-pub fn basis_of_inverses[
+pub open fn basis_of_inverses[
     I: Type@<0>, J: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]
 ](
     f: linear_map.Map[R, s, m, n], b: span.BasisOf[I, R, s, m, submodule.kernel(f)],
@@ -94,7 +94,7 @@ pub fn basis_of_inverses[
 
 ## Gives a basis of the source over any ring from finite bases of the kernel and the range.
 ## Left indices label kernel vectors and right indices label the chosen preimages.
-pub fn basis[I: Type@<0>, J: Type@<0>, R: Type@<0>](
+pub open fn basis[I: Type@<0>, J: Type@<0>, R: Type@<0>](
     r: ring.Ring[R], m: semimodule.Left[R, r.base], n: semimodule.Left[R, r.base],
     f: linear_map.Map[R, r.base, m, n],
     b: span.BasisOf[I, R, r.base, m, submodule.kernel(f)], c: span.BasisOf[J, R, r.base, n, submodule.range(f)]

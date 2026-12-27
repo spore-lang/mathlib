@@ -18,7 +18,7 @@ pub type Ring[A: Type@<0>] {
 }
 
 ## Subtracts `y` by adding its inverse on the right.
-pub fn sub[A: Type@<0>](r: Ring[A], x: A, y: A) -> A {
+pub open fn sub[A: Type@<0>](r: Ring[A], x: A, y: A) -> A {
     r.base.add.join(x, r.negatives.inv(y))
 }
 
@@ -81,7 +81,7 @@ pub fn int_comm(x: Int, y: Int) -> (x * y ~= y * x) {
 }
 
 ## The ring of signed integers, using the built-in addition, negation and multiplication.
-pub static integers = Ring[Int] {
+pub open static integers = Ring[Int] {
     base: semiring.from_commutative(int_add.addition, int_add.comm,
         monoid.Monoid[Int] {
             unit: 1, join: Int.multiply, left: int_add.zero_left, right: mul_one,
@@ -91,7 +91,7 @@ pub static integers = Ring[Int] {
 };
 
 ## Embeds the naturals into the integers by `Int.of_nat`, preserving both operations.
-pub static of_nat = semiring.Hom[Nat, Int, semiring.naturals, integers.base] {
+pub open static of_nat = semiring.Hom[Nat, Int, semiring.naturals, integers.base] {
     apply: Int.of_nat, zero: refl(0), one: refl(1),
     add: (x, y) => refl(Int.of_nat(x + y)),
     mul: (x, y) => {

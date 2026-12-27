@@ -47,7 +47,7 @@ text = "坐标映射在自己对应的向量上取一，在族内其余向量上
 [[entry]]
 kind = "fn"
 name = "coordinates.synthesize"
-based_on = "v1:sha256:a4f817d8085469f5d27dc0e43f8243e0f1d406e6f4100dd37bf4bf9536e42391"
+based_on = "v1:sha256:48ca7bb1b1ff6c587513e399e2347b7adf5f62779868418433c12b3eaf729cb0"
 text = "用列出的向量族将系数函数展开为向量。"
 
 [[entry]]
@@ -119,13 +119,13 @@ text = "两个线性映射若在所有基向量上相同，则逐点相等。不
 [[entry]]
 kind = "fn"
 name = "coordinates.lift_dual"
-based_on = "v1:sha256:cf87b151b2c0c8a7b8cf0d76e3fa52a6098c7bd9e489eea5444082cbb940a90e"
+based_on = "v1:sha256:be7037faefa21b0dd74989949cc497945c2486cb2dedba4f1c356a9712ef1873"
 text = "对偶族中的每个向量各选一个原像，就在源半模里得到一个对偶族。将 `f` 与坐标读取映射复合即可，无需线性截面，也无需给出其他向量的原像。"
 
 [[entry]]
 kind = "fn"
 name = "coordinates.map_dual"
-based_on = "v1:sha256:afe103bd24ca435c2142bb769299e9bbaee7a6a031ce17009fdc16e4b0649818"
+based_on = "v1:sha256:512b5d1322f44677e28bebaad8b49b5f5f3ed97323c9cf8b0b464bac15b47f01"
 text = "用带有线性左逆的线性映射搬运对偶族。读取目标向量的坐标时先应用 `g`，无需右逆。"
 
 [[entry]]
@@ -137,11 +137,11 @@ text = "用互逆的两个线性映射把一组基搬到目标半模中。右逆
 [[entry]]
 kind = "fn"
 name = "coordinates.regular"
-based_on = "v1:sha256:584cd47b1a40b955bbf4464d31505d49d752eeea5fff7774d46c89c95bd0ee81"
+based_on = "v1:sha256:efc411d1a24bbded47871ed34a9ab2c51db6907411a2296d8a5482f78d07a021"
 text = "标量半模以乘法单位元为一组基，坐标映射为恒等映射。"
 
 [[entry]]
 kind = "fn"
 name = "coordinates.plane"
-based_on = "v1:sha256:129090f4f2ad944a971c0e70a19f2fa31079f0533ad858dda0ad8d63cf8fe081"
+based_on = "v1:sha256:92f9c6ee278aa2f64a8f15c7fc52572c5b71034d4e9613aa438aee2389fd8b37"
 text = "对任意半环，两条坐标轴上的单位向量与两个投影给出平面的一组基。第一坐标的下标为 `false`，第二坐标的下标为 `true`。"

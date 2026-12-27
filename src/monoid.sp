@@ -17,7 +17,7 @@ pub type Monoid[A: Type@<0>] {
 }
 
 ## The law that swapping any two operands of `m.join` preserves the result.
-pub fn Commutative[A: Type@<0>](m: Monoid[A]) -> Type {
+pub open fn Commutative[A: Type@<0>](m: Monoid[A]) -> Type {
     (x: A, y: A) -> (m.join(x, y) ~= m.join(y, x))
 }
 
@@ -42,14 +42,14 @@ pub type Hom[A: Type@<0>, B: Type@<0>, m: Monoid[A], n: Monoid[B]] {
 }
 
 ## The homomorphism that fixes every element of `m`.
-pub fn identity[A: Type@<0>](m: Monoid[A]) -> Hom[A, A, m, m] {
+pub open fn identity[A: Type@<0>](m: Monoid[A]) -> Hom[A, A, m, m] {
     Hom[A, A, m, m] {
         apply: x => x, unit: refl(m.unit), join: (x, y) => refl(m.join(x, y))
     }
 }
 
 ## Composes homomorphisms by applying `f` first and `g` second.
-pub fn compose[
+pub open fn compose[
     A: Type@<0>, B: Type@<0>, C: Type@<0>, m: Monoid[A], n: Monoid[B], p: Monoid[C]
 ](g: Hom[B, C, n, p], f: Hom[A, B, m, n]) -> Hom[A, C, m, p] {
     Hom[A, C, m, p] {
@@ -131,7 +131,7 @@ pub fn comm_of_square[A: Type@<0>](
 }
 
 ## Conjugation by `x` sends `y` to `x * y * x⁻¹` and preserves ordered products.
-pub fn conjugate[A: Type@<0>, m: Monoid[A]](g: Inverses[A, m], x: A) -> Hom[A, A, m, m] {
+pub open fn conjugate[A: Type@<0>, m: Monoid[A]](g: Inverses[A, m], x: A) -> Hom[A, A, m, m] {
     let a = g.inv(x);
     Hom[A, A, m, m] {
         apply: y => m.join(m.join(x, y), a),
@@ -212,7 +212,7 @@ fn append_assoc[A: Type@<0>](xs: List[A], ys: List[A], zs: List[A]) -> (
 }
 
 ## The monoid of lists under concatenation, with `[]` as identity. Order matters in general.
-pub fn lists[A: Type@<0>]() -> Monoid[List[A]] {
+pub open fn lists[A: Type@<0>]() -> Monoid[List[A]] {
     Monoid[List[A]] {
         unit: [], join: List.append[A], left: xs => refl(xs),
         right: xs => append_empty(xs), assoc: (xs, ys, zs) => append_assoc(xs, ys, zs)

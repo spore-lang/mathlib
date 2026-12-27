@@ -19,12 +19,12 @@ pub type Scalars {
 }
 
 ## Keeps the operation, identity, and right identity law of a monoid for use with `mix`.
-pub fn from_monoid[A: Type@<0>](m: monoid.Monoid[A]) -> Scalars {
+pub open fn from_monoid[A: Type@<0>](m: monoid.Monoid[A]) -> Scalars {
     Scalars { K: A, zero: m.unit, add: m.join, right_zero: m.right }
 }
 
 ## Accumulates natural numbers by addition, starting at zero.
-pub static numbers = Scalars { K: Nat, zero: finite.zero, add: Nat.plus, right_zero: n => refl(n) };
+pub open static numbers = Scalars { K: Nat, zero: finite.zero, add: Nat.plus, right_zero: n => refl(n) };
 
 ## Combines `n` copies of `x`, associating to the right and ending in `k.zero`.
 pub fn copies(k: Scalars, n: Nat, x: k.K) -> k.K {
@@ -32,7 +32,7 @@ pub fn copies(k: Scalars, n: Nat, x: k.K) -> k.K {
 }
 
 ## Accumulates `v(x)` for each occurrence where `lit(x)` is true, preserving list order.
-pub fn mix[A: Type@<0>](
+pub open fn mix[A: Type@<0>](
     xs: List[A], k: Scalars, v: A -> k.K, lit: A -> Bool
 ) -> k.K {
     List.induct[A](_ => k.K, k.zero, (x, _, tail) => if lit(x) { k.add(v(x), tail) } else { tail }, xs)

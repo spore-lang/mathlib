@@ -47,7 +47,7 @@ pub fn add(x: Int, y: Int) -> (shift(x + y) ~= shift(x) + shift(y)) {
 }
 
 ## The additive endomorphism of the integers that doubles its input.
-pub static doubling = monoid.Hom[Int, Int, int_add.addition, int_add.addition] {
+pub open static doubling = monoid.Hom[Int, Int, int_add.addition, int_add.addition] {
     apply: shift, unit: refl(0), join: add
 };
 
@@ -81,7 +81,8 @@ fn restore_nat(n: Nat, even: integer.odd(Int.of_nat(n)) ~= false) -> (twice(half
     match n {
         Nat.Zero {} => refl(zero),
         Nat.Succ { previous: let k } => match k {
-            Nat.Zero {} => Id.transport[Bool, true, false](b => if b { Unit } else { zero ~= next(zero) }, even, ()),
+            Nat.Zero {} => Id.transport[Bool, true, false](b => if b { Unit } else { zero ~= next(zero) },
+                Id.reverse(integer.odd_bit(true)) >> even, ()),
             Nat.Succ { previous: let m } => {
                 Id.map(x => next(next(x)), restore_nat(m, Id.reverse(integer.period(m)) >> even))
             }
@@ -93,8 +94,11 @@ fn restore_nat(n: Nat, even: integer.odd(Int.of_nat(n)) ~= false) -> (twice(half
 pub fn restore(x: Int, even: integer.odd(x) ~= false) -> (shift(half(x)) ~= x) {
     Int.induct(y => (integer.odd(y) ~= false) -> (shift(half(y)) ~= y),
         n => h => Id.map(Int.of_nat, restore_nat(n, h)),
-        k => h => negate(Int.of_nat(half_nat(next(k)))) >>
-            Id.map(t => Int.negate(Int.of_nat(t)), restore_nat(next(k), h)), x)(even)
+        k => h => {
+            let even_magnitude = integer.opposite(Int.neg_succ(k)) >> h;
+            negate(Int.of_nat(half_nat(next(k)))) >>
+                Id.map(t => Int.negate(Int.of_nat(t)), restore_nat(next(k), even_magnitude))
+        }, x)(even)
 }
 
 fn start(x: Int, tiny: measure.at_most(magnitude(x), zero)) -> (x ~= 0) {

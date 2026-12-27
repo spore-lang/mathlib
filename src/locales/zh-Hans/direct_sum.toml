@@ -11,7 +11,7 @@ text = "两个子模的内直和，以及由互补子模确定的投影。"
 [[entry]]
 kind = "fn"
 name = "direct_sum.Direct"
-based_on = "v1:sha256:feecd0c1520a3342d08d295ea225923efff0b1321581afd9782d105f5f6e326e"
+based_on = "v1:sha256:77a3cde1142243d047f454b2f47441d5c717b594a5a339436aab3c6811468694"
 text = "同一向量的任意两份分解具有相同的分量，但成员见证不必相同。不要求两个子模的和包含所有向量。"
 
 [[entry]]
@@ -59,13 +59,13 @@ text = "两个分量只由待分解的向量决定。"
 [[entry]]
 kind = "fn"
 name = "direct_sum.project"
-based_on = "v1:sha256:adac5209b5cc19d933e70dfefbb5e7504dac0f7d38b683fe088a58143b99df84"
+based_on = "v1:sha256:933b76035790a94801acf7bd314c1bebc7c989bd9de5b0a8ca98597e2b5198c2"
 text = "沿左子模投影到右子模。由分解的唯一性即可证明线性，不需要减法。"
 
 [[entry]]
 kind = "fn"
 name = "direct_sum.swap"
-based_on = "v1:sha256:25c6762d9b70e33298a2d216cadde4f768b49f7324b566c8738bcd6d13ea9d78"
+based_on = "v1:sha256:9e2a56a091683671d459847ed4b9cc49ed2f82ae54b26d7fbb902238ac02f0ce"
 text = "交换两个子模，用同一个投影构造取出另一分量。"
 
 [[entry]]
@@ -161,11 +161,11 @@ text = "若两个线性无关族的张成子模构成直和，则拼接后的向
 [[entry]]
 kind = "fn"
 name = "direct_sum.sum_basis"
-based_on = "v1:sha256:05eb7623dc359b08dccfc342eb3f59a1f20a476b9ac1184ee54c9a3ead62463c"
+based_on = "v1:sha256:cbdc0fbcc68c3122e352d77ad495325bb22faab0e09494fa3b7087d19bdebdb0"
 text = "若分解的分量唯一，拼接两组基就得到两个子模之和的一组基。即使两组下标类型相同，左右标签也能区分它们。不需要减法或环境半模的基。"
 
 [[entry]]
 kind = "fn"
 name = "direct_sum.basis"
-based_on = "v1:sha256:a35cbd7ff72cb519062a14e9082c615cd51134548fdd5490147f087aaa047c58"
+based_on = "v1:sha256:7649d123ebdb71472452a3ebba6aa6763194d5b03ac2e708a9df739e59e5fdec"
 text = "互补子模的两组基合起来就是环境半模的一组基。"

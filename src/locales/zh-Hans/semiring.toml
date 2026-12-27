@@ -59,19 +59,19 @@ text = "右乘对加法满足分配律。"
 [[entry]]
 kind = "fn"
 name = "semiring.from_commutative"
-based_on = "v1:sha256:821725d0ce1e95d10977ff4b539474eb9e8bf0521914b47cd15e37ba04db0f8c"
+based_on = "v1:sha256:e95c4dd9b352743656f5dba3a574965e1e27357b97aff60e7280c7c7201ec2e8"
 text = "若乘法可交换，只需给出零右乘任意元素的结果和右乘分配律，即可补齐另一侧的定律。"
 
 [[entry]]
 kind = "fn"
 name = "semiring.left"
-based_on = "v1:sha256:3cd3fb89a9d8abe6e384fb6d96c8ee4de905e42ff5372d7f2ae8a5d38c3f9700"
+based_on = "v1:sha256:2f86993826b57405b66a2af161b02565f4cbbe8f0cb0a52d7d9c69c452eecc47"
 text = "左乘 `x` 是加法同态，可用 `fold.map` 将左乘分配到有限和的各项。"
 
 [[entry]]
 kind = "fn"
 name = "semiring.right"
-based_on = "v1:sha256:06049b9a6bdc70d17b6d9ecac36b57e6a7b4d1ceae7b07ee8174b2b33c265175"
+based_on = "v1:sha256:9db1475cc2a29de96d18f23bfd74b51ef3d24db7d2d3d9200b87839d5034dcba"
 text = "右乘 `x` 给出的加法同态，无需交换因子。"
 
 [[entry]]
@@ -83,7 +83,7 @@ text = "在标量右侧乘布尔指示值。条件满足时保留该标量，否
 [[entry]]
 kind = "fn"
 name = "semiring.two"
-based_on = "v1:sha256:34ee460fc8f8f864e3631f97298947f43e20b7fe28939ef5edb00fbb08c1147e"
+based_on = "v1:sha256:3b661713609a59f35c6f92d6dabeeff1691d800c8454ed7e4f34326d356352fd"
 text = "两个一的和。在二元域等半环中，这个值可以等于零。"
 
 [[entry]]
@@ -137,13 +137,13 @@ text = "保持乘法和因子顺序。"
 [[entry]]
 kind = "fn"
 name = "semiring.additive"
-based_on = "v1:sha256:4fddb6f36c6ae2cb27d66a4c7833e0dd4dd74d94baf821cd55d47160cffb05d9"
+based_on = "v1:sha256:294dc42ad07c90ca642a5efb8a60fd0763cf61c9cb33e12bcbc2bb5396be9355"
 text = "只取半环同态的加法部分，用于有限求和。"
 
 [[entry]]
 kind = "fn"
 name = "semiring.multiplicative"
-based_on = "v1:sha256:272278b6acd734dc766c189e80be53d430b98dd35c89ab490c129133363be51e"
+based_on = "v1:sha256:8f065bb65f548a38e2a8d04670ccfa6110d5c674089f66c544b7004214c9f11d"
 text = "只取半环同态的乘法部分，用于幂和有序积。"
 
 [[entry]]
@@ -155,7 +155,7 @@ text = "半环的恒等同态。"
 [[entry]]
 kind = "fn"
 name = "semiring.compose"
-based_on = "v1:sha256:7663ac877227ae00584363e4e4bcfa50a7dbf4fe24de825e992bac6e83a4a639"
+based_on = "v1:sha256:ae54f3ed251e89ad85facd76d8ccf330382bef962ac82aece2de9c7caa1d0d11"
 text = "复合半环同态，先应用 `f`，再应用 `g`。"
 
 [[entry]]
@@ -167,13 +167,13 @@ text = "交换自然数乘法的两个因子不改变乘积。"
 [[entry]]
 kind = "static"
 name = "semiring.naturals"
-based_on = "v1:sha256:07320d8e941219295fec3a5ad9800fea997217f8038016e406dacd43c9abcd74"
+based_on = "v1:sha256:888715506a5eb02c9c39299d9ed709acdf37ac78cc5aa90cebe0056227f5d395"
 text = "自然数加法和乘法构成半环，其中乘法是重复加法。"
 
 [[entry]]
 kind = "fn"
 name = "semiring.cast"
-based_on = "v1:sha256:dfe4e6603690bb528cbcc60688dd1a909f2b7a6f6c4226925324924186d3d495"
+based_on = "v1:sha256:b8bf027cece69a71fe66fccddea9ee445536d5d9d63909162a29b6d0a17698d7"
 text = "将自然数映到半环 `s` 中相应多个一的和。"
 
 [[entry]]

@@ -10,7 +10,7 @@ infixr:30 ">>" = Id.compose;
 
 ## Multiplies two pairs representing `a + bε`, where ε commutes with scalars and ε² is zero.
 ## The first component is the constant term and the second is the coefficient of ε.
-pub fn mul[R: Type@<0>](s: semiring.Semiring[R], x: finite.Pair[R, R], y: finite.Pair[R, R]) -> finite.Pair[R, R] {
+pub open fn mul[R: Type@<0>](s: semiring.Semiring[R], x: finite.Pair[R, R], y: finite.Pair[R, R]) -> finite.Pair[R, R] {
     let times = s.mul.join;
     finite.pair(times(x.fst, y.fst), s.add.join(times(x.fst, y.snd), times(x.snd, y.fst)))
 }
@@ -43,7 +43,7 @@ fn expand[R: Type@<0>](
 }
 
 ## The dual-number semiring, without assuming the scalar multiplication is commutative.
-pub fn scalars[R: Type@<0>](s: semiring.Semiring[R]) -> semiring.Semiring[finite.Pair[R, R]] {
+pub open fn scalars[R: Type@<0>](s: semiring.Semiring[R]) -> semiring.Semiring[finite.Pair[R, R]] {
     let plane = semimodule.plane(s);
     let m = s.mul;
     let a = s.add;
@@ -82,7 +82,7 @@ pub fn scalars[R: Type@<0>](s: semiring.Semiring[R]) -> semiring.Semiring[finite
 }
 
 ## Dual numbers over a ring inherit additive inverses componentwise.
-pub fn over[R: Type@<0>](r: ring.Ring[R]) -> ring.Ring[finite.Pair[R, R]] {
+pub open fn over[R: Type@<0>](r: ring.Ring[R]) -> ring.Ring[finite.Pair[R, R]] {
     ring.Ring[finite.Pair[R, R]] {
         base: scalars(r.base), negatives: semimodule.negatives(r, semimodule.plane(r.base))
     }
@@ -101,7 +101,7 @@ pub fn comm[R: Type@<0>](s: semiring.Semiring[R], swap: monoid.Commutative(s.mul
 }
 
 ## The element ε has constant term zero and linear coefficient one.
-pub fn epsilon[R: Type@<0>](s: semiring.Semiring[R]) -> finite.Pair[R, R] {
+pub open fn epsilon[R: Type@<0>](s: semiring.Semiring[R]) -> finite.Pair[R, R] {
     finite.pair(s.add.unit, s.mul.unit)
 }
 
