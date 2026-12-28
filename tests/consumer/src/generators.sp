@@ -85,6 +85,18 @@ fn other_label[R: Type@<0>, s: semiring.Semiring[R]](m: semimodule.Left[R, s], x
     refl(s.add.unit)
 }
 
+fn scaled_sum_coefficient[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s],
+    xs: finite.Enumeration[I], v: I -> m.V, x: m.V, y: m.V
+](
+    a: R, h: span.Expression[I, R, s, m, xs, v, x], k: span.Expression[I, R, s, m, xs, v, y], i: I
+) -> (
+    span.generated(m, xs, v).add(m.scale(a, x), y, span.generated(m, xs, v).scale(a, x, h), k).coeff(i) ~=
+        s.add.join(s.mul.join(a, h.coeff(i)), k.coeff(i))
+) {
+    refl(s.add.join(s.mul.join(a, h.coeff(i)), k.coeff(i)))
+}
+
 fn scale_coefficient[
     I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]
 ](

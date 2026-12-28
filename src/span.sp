@@ -24,27 +24,43 @@ pub type Expression[
     pub field expands: semimodule.combine(m, xs.rows, coeff, v) ~= x;
 }
 
+open fn add[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s],
+    xs: finite.Enumeration[I], v: I -> m.V, x: m.V, y: m.V
+](hx: Expression[I, R, s, m, xs, v, x], hy: Expression[I, R, s, m, xs, v, y]) -> (
+    Expression[I, R, s, m, xs, v, m.add.join(x, y)]
+) {
+    let b = semimodule.combine(m, xs.rows, hy.coeff, v);
+    Expression[I, R, s, m, xs, v, m.add.join(x, y)] {
+        coeff: i => s.add.join(hx.coeff(i), hy.coeff(i)),
+        expands: semimodule.combine_add(m, xs.rows, hx.coeff, hy.coeff, v) >>
+            Id.map(t => m.add.join(t, b), hx.expands) >> Id.map(t => m.add.join(x, t), hy.expands)
+    }
+}
+
+open fn scale[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s],
+    xs: finite.Enumeration[I], v: I -> m.V, x: m.V
+](a: R, h: Expression[I, R, s, m, xs, v, x]) -> Expression[I, R, s, m, xs, v, m.scale(a, x)] {
+    Expression[I, R, s, m, xs, v, m.scale(a, x)] {
+        coeff: i => s.mul.join(a, h.coeff(i)),
+        expands: Id.reverse(semimodule.scale_combine(m, a, xs.rows, h.coeff, v)) >>
+            Id.map(t => m.scale(a, t), h.expands)
+    }
+}
+
 ## The submodule of vectors expressible in `v`. Membership retains the actual coefficients.
 ## The enumeration lists indices, not distinct vector values.
 pub open fn generated[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     m: semimodule.Left[R, s], xs: finite.Enumeration[I], v: I -> m.V
 ) -> submodule.Submodule[R, s, m] {
-    let sum = (c: I -> R) => semimodule.combine(m, xs.rows, c, v);
     submodule.Submodule[R, s, m] {
         contains: x => Expression[I, R, s, m, xs, v, x],
         zero: Expression[I, R, s, m, xs, v, m.add.unit] {
             coeff: _ => s.add.unit, expands: semimodule.combine_zero(m, xs.rows, v)
         },
-        add: (x, y, hx, hy) => Expression[I, R, s, m, xs, v, m.add.join(x, y)] {
-            coeff: i => s.add.join(hx.coeff(i), hy.coeff(i)),
-            expands: semimodule.combine_add(m, xs.rows, hx.coeff, hy.coeff, v) >>
-                Id.map(t => m.add.join(t, sum(hy.coeff)), hx.expands) >> Id.map(t => m.add.join(x, t), hy.expands)
-        },
-        scale: (a, x, h) => Expression[I, R, s, m, xs, v, m.scale(a, x)] {
-            coeff: i => s.mul.join(a, h.coeff(i)),
-            expands: Id.reverse(semimodule.scale_combine(m, a, xs.rows, h.coeff, v)) >>
-                Id.map(t => m.scale(a, t), h.expands)
-        }
+        add: (_, _, hx, hy) => add(hx, hy),
+        scale: (a, _, h) => scale(a, h)
     }
 }
 

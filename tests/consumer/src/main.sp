@@ -12,6 +12,7 @@ import matrices;
 import matrix;
 import measure;
 import monoid;
+import nested;
 import operators;
 import reindex;
 import selection;
@@ -151,6 +152,7 @@ fn main() -> Bool {
     # A list keeps later tests out of the dependent branches of earlier ones.
     let results = [
         test_row_norm(), test_selected_square(), test_low_bit(), test_halved_dot(), test_parity_sum(), test_relabel(),
+        nested.test_repeated_rows(), nested.test_row_order(), nested.test_combination_of_combinations(),
         algebra.test_signs(), algebra.test_casts(), operators.test_shear(), operators.test_from_columns(),
         operators.test_binary_plane(), matrices.test_composition_order(), matrices.test_basis_change(),
         matrices.test_cube_trace(), matrices.test_trace(), matrices.test_characteristic_two(),

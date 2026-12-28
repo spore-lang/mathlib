@@ -47,6 +47,35 @@ pub open fn preimages_basis[
             Id.map(f.apply, same) >> map_preimages(f, p, c, b), i))
 }
 
+# A basis of any submodule containing the values of g suffices. Taking the witnesses
+# and target family last keeps alpha.3 from specializing the proof for each callback.
+fn recombine[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], n: semimodule.Left[R, s], k: semimodule.Left[R, s],
+    p: submodule.Submodule[R, s, n]
+](
+    c: span.BasisOf[I, R, s, n, p], g: linear_map.Map[R, s, k, n], m: semimodule.Left[R, s]
+) -> ((x: k.V) -> p.contains(g.apply(x)), I -> m.V) -> linear_map.Map[R, s, k, m] {
+    (inside, v) => {
+        let e = (x: k.V) => c.express(g.apply(x), inside(x));
+        let read = (i: I) => span.pull_coord(g, c.indices, c.vector, e, c.independent, i);
+        let xs = c.indices.rows;
+        let calc = (x: k.V) => semimodule.combine(m, xs, e(x).coeff, v);
+        linear_map.Map[R, s, k, m] {
+            apply: calc,
+            laws: linear_map.Laws[R, s, k, m, calc] {
+                zero: semimodule.combine_coeff_congr(m, xs, e(k.add.unit).coeff, _ => s.add.unit, v,
+                    i => read(i).laws.zero) >> semimodule.combine_zero(m, xs, v),
+                add: (x, y) => semimodule.combine_coeff_congr(m, xs, e(k.add.join(x, y)).coeff,
+                    i => s.add.join(e(x).coeff(i), e(y).coeff(i)), v, i => read(i).laws.add(x, y)) >>
+                    semimodule.combine_add(m, xs, e(x).coeff, e(y).coeff, v),
+                scale: (a, x) => semimodule.combine_coeff_congr(m, xs, e(k.scale(a, x)).coeff,
+                    i => s.mul.join(a, e(x).coeff(i)), v, i => read(i).laws.scale(a, x)) >>
+                    Id.reverse(semimodule.scale_combine(m, a, xs, e(x).coeff, v))
+            }
+        }
+    }
+}
+
 ## Lifts `g` through `f` with values in `p`. The supplied preimages of individual outputs need not be linear.
 ## The lift combines the fixed preimages of the image basis vectors instead.
 pub fn lift[
@@ -57,31 +86,7 @@ pub fn lift[
     c: span.BasisOf[I, R, s, n, submodule.image(f, p)], g: linear_map.Map[R, s, k, n],
     inside: (x: k.V) -> submodule.image(f, p).contains(g.apply(x))
 ) -> linear_map.Map[R, s, k, m] {
-    let v = preimages(f, p, c);
-    let e = (x: k.V) => c.express(g.apply(x), inside(x));
-    let xs = c.indices.rows;
-    let calc = (x: k.V) => semimodule.combine(m, xs, e(x).coeff, v);
-    let t = span.generated(n, c.indices, c.vector);
-    let agree = (x: k.V, y: n.V, a: span.Expression[I, R, s, n, c.indices, c.vector, y], h: g.apply(x) ~= y) =>
-        semimodule.combine_coeff_congr(m, xs, e(x).coeff, a.coeff, v, i => span.coeff_eq(c.independent, e(x), a, h, i));
-    linear_map.Map[R, s, k, m] {
-        apply: calc,
-        laws: linear_map.Laws[R, s, k, m, calc] {
-            zero: agree(k.add.unit, n.add.unit, t.zero, g.laws.zero) >> semimodule.combine_zero(m, xs, v),
-            add: (x, y) => agree(k.add.join(x, y), n.add.join(g.apply(x), g.apply(y)),
-                t.add(g.apply(x), g.apply(y), e(x), e(y)), g.laws.add(x, y)) >>
-                semimodule.combine_add(m, xs, e(x).coeff, e(y).coeff, v),
-            scale: (a, x) => {
-                # Bind the coefficients before reversing scale_combine: alpha.2 otherwise
-                # expands the image witness inside the summation callback.
-                let expansion = e(x);
-                let coeff = expansion.coeff;
-                agree(k.scale(a, x), n.scale(a, g.apply(x)),
-                    t.scale(a, g.apply(x), expansion), g.laws.scale(a, x)) >>
-                    Id.reverse(semimodule.scale_combine(m, a, xs, coeff, v))
-            }
-        }
-    }
+    recombine(c, g, m)(inside, preimages(f, p, c))
 }
 
 ## The lift stays inside the specified source submodule.
