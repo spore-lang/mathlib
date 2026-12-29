@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Spore documentation translations",
+  "type": "object",
+  "required": ["format", "language", "module"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1 },
+    "language": { "type": "string" },
+    "module": { "type": "string" },
+    "entry": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "name", "based_on"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": { "type": "string" },
+          "name": { "type": "string" },
+          "based_on": { "type": "string", "pattern": "^v1:sha256:[0-9a-f]{64}$" },
+          "text": { "type": "string" },
+          "title": { "type": "string" },
+          "deprecated": { "type": "string" }
+        }
+      }
+    }
+  }
+}

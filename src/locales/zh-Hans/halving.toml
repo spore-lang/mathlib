@@ -1,0 +1,63 @@
+format = 1
+language = "zh-Hans"
+module = "halving"
+
+[[entry]]
+kind = "module"
+name = "halving"
+based_on = "v1:sha256:e04e5b5b131369b4a1e8a72a0ad3ec2a25e6ede76b520e65034f614a42b1dd1e"
+text = "整数加倍、向零取整的减半，以及整数值状态上的无限下降法。"
+
+[[entry]]
+kind = "fn"
+name = "halving.shift"
+based_on = "v1:sha256:6320383e462fc1293b25f8374ff345d5703194257f0f05b1c95a708df1e66966"
+text = "将绝对值左移一位并保留符号，得到原整数的两倍。"
+
+[[entry]]
+kind = "fn"
+name = "halving.double"
+based_on = "v1:sha256:556805811ccc0431cc8c54832c8088ebd2baaaec979cf816d2deddfc74c572ad"
+text = "证明无论正负，`shift(x)` 都等于 `x + x`。"
+
+[[entry]]
+kind = "fn"
+name = "halving.add"
+based_on = "v1:sha256:d961d3531ce1b7700866e6606ac6c75cbe704410989f9a9b3fbc0e6283c6bfc5"
+text = "和的两倍等于两个加数各自加倍后的和。"
+
+[[entry]]
+kind = "static"
+name = "halving.doubling"
+based_on = "v1:sha256:6ed9f126e02d8551a80b6d4853227a5ca51ba69f15c4bd2e41e9398c75aabb1b"
+text = "将输入加倍的整数加法自同态。"
+
+[[entry]]
+kind = "fn"
+name = "halving.product"
+based_on = "v1:sha256:2b83a6ecf6b327fde640cfe8740de0f061affdd4bf9303d37d76b53e62b7cdcf"
+text = "将整个乘积的加倍改写为只对第二个因子加倍。"
+
+[[entry]]
+kind = "fn"
+name = "halving.half"
+based_on = "v1:sha256:cffb4cd80712df83eba1a7391a785ab5f107c674598674dc4148fa8665983325"
+text = "除以二并向零取整。例如 `half(-3)` 等于负一。"
+
+[[entry]]
+kind = "fn"
+name = "halving.restore"
+based_on = "v1:sha256:4e9a2abe90d7774bf2a5875e314f4fbc50ba4c9fbd388f9b80c7be4717e0ebe2"
+text = "若 `x` 为偶数，则减半再加倍得到原数 `x`。奇数减半会丢失最低位。"
+
+[[entry]]
+kind = "fn"
+name = "halving.unshift"
+based_on = "v1:sha256:6018cfcc5a699441dc1157baddb791d7decc8ea93dba65a6d97dcb93bdd3e283"
+text = "若一个整数加倍后等于零，则原数为零。"
+
+[[entry]]
+kind = "fn"
+name = "halving.descend"
+based_on = "v1:sha256:38eb1703a136ccd7749e54036274babd63e5055031394c3dc4df9804978ced46"
+text = "若每次 `step` 都将整数读数 `value` 精确减半，则 `seed` 处的读数只能为零。证明用初始读数的绝对值作上界。"
