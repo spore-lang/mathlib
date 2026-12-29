@@ -1,0 +1,45 @@
+format = 1
+language = "zh-Hans"
+module = "dual_number"
+
+[[entry]]
+kind = "module"
+name = "dual_number"
+based_on = "v1:sha256:568a9a07075a35784c8d968d9f367ae8e64149ea6393603e44ccdd0369a0f425"
+text = "对偶数：用一对系数表示带有一个平方为零的中心变量的式子。"
+
+[[entry]]
+kind = "fn"
+name = "dual_number.mul"
+based_on = "v1:sha256:47b283a1a20f3411f50b068de584b7259b0f337306bce26213f5d4b299c43e20"
+text = "把表示 `a + bε` 的两对系数相乘，其中 ε 与标量可交换且 ε² 为零。第一分量是常数项，第二分量是 ε 的系数。"
+
+[[entry]]
+kind = "fn"
+name = "dual_number.scalars"
+based_on = "v1:sha256:a8b8762f6eae2b9a26aa39975a005609e03174b0edabdb651fb69c5797963af3"
+text = "对偶数构成的半环，不要求标量乘法可交换。"
+
+[[entry]]
+kind = "fn"
+name = "dual_number.over"
+based_on = "v1:sha256:f5554e25a80e520881cc5a302c41f5cbeabca2b409c4ae04aa06ecd6127b22bb"
+text = "环上的对偶数按分量取加法逆元。"
+
+[[entry]]
+kind = "fn"
+name = "dual_number.comm"
+based_on = "v1:sha256:15dd2f9a8e3c3726327c5ef09319b63d957442b3d1616e5616d8bd31eed4b887"
+text = "标量乘法可交换时，对偶数乘法也可交换。"
+
+[[entry]]
+kind = "fn"
+name = "dual_number.epsilon"
+based_on = "v1:sha256:7d8f208d56de65e8b3d89304e8eaf528723169a69541017dc58b6956b40fe404"
+text = "变量 ε 的常数项为零，一次项系数为一。"
+
+[[entry]]
+kind = "fn"
+name = "dual_number.square_zero"
+based_on = "v1:sha256:21ea315db00b01a9710bb4a5cffea0f9e56c237cba9d7abab56e3d3ca9397e7d"
+text = "ε 的平方为零，无需限制特征。"

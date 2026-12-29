@@ -12,6 +12,35 @@ pub fn product[A: Type@<0>, M: Type@<0>](m: monoid.Monoid[M], xs: List[A], f: A 
     List.induct[A](_ => M, m.unit, (x, _, rest) => m.join(f(x), rest), xs)
 }
 
+# Keep the membership callback fixed while the prefix grows. Passing a new callback
+# into each recursive call causes a spurious purity cycle on Spore alpha.2.
+fn closed_tail[I: Type@<0>, M: Type@<0>](
+    m: monoid.Monoid[M], contains: M -> Type@<0>, unit: contains(m.unit),
+    join: (x: M, y: M, hx: contains(x), hy: contains(y)) -> contains(m.join(x, y)),
+    xs: List[I], f: I -> M, member: (i: I, h: finite.Member[I, xs, i]) -> contains(f(i)),
+    before: List[I], ys: List[I], split: xs ~= List.append(before, ys)
+) -> contains(product(m, ys, f)) {
+    match ys {
+        List.Empty {} => unit,
+        List.Item { value: let i, rest: let tail } => {
+            let found = finite.Member[I, xs, i] { before: before, after: tail, split: split };
+            let suffix = split >> Id.reverse(monoid.lists[I]().assoc(before, [i], tail));
+            let rest = closed_tail(m, contains, unit, join, xs, f, member, List.append(before, [i]), tail, suffix);
+            join(f(i), product(m, tail, f), member(i, found), rest)
+        }
+    }
+}
+
+## A predicate containing the identity and closed under multiplication holds for the whole product
+## if it holds for each listed factor. Only occurrences in `xs` need evidence.
+pub fn closed[I: Type@<0>, M: Type@<0>](
+    m: monoid.Monoid[M], contains: M -> Type@<0>, unit: contains(m.unit),
+    join: (x: M, y: M, hx: contains(x), hy: contains(y)) -> contains(m.join(x, y)),
+    xs: List[I], f: I -> M, member: (i: I, h: finite.Member[I, xs, i]) -> contains(f(i))
+) -> contains(product(m, xs, f)) {
+    closed_tail(m, contains, unit, join, xs, f, member, List[I].Empty {}, xs, refl(xs))
+}
+
 ## Replaces the factors of an ordered product using pointwise equalities.
 pub fn congr[A: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], xs: List[A], f: A -> M, g: A -> M, same: (x: A) -> (f(x) ~= g(x))
@@ -38,6 +67,17 @@ pub fn append[A: Type@<0>, M: Type@<0>](
         Id.reverse(m.left(right)),
         (x, tail, ih) => Id.map(t => m.join(f(x), t), ih) >>
             Id.reverse(m.assoc(f(x), product(m, tail, f), right)), xs)
+}
+
+## Drops one witnessed occurrence whose factor is the identity. No reordering is involved.
+pub fn erase_unit[A: Type@<0>, M: Type@<0>, xs: List[A], x: A](
+    m: monoid.Monoid[M], h: finite.Member[A, xs, x], f: A -> M, unit: f(x) ~= m.unit
+) -> (product(m, xs, f) ~= product(m, finite.erase(h), f)) {
+    let tail = List[A].Item { value: x, rest: h.after };
+    let rest = product(m, h.after, f);
+    Id.map(ys => product(m, ys, f), h.split) >> append(m, h.before, tail, f) >>
+        Id.map(t => m.join(product(m, h.before, f), t), Id.map(y => m.join(y, rest), unit) >> m.left(rest)) >>
+        Id.reverse(append(m, h.before, h.after, f))
 }
 
 ## Taking the product of `g` over the image under `f` amounts to using `g(f(x))` on the original list.

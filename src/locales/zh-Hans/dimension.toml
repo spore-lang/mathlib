@@ -1,0 +1,39 @@
+format = 1
+language = "zh-Hans"
+module = "dimension"
+
+[[entry]]
+kind = "module"
+name = "dimension"
+based_on = "v1:sha256:aca23e77f085fd7d0f807aac3d2e2fffea77a640ef070a9d8fb2fbbf8923aa2c"
+text = "非平凡交换环上单位矩阵分解的大小限制与有限基的大小。"
+
+[[entry]]
+kind = "fn"
+name = "dimension.nilpotent_of_short"
+based_on = "v1:sha256:7aa0b334713ac88412eaae6d37c9416b4b34a3ecfd35acbe4c281319d47df781"
+text = "若标量矩阵可以分解为两个矩阵的乘积，且内层位置比行数少，那么对角线上的标量必定幂零。证明对每个可能的主元分别消元，不做除法。无需判定标量相等，也无需消去非零因子。内层清单允许有重复项。"
+
+[[entry]]
+kind = "fn"
+name = "dimension.identity_bound"
+based_on = "v1:sha256:f6fa667d444057d005ca26f79649d35e80df1dab481c1fc28344ae40c47019ca"
+text = "在非平凡交换环上，单位矩阵不能经由更短的内层清单分解。内层下标类型不需要完整枚举或相等判定。"
+
+[[entry]]
+kind = "fn"
+name = "dimension.dual_le_generators"
+based_on = "v1:sha256:8970f7f4e9e2feb3600c200fdfc599cea2e560e6e5fc091ad8c41a9b9fa344b0"
+text = "只要清单中的向量能表示对偶族 `d` 的每个向量，清单长度就不小于该族的大小。无需给出一组基，也不要求清单中的向量张成整个模。重复下标按出现次数计入。"
+
+[[entry]]
+kind = "fn"
+name = "dimension.dual_le_basis"
+based_on = "v1:sha256:1771e3f4d878acc9f8e6384a10c1742ac920ed465832978712c296048492034f"
+text = "同一模中，对偶族的向量数不超过任一组有限基的向量数。对偶族无需张成整个模。它的坐标读取映射给出了系数合成的左逆。"
+
+[[entry]]
+kind = "fn"
+name = "dimension.basis_size_eq"
+based_on = "v1:sha256:62b1cb70f61553a8f1302a5ba9c857ae0c9130aa21df10196f510fd2f15c4bde"
+text = "在非平凡交换环上，同一模的任意两组有限基都有相同的自然数长度。允许正特征和零因子，也无需判定两个标量是否相等。"

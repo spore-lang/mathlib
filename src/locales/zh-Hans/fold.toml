@@ -16,6 +16,12 @@ text = "按列表顺序合并 `f` 的值，每次出现都计入。空积为 `m.
 
 [[entry]]
 kind = "fn"
+name = "fold.closed"
+based_on = "v1:sha256:e1523da23d145819393275577b33b39c858ac230d1419c3075a994d0b26d31d0"
+text = "若一个条件在单位元上成立，且对乘法封闭，那么只要它在各个因子上成立，在整个乘积上也成立。只需为 `xs` 中实际出现的项提供证据。"
+
+[[entry]]
+kind = "fn"
 name = "fold.congr"
 based_on = "v1:sha256:f2878fd13221a40d4e462aa7e3107b0199fa29554f664416c2105d53bf3f71e1"
 text = "用逐点等式替换有序积中的各个因子。"
@@ -31,6 +37,12 @@ kind = "fn"
 name = "fold.append"
 based_on = "v1:sha256:66edaf4bb280ce6368ea6ed6de2561078809cecad240d4d8339df82cf15185ea"
 text = "将拼接列表上的积拆成前后两段的积，保持原顺序，不需要交换律。"
+
+[[entry]]
+kind = "fn"
+name = "fold.erase_unit"
+based_on = "v1:sha256:1ca3fd0a5c7a85d5f168bbb42c3f86da46d2336f17a95516b959c864c1fbb5ac"
+text = "若成员见证指定的那一项是单位元，就可以删去它，无需交换其他因子的次序。"
 
 [[entry]]
 kind = "fn"

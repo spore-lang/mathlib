@@ -126,6 +126,26 @@ pub fn row_mul[I: Type@<0>, J: Type@<0>, R: Type@<0>](
     j => mul(s, xs, row, a)((), j)
 }
 
+## Right multiplication of a row distributes over row addition for any list of inner indices.
+pub fn row_add[I: Type@<0>, J: Type@<0>, R: Type@<0>](
+    s: semiring.Semiring[R], xs: List[I], u: I -> R, v: I -> R, b: (I, J) -> R, j: J
+) -> (
+    row_mul(s, xs, i => s.add.join(u(i), v(i)), b)(j) ~=
+        s.add.join(row_mul(s, xs, u, b)(j), row_mul(s, xs, v, b)(j))
+) {
+    add_mul(s, xs, (_: Unit, i: I) => u(i), (_: Unit, i: I) => v(i), b, (), j)
+}
+
+## A scalar multiplying a row on the left stays on the left after the row acts on a matrix.
+pub fn row_scale[I: Type@<0>, J: Type@<0>, R: Type@<0>](
+    s: semiring.Semiring[R], xs: List[I], a: R, u: I -> R, b: (I, J) -> R, j: J
+) -> (row_mul(s, xs, i => s.mul.join(a, u(i)), b)(j) ~= s.mul.join(a, row_mul(s, xs, u, b)(j))) {
+    let m = s.mul;
+    let term = (i: I) => m.join(u(i), b(i, j));
+    fold.congr(s.add, xs, i => m.join(m.join(a, u(i)), b(i, j)), i => m.join(a, term(i)),
+        i => m.assoc(a, u(i), b(i, j))) >> Id.reverse(fold.map(semiring.left(s, a), xs, term))
+}
+
 ## Acting on a row twice agrees with acting once by the matrix product.
 pub fn row_mul_mul[I: Type@<0>, J: Type@<0>, K: Type@<0>, R: Type@<0>](
     s: semiring.Semiring[R], xs: List[I], ys: List[J], x: I -> R, a: (I, J) -> R, b: (J, K) -> R, k: K
