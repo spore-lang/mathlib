@@ -47,7 +47,7 @@ text = "证明整数加法的结合律。`z` 非负时从零向上归纳，`z` �
 [[entry]]
 kind = "static"
 name = "int_add.addition"
-based_on = "v1:sha256:44e969e6659668ce4156af96e58cc8a142b8a232efe5cf5f93d53bcac359b969"
+based_on = "v1:sha256:925b5b6958a261d4d4dda1201cdd462ec64bcd6923618c2aa59ecf3cdd2d03c9"
 text = "以零为单位元的整数加法幺半群。需要换序时使用 `comm`。"
 
 [[entry]]
@@ -59,5 +59,5 @@ text = "`x` 加上它的相反数 `Int.negate(x)` 得到零。"
 [[entry]]
 kind = "static"
 name = "int_add.opposites"
-based_on = "v1:sha256:960d10e2332809da7ede4ec2ff9fb3bd735f99ac47c27fa1385b98b1ffa366da"
+based_on = "v1:sha256:1940a31609412148562257d20db56df4fda16a7ef624b3045e52f2d216787896"
 text = "用整数取负运算给出 `addition` 的加法逆元。"

@@ -41,13 +41,13 @@ text = "系数与右侧的 `zero` 合并后仍是原系数。"
 [[entry]]
 kind = "fn"
 name = "selection.from_monoid"
-based_on = "v1:sha256:8b0c4fd142b93c9ff71d7059ee32a8779dc73b22683a769fb5d24ff56f6aaa4f"
+based_on = "v1:sha256:f4ff8b8edefc3425b644b61192347bebef60cffe9c6d28a760fd2517f5dcac9d"
 text = "取出幺半群的运算、单位元和右单位律，供 `mix` 使用。"
 
 [[entry]]
 kind = "static"
 name = "selection.numbers"
-based_on = "v1:sha256:cb7fa8aa4a672538e4af9c809496080a67734b184d44a516ac0ecf2d148638c6"
+based_on = "v1:sha256:edd1c6333b1e6b65e2019bc0d352507371498857c55ccf76026f8880612c85eb"
 text = "以零为初值，用加法累加自然数。"
 
 [[entry]]
@@ -59,7 +59,7 @@ text = "将 `x` 重复 `n` 次，向右结合，末尾接 `k.zero`。"
 [[entry]]
 kind = "fn"
 name = "selection.mix"
-based_on = "v1:sha256:b4b26fbdbc80ea7f4ca9f31747ef663a1f4aceff4ca6af921079b9e2fbac5d11"
+based_on = "v1:sha256:eb9371749d7a45f925a9b7525cd35e2cb63f9788f99a31320af7cab375776283"
 text = "按列表顺序累加满足 `lit(x)` 的每一项对应的 `v(x)`，重复出现就重复计入。"
 
 [[entry]]

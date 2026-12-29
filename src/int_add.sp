@@ -106,7 +106,7 @@ pub fn assoc(x: Int, y: Int, z: Int) -> ((x + y) + z ~= x + (y + z)) {
 }
 
 ## Integer addition as a monoid with identity zero. Use `comm` when reordering terms.
-pub static addition = monoid.Monoid[Int] {
+pub open static addition = monoid.Monoid[Int] {
     unit: 0, join: Int.add, left: zero_left, right: zero_right, assoc: assoc
 };
 
@@ -122,7 +122,7 @@ pub fn inverse(x: Int) -> (x + Int.negate(x) ~= 0) {
 }
 
 ## Supplies the additive inverses for `addition` using integer negation.
-pub static opposites = monoid.Inverses[Int, addition] {
+pub open static opposites = monoid.Inverses[Int, addition] {
     inv: Int.negate, left: x => comm(Int.negate(x), x) >> inverse(x)
 };
 

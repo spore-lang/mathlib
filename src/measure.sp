@@ -5,11 +5,11 @@ import monoid;
 
 infixr:30 ">>" = Id.compose;
 
-static zero = finite.zero;
-static next = finite.next;
+open static zero = finite.zero;
+open static next = finite.next;
 
 ## The proposition that the natural-number comparison `a <= b` returns true.
-pub fn at_most(a: Nat, b: Nat) -> Type { (a <= b) ~= true }
+pub open fn at_most(a: Nat, b: Nat) -> Type { (a <= b) ~= true }
 
 fn impossible[A: Type@<0>](p: false ~= true) -> A {
     Id.transport[Bool, false, true](x => if x { A } else { Unit }, p, ())
@@ -121,7 +121,7 @@ pub fn antisymm(a: Nat, b: Nat, forward: at_most(a, b), backward: at_most(b, a))
 }
 
 ## Tests whether a natural number is zero.
-pub fn is_zero(n: Nat) -> Bool { n <= zero }
+pub open fn is_zero(n: Nat) -> Bool { n <= zero }
 
 ## Moves the successor from the left summand to the whole sum.
 pub fn next_left(a: Nat, b: Nat) -> (next(a) + b ~= next(a + b)) {
@@ -233,7 +233,7 @@ pub fn swap(a: Nat, b: Nat) -> (a + b ~= b + a) {
 }
 
 ## Natural addition as a monoid with identity zero. Its commutativity proof is `swap`.
-pub static addition = monoid.Monoid[Nat] {
+pub open static addition = monoid.Monoid[Nat] {
     unit: zero, join: Nat.plus, left: zero_left, right: x => refl(x), assoc: assoc
 };
 

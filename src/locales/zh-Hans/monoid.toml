@@ -47,7 +47,7 @@ text = "改变三个因子的括号位置，不改变它们的顺序。"
 [[entry]]
 kind = "fn"
 name = "monoid.Commutative"
-based_on = "v1:sha256:100ef0ec1305fa016b8f5bd5b1aa58bb46912a4217fb173c9afab98044a55e88"
+based_on = "v1:sha256:8e4d4b4ce5333ddfc82484fdbab5a618e247a3f212c0c0e7523c6d91ecc0993d"
 text = "交换 `m.join` 的任意两个操作数不改变结果的定律。"
 
 [[entry]]
@@ -83,13 +83,13 @@ text = "乘积的像等于各因子的像按原顺序相乘。"
 [[entry]]
 kind = "fn"
 name = "monoid.identity"
-based_on = "v1:sha256:4ba9291eab71826635ff74e6daca0e29b9dcc90781e1a610714e86dbfb686049"
+based_on = "v1:sha256:5e1ef32427075269e4bea2d164675fade3ffaf4f0e8e34c8d42b0da2f55142ed"
 text = "使 `m` 中每个元素保持不变的恒等同态。"
 
 [[entry]]
 kind = "fn"
 name = "monoid.compose"
-based_on = "v1:sha256:bad54425c3b027124d1d344eccb023f600194bd443303039d592d7e1eb644cb4"
+based_on = "v1:sha256:db2119fd3614377a7432675aa34e8746c71849393309d87048fd8442c819b743"
 text = "复合同态，先应用 `f`，再应用 `g`。"
 
 [[entry]]
@@ -161,7 +161,7 @@ text = "若每个元素的平方都是单位元，则每个元素都是自身的
 [[entry]]
 kind = "fn"
 name = "monoid.conjugate"
-based_on = "v1:sha256:c32cff1f0d48c27f9adef89ec3886d5c3c1a5b9731b0d094930c0938f9829340"
+based_on = "v1:sha256:a07cd1b73f7db1295067c3c09aaa1d21db74279777eb497933b4100b13990c68"
 text = "以 `x` 共轭，将 `y` 映到 `x * y * x⁻¹`，并保持有序积。"
 
 [[entry]]
@@ -203,5 +203,5 @@ text = "群之间的幺半群同态自动保持逆元，无需额外假设。"
 [[entry]]
 kind = "fn"
 name = "monoid.lists"
-based_on = "v1:sha256:bfc53b433276e52f4cd51eb688f3b95508395c428eca7a441448b98773fe3350"
+based_on = "v1:sha256:7d8ef7d1bc7db152073cc0ce827c6c389b3048c51533582ea4d66f082674007c"
 text = "以拼接为运算、以 `[]` 为单位元的列表幺半群。一般不能交换拼接顺序。"

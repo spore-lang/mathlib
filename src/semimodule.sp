@@ -36,7 +36,7 @@ pub type Left[R: Type@<0>, s: semiring.Semiring[R]] {
 }
 
 ## A semiring acting on itself by left multiplication.
-pub fn regular[R: Type@<0>](s: semiring.Semiring[R]) -> Left[R, s] {
+pub open fn regular[R: Type@<0>](s: semiring.Semiring[R]) -> Left[R, s] {
     Left[R, s] {
         V: R, add: s.add, comm: s.comm, scale: s.mul.join, one: s.mul.left, mul: s.mul.assoc,
         zero_scale: s.zero_mul, scale_zero: s.mul_zero, add_scale: s.add_mul, scale_add: s.mul_add
@@ -44,7 +44,7 @@ pub fn regular[R: Type@<0>](s: semiring.Semiring[R]) -> Left[R, s] {
 }
 
 ## Scaling by a fixed scalar preserves vector addition and zero, even over noncommutative semirings.
-pub fn action[R: Type@<0>, s: semiring.Semiring[R]](
+pub open fn action[R: Type@<0>, s: semiring.Semiring[R]](
     m: Left[R, s], a: R
 ) -> monoid.Hom[m.V, m.V, m.add, m.add] {
     monoid.Hom[m.V, m.V, m.add, m.add] {
@@ -53,7 +53,7 @@ pub fn action[R: Type@<0>, s: semiring.Semiring[R]](
 }
 
 ## Over a ring, scaling by minus one supplies all vector negatives. No separate group data is needed.
-pub fn negatives[R: Type@<0>](r: ring.Ring[R], m: Left[R, r.base]) -> monoid.Inverses[m.V, m.add] {
+pub open fn negatives[R: Type@<0>](r: ring.Ring[R], m: Left[R, r.base]) -> monoid.Inverses[m.V, m.add] {
     let one = r.base.mul.unit;
     let minus = r.negatives.inv(one);
     monoid.Inverses[m.V, m.add] {
@@ -65,7 +65,7 @@ pub fn negatives[R: Type@<0>](r: ring.Ring[R], m: Left[R, r.base]) -> monoid.Inv
 }
 
 ## Pairs of vectors over the same scalars, with both operations defined componentwise.
-pub fn product[R: Type@<0>, s: semiring.Semiring[R]](m: Left[R, s], n: Left[R, s]) -> Left[R, s] {
+pub open fn product[R: Type@<0>, s: semiring.Semiring[R]](m: Left[R, s], n: Left[R, s]) -> Left[R, s] {
     let plus = (x: finite.Pair[m.V, n.V], y: finite.Pair[m.V, n.V]) =>
         finite.pair(m.add.join(x.fst, y.fst), n.add.join(x.snd, y.snd));
     let zero = finite.pair(m.add.unit, n.add.unit);
@@ -93,7 +93,7 @@ pub fn product[R: Type@<0>, s: semiring.Semiring[R]](m: Left[R, s], n: Left[R, s
 }
 
 ## The coordinate plane over `s`: pairs of scalars with componentwise vector operations.
-pub fn plane[R: Type@<0>](s: semiring.Semiring[R]) -> Left[R, s] {
+pub open fn plane[R: Type@<0>](s: semiring.Semiring[R]) -> Left[R, s] {
     product(regular(s), regular(s))
 }
 
@@ -105,7 +105,7 @@ pub fn indicator_scale[R: Type@<0>, s: semiring.Semiring[R]](m: Left[R, s], hit:
 }
 
 ## Adds the scaled vectors for the indices in `xs`, counting repetitions. The empty combination is zero.
-pub fn combine[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+pub open fn combine[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     m: Left[R, s], xs: List[I], coeff: I -> R, v: I -> m.V
 ) -> m.V {
     # A combination can be a summand in linear_map.sum. Keep its induction separate on alpha.2.

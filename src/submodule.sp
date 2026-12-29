@@ -24,19 +24,19 @@ pub type Submodule[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s
 }
 
 ## Inclusion sends every membership witness for `p` to one for `q` at the same vector.
-pub fn Included[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+pub open fn Included[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
     p: Submodule[R, s, m], q: Submodule[R, s, m]
 ) -> Type {
     (x: m.V) -> p.contains(x) -> q.contains(x)
 }
 
 ## The submodule containing all vectors.
-pub fn whole[R: Type@<0>, s: semiring.Semiring[R]](m: semimodule.Left[R, s]) -> Submodule[R, s, m] {
+pub open fn whole[R: Type@<0>, s: semiring.Semiring[R]](m: semimodule.Left[R, s]) -> Submodule[R, s, m] {
     Submodule[R, s, m] { contains: _ => Unit, zero: (), add: (_, _, _, _) => (), scale: (_, _, _) => () }
 }
 
 ## The submodule whose members are exactly the vectors equal to zero.
-pub fn zero[R: Type@<0>, s: semiring.Semiring[R]](m: semimodule.Left[R, s]) -> Submodule[R, s, m] {
+pub open fn zero[R: Type@<0>, s: semiring.Semiring[R]](m: semimodule.Left[R, s]) -> Submodule[R, s, m] {
     Submodule[R, s, m] {
         contains: x => x ~= m.add.unit, zero: refl(m.add.unit),
         add: (_, y, hx, hy) => Id.map(t => m.add.join(t, y), hx) >> m.add.left(y) >> hy,
@@ -45,7 +45,7 @@ pub fn zero[R: Type@<0>, s: semiring.Semiring[R]](m: semimodule.Left[R, s]) -> S
 }
 
 ## Membership in an intersection retains both witnesses, even when they carry different data.
-pub fn inter[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+pub open fn inter[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
     p: Submodule[R, s, m], q: Submodule[R, s, m]
 ) -> Submodule[R, s, m] {
     Submodule[R, s, m] {
@@ -81,7 +81,7 @@ pub type Summands[
 }
 
 ## The sum of two submodules. A membership witness supplies both components and their witnesses.
-pub fn sum[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+pub open fn sum[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
     p: Submodule[R, s, m], q: Submodule[R, s, m]
 ) -> Submodule[R, s, m] {
     let a = m.add;
@@ -106,7 +106,7 @@ pub fn sum[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
 }
 
 ## Includes `p` in the sum by taking zero on the right.
-pub fn le_sum_left[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+pub open fn le_sum_left[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
     p: Submodule[R, s, m], q: Submodule[R, s, m]
 ) -> Included(p, sum(p, q)) {
     x => h => Summands[R, s, m, p, q, x] {
@@ -115,7 +115,7 @@ pub fn le_sum_left[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s
 }
 
 ## Includes `q` in the sum by taking zero on the left.
-pub fn le_sum_right[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+pub open fn le_sum_right[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
     p: Submodule[R, s, m], q: Submodule[R, s, m]
 ) -> Included(q, sum(p, q)) {
     x => h => Summands[R, s, m, p, q, x] {
@@ -132,7 +132,7 @@ pub fn sum_le[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
 }
 
 ## Reverses the order of the two summands, keeping the original membership witnesses.
-pub fn swap_sum[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+pub open fn swap_sum[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
     p: Submodule[R, s, m], q: Submodule[R, s, m]
 ) -> Included(sum(p, q), sum(q, p)) {
     x => h => Summands[R, s, m, q, p, x] {
@@ -142,7 +142,7 @@ pub fn swap_sum[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
 }
 
 ## Enlarging either submodule preserves both component vectors in a given decomposition.
-pub fn sum_mono[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+pub open fn sum_mono[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
     p: Submodule[R, s, m], q: Submodule[R, s, m], a: Submodule[R, s, m], b: Submodule[R, s, m],
     left: Included(p, a), right: Included(q, b)
 ) -> Included(sum(p, q), sum(a, b)) {
@@ -163,7 +163,7 @@ pub fn combine[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.
 }
 
 ## Pulls a submodule back along `f`. Membership of `x` is membership of its image.
-pub fn preimage[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]](
+pub open fn preimage[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]](
     f: linear_map.Map[R, s, m, n], q: Submodule[R, s, n]
 ) -> Submodule[R, s, m] {
     Submodule[R, s, m] {
@@ -189,7 +189,7 @@ pub type Hit[
 }
 
 ## Maps a submodule forward, retaining an explicit input for every image witness.
-pub fn image[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]](
+pub open fn image[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]](
     f: linear_map.Map[R, s, m, n], p: Submodule[R, s, m]
 ) -> Submodule[R, s, n] {
     Submodule[R, s, n] {
@@ -232,14 +232,14 @@ pub fn le_preimage[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s
 }
 
 ## The kernel of a linear map is the preimage of the zero submodule.
-pub fn kernel[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]](
+pub open fn kernel[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]](
     f: linear_map.Map[R, s, m, n]
 ) -> Submodule[R, s, m] {
     preimage(f, zero(n))
 }
 
 ## The range is the image of the whole source. A witness retains an input, not just a Boolean.
-pub fn range[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]](
+pub open fn range[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]](
     f: linear_map.Map[R, s, m, n]
 ) -> Submodule[R, s, n] {
     image(f, whole(m))

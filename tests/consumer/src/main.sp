@@ -12,6 +12,7 @@ import matrices;
 import matrix;
 import measure;
 import monoid;
+import nested;
 import operators;
 import reindex;
 import selection;
@@ -34,6 +35,27 @@ fn test_row_norm() -> Bool {
     if Int.of_nat(norm) == 13 { vector.dot(finite.bits.rows, row, row) == 13 } else { false }
 }
 
+fn indicator_entries(p: (Bool, Bool) -> Bool) -> (
+    finite.image(finite.product(finite.bits, finite.bits).rows, k => matrix.indicator(p)(k.fst, k.snd)) ~=
+        [integer.bit(p(false, false)), integer.bit(p(false, true)), integer.bit(p(true, false)), integer.bit(p(true, true))]
+) {
+    let a = matrix.indicator(p);
+    refl([a(false, false), a(false, true), a(true, false), a(true, true)])
+}
+
+fn test_selected_square() -> Bool {
+    let value = selection.mix(finite.bits.rows, selection.numbers, j => integer.square(row(j)), j => j);
+    Int.of_nat(value) == 9
+}
+
+# 用整数奇偶性的两条定理构造减半所需的证据。
+fn restore_negated_double(x: Int) -> (
+    halving.shift(halving.half(Int.negate(x + x))) ~= Int.negate(x + x)
+) {
+    let twice = x + x;
+    halving.restore(Int.negate(twice), Id.compose(integer.opposite(twice), integer.double(x)))
+}
+
 fn test_low_bit() -> Bool {
     let odd = (j: Bool) => integer.odd(row(j));
     let value = selection.mix(finite.bits.rows, vector.binary, odd, odd);
@@ -43,7 +65,9 @@ fn test_low_bit() -> Bool {
 # 将点积的奇偶性证明传给另一条点积定理，检查证明回调也能跨包组合。
 fn even_term(x: Int) -> (integer.odd(2 * x) ~= false) {
     let remove = Id.map(integer.odd, int_add.zero_right(2 * x));
-    Id.compose(Id.reverse(remove), vector.parity(finite.unit.rows, _ => 2, _ => x))
+    let parity = vector.parity(finite.unit.rows, _ => 2, _ => x);
+    let even = Id.map(b => if b { integer.odd(x) } else { false }, integer.double(1));
+    Id.compose(Id.reverse(remove), Id.compose(parity, even))
 }
 
 fn halve_even_terms(v: Bool -> Int) -> (
@@ -101,6 +125,13 @@ fn norm_order(m: (Unit, Bool) -> Int) -> (
         finite.unit, finite.bits, finite.unit, finite.bits, m)
 }
 
+fn second_occurrence[I: Type@<0>](x: I) -> (
+    fold.use_all((_: I) => Nat, fold.prove_all([x, x], _ => Nat, (_, h) => finite.size(h.before)),
+        finite.later(x, finite.here(x, List[I].Empty {}))) ~= finite.one
+) {
+    refl(finite.one)
+}
+
 fn reorder_repeats(v: Bool -> Int) -> (
     fold.product(int_add.addition, [true, false, true], v) ~= fold.product(int_add.addition, [true, true, false], v)
 ) {
@@ -118,9 +149,10 @@ fn test_relabel() -> Bool {
 }
 
 fn main() -> Bool {
-    # Nested conditions cause alpha.2 to normalize entire matrix computations during type checking.
+    # A list keeps later tests out of the dependent branches of earlier ones.
     let results = [
-        test_row_norm(), test_low_bit(), test_halved_dot(), test_parity_sum(), test_relabel(),
+        test_row_norm(), test_selected_square(), test_low_bit(), test_halved_dot(), test_parity_sum(), test_relabel(),
+        nested.test_repeated_rows(), nested.test_row_order(), nested.test_combination_of_combinations(),
         algebra.test_signs(), algebra.test_casts(), operators.test_shear(), operators.test_from_columns(),
         operators.test_binary_plane(), matrices.test_composition_order(), matrices.test_basis_change(),
         matrices.test_cube_trace(), matrices.test_trace(), matrices.test_characteristic_two(),

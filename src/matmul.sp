@@ -13,7 +13,7 @@ infixr:30 ">>" = Id.compose;
 
 ## Multiplies an `I` by `J` matrix by a `J` by `K` matrix, in that order.
 ## Every occurrence in `xs` contributes one term. An empty inner list gives the zero matrix.
-pub fn mul[I: Type@<0>, J: Type@<0>, K: Type@<0>, R: Type@<0>](
+pub open fn mul[I: Type@<0>, J: Type@<0>, K: Type@<0>, R: Type@<0>](
     s: semiring.Semiring[R], xs: List[J], a: (I, J) -> R, b: (J, K) -> R
 ) -> (I, K) -> R {
     # Keep nested matrix products out of fold.product's callback cycle on Spore alpha.2.
@@ -22,7 +22,7 @@ pub fn mul[I: Type@<0>, J: Type@<0>, K: Type@<0>, R: Type@<0>](
 }
 
 ## Adds two matrices of the same shape entry by entry. No enumeration is required.
-pub fn add[I: Type@<0>, J: Type@<0>, R: Type@<0>](
+pub open fn add[I: Type@<0>, J: Type@<0>, R: Type@<0>](
     s: semiring.Semiring[R], a: (I, J) -> R, b: (I, J) -> R
 ) -> (I, J) -> R {
     (i, j) => s.add.join(a(i, j), b(i, j))
@@ -49,7 +49,7 @@ pub fn add_mul[I: Type@<0>, J: Type@<0>, K: Type@<0>, R: Type@<0>](
 }
 
 ## The identity matrix has one on the diagonal and zero elsewhere. Only index equality is tested.
-pub fn identity[I: Type@<0>, R: Type@<0>](s: semiring.Semiring[R], d: equality.Decidable[I]) -> (I, I) -> R {
+pub open fn identity[I: Type@<0>, R: Type@<0>](s: semiring.Semiring[R], d: equality.Decidable[I]) -> (I, I) -> R {
     (i, j) => if d.same(i, j) { s.mul.unit } else { s.add.unit }
 }
 
@@ -119,7 +119,7 @@ pub fn assoc[I: Type@<0>, J: Type@<0>, K: Type@<0>, L: Type@<0>, R: Type@<0>](
 }
 
 ## Multiplies the coordinate row `x` by the matrix `a`. Coefficients multiply entries on the left.
-pub fn row_mul[I: Type@<0>, J: Type@<0>, R: Type@<0>](
+pub open fn row_mul[I: Type@<0>, J: Type@<0>, R: Type@<0>](
     s: semiring.Semiring[R], xs: List[I], x: I -> R, a: (I, J) -> R
 ) -> J -> R {
     let row = (_: Unit, i: I) => x(i);
@@ -128,7 +128,7 @@ pub fn row_mul[I: Type@<0>, J: Type@<0>, R: Type@<0>](
 
 ## Every input row whose product with `a` vanishes in every column is zero.
 ## Over a ring this expresses row independence. Over a general semiring it need not imply injectivity.
-pub fn TrivialLeftKernel[I: Type@<0>, J: Type@<0>, R: Type@<0>](
+pub open fn TrivialLeftKernel[I: Type@<0>, J: Type@<0>, R: Type@<0>](
     s: semiring.Semiring[R], xs: finite.Enumeration[I], a: (I, J) -> R
 ) -> Type {
     (c: I -> R, zero: (j: J) -> (row_mul(s, xs.rows, c, a)(j) ~= s.add.unit), i: I) -> (c(i) ~= s.add.unit)
@@ -162,7 +162,7 @@ pub fn row_mul_mul[I: Type@<0>, J: Type@<0>, K: Type@<0>, R: Type@<0>](
 }
 
 ## Adds the listed diagonal entries. Use a complete enumeration for the ordinary trace.
-pub fn trace[I: Type@<0>, R: Type@<0>](s: semiring.Semiring[R], xs: List[I], a: (I, I) -> R) -> R {
+pub open fn trace[I: Type@<0>, R: Type@<0>](s: semiring.Semiring[R], xs: List[I], a: (I, I) -> R) -> R {
     # An entry can itself use a finite sum and its proof. Keep the trace callback distinct on alpha.2.
     List.induct[I](_ => R, s.add.unit, (i, _, rest) => s.add.join(a(i, i), rest), xs)
 }

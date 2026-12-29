@@ -30,7 +30,7 @@ pub type Map[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: 
 }
 
 ## Forgets scalar multiplication so the map can act on finite sums via `fold.map`.
-pub fn additive[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]](
+pub open fn additive[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]](
     f: Map[R, s, m, n]
 ) -> monoid.Hom[m.V, n.V, m.add, n.add] {
     monoid.Hom[m.V, n.V, m.add, n.add] { apply: f.apply, unit: f.laws.zero, join: f.laws.add }
@@ -49,7 +49,7 @@ pub fn map_combine[
 }
 
 ## The identity map on a left semimodule.
-pub fn identity[R: Type@<0>, s: semiring.Semiring[R]](m: semimodule.Left[R, s]) -> Map[R, s, m, m] {
+pub open fn identity[R: Type@<0>, s: semiring.Semiring[R]](m: semimodule.Left[R, s]) -> Map[R, s, m, m] {
     let f = (x: m.V) => x;
     Map[R, s, m, m] {
         apply: f,
@@ -60,7 +60,7 @@ pub fn identity[R: Type@<0>, s: semiring.Semiring[R]](m: semimodule.Left[R, s]) 
 }
 
 ## Composes linear maps, applying `f` first and `g` second.
-pub fn compose[
+pub open fn compose[
     R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s], p: semimodule.Left[R, s]
 ](g: Map[R, s, n, p], f: Map[R, s, m, n]) -> Map[R, s, m, p] {
     # Keep nested coordinate readers separate from the additive proof callbacks on alpha.2.
@@ -76,7 +76,7 @@ pub fn compose[
 }
 
 ## Adds two maps pointwise. No inverses are needed.
-pub fn add[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]](
+pub open fn add[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]](
     f: Map[R, s, m, n], g: Map[R, s, m, n]
 ) -> Map[R, s, m, n] {
     let plus = n.add.join;
@@ -97,7 +97,7 @@ pub fn add[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: se
 }
 
 ## Left multiplication by `a` is linear if `a` commutes with every scalar.
-pub fn scale[R: Type@<0>, s: semiring.Semiring[R]](
+pub open fn scale[R: Type@<0>, s: semiring.Semiring[R]](
     m: semimodule.Left[R, s], a: R, central: (b: R) -> (s.mul.join(a, b) ~= s.mul.join(b, a))
 ) -> Map[R, s, m, m] {
     let h = semimodule.action(m, a);
@@ -111,7 +111,7 @@ pub fn scale[R: Type@<0>, s: semiring.Semiring[R]](
 }
 
 ## Negation is linear whenever the additive monoid of vectors has inverses.
-pub fn negate[R: Type@<0>, s: semiring.Semiring[R]](
+pub open fn negate[R: Type@<0>, s: semiring.Semiring[R]](
     m: semimodule.Left[R, s], g: monoid.Inverses[m.V, m.add]
 ) -> Map[R, s, m, m] {
     Map[R, s, m, m] {
@@ -125,14 +125,14 @@ pub fn negate[R: Type@<0>, s: semiring.Semiring[R]](
 }
 
 ## Subtracts linear maps pointwise. Only the target needs additive inverses.
-pub fn sub[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]](
+pub open fn sub[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]](
     f: Map[R, s, m, n], g: Map[R, s, m, n], negatives: monoid.Inverses[n.V, n.add]
 ) -> Map[R, s, m, n] {
     add(f, compose(negate(n, negatives), g))
 }
 
 ## Sends a scalar `a` to `a` times a fixed vector. The image of one is that vector.
-pub fn extend[R: Type@<0>, s: semiring.Semiring[R]](
+pub open fn extend[R: Type@<0>, s: semiring.Semiring[R]](
     m: semimodule.Left[R, s], v: m.V
 ) -> Map[R, s, semimodule.regular(s), m] {
     let f = (a: R) => m.scale(a, v);
@@ -152,7 +152,7 @@ pub fn unique[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
 }
 
 ## Sums the values of a list-indexed family of linear maps. Repeated indices contribute repeatedly.
-pub fn sum[
+pub open fn sum[
     I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]
 ](xs: List[I], family: I -> Map[R, s, m, n]) -> Map[R, s, m, n] {
     let value = (x: m.V) => (i: I) => family(i).apply(x);
@@ -173,7 +173,7 @@ pub fn sum[
 }
 
 ## The constant zero map between any two semimodules over the same scalars.
-pub fn zero[R: Type@<0>, s: semiring.Semiring[R]](
+pub open fn zero[R: Type@<0>, s: semiring.Semiring[R]](
     m: semimodule.Left[R, s], n: semimodule.Left[R, s]
 ) -> Map[R, s, m, n] {
     let f = (_: m.V) => n.add.unit;
@@ -187,7 +187,7 @@ pub fn zero[R: Type@<0>, s: semiring.Semiring[R]](
 }
 
 ## Projects a vector in a product onto its first component.
-pub fn first[R: Type@<0>, s: semiring.Semiring[R]](
+pub open fn first[R: Type@<0>, s: semiring.Semiring[R]](
     m: semimodule.Left[R, s], n: semimodule.Left[R, s]
 ) -> Map[R, s, semimodule.product(m, n), m] {
     let f = (v: finite.Pair[m.V, n.V]) => v.fst;
@@ -201,7 +201,7 @@ pub fn first[R: Type@<0>, s: semiring.Semiring[R]](
 }
 
 ## Projects a vector in a product onto its second component.
-pub fn second[R: Type@<0>, s: semiring.Semiring[R]](
+pub open fn second[R: Type@<0>, s: semiring.Semiring[R]](
     m: semimodule.Left[R, s], n: semimodule.Left[R, s]
 ) -> Map[R, s, semimodule.product(m, n), n] {
     let f = (v: finite.Pair[m.V, n.V]) => v.snd;
@@ -215,7 +215,7 @@ pub fn second[R: Type@<0>, s: semiring.Semiring[R]](
 }
 
 ## Pairs the outputs of two linear maps with the same source.
-pub fn pair[
+pub open fn pair[
     R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s], p: semimodule.Left[R, s]
 ](f: Map[R, s, m, n], g: Map[R, s, m, p]) -> Map[R, s, m, semimodule.product(n, p)] {
     let q = semimodule.product(n, p);

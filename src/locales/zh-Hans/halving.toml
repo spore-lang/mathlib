@@ -29,7 +29,7 @@ text = "和的两倍等于两个加数各自加倍后的和。"
 [[entry]]
 kind = "static"
 name = "halving.doubling"
-based_on = "v1:sha256:7b446ecb616564057083c77f9b9173404395907424fd76b1136a824907d6fc55"
+based_on = "v1:sha256:6ed9f126e02d8551a80b6d4853227a5ca51ba69f15c4bd2e41e9398c75aabb1b"
 text = "将输入加倍的整数加法自同态。"
 
 [[entry]]

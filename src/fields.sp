@@ -9,7 +9,7 @@ import semiring;
 infixr:30 ">>" = Id.compose;
 
 ## Evidence that `x` cannot equal the additive identity of `s`.
-pub fn Nonzero[A: Type@<0>](s: semiring.Semiring[A], x: A) -> Type {
+pub open fn Nonzero[A: Type@<0>](s: semiring.Semiring[A], x: A) -> Type {
     (x ~= s.add.unit) -> Empty
 }
 
@@ -137,7 +137,7 @@ pub fn map_div[A: Type@<0>, B: Type@<0>](
         Id.reverse(h.mul(div(f, x, y, nz), y)) >> Id.map(h.apply, div_mul(f, x, y, nz)))
 }
 
-fn both(x: Bool, y: Bool) -> Bool { if x { y } else { false } }
+open fn both(x: Bool, y: Bool) -> Bool { if x { y } else { false } }
 
 fn swap(x: Bool, y: Bool) -> (both(x, y) ~= both(y, x)) {
     match x {
@@ -146,7 +146,7 @@ fn swap(x: Bool, y: Bool) -> (both(x, y) ~= both(y, x)) {
     }
 }
 
-static multiplication = monoid.Monoid[Bool] {
+open static multiplication = monoid.Monoid[Bool] {
     unit: true, join: both, left: x => refl(x), right: x => swap(x, true),
     assoc: (x, y, z) => match x { Bool.True {} => refl(both(y, z)), Bool.False {} => refl(false) }
 };
@@ -165,7 +165,7 @@ fn distribute(x: Bool, y: Bool, z: Bool) -> (
 }
 
 ## The field with two elements: exclusive or adds bits and conjunction multiplies them.
-pub static bits = Field[Bool] {
+pub open static bits = Field[Bool] {
     scalars: ring.Ring[Bool] {
         base: semiring.from_commutative(integer.xor_monoid, integer.xor_comm, multiplication,
             swap, _ => refl(false), distribute),
@@ -181,7 +181,7 @@ pub static bits = Field[Bool] {
 };
 
 ## Reduction of signed integers modulo two as a unital ring homomorphism.
-pub static parity = semiring.Hom[Int, Bool, ring.integers.base, bits.scalars.base] {
+pub open static parity = semiring.Hom[Int, Bool, ring.integers.base, bits.scalars.base] {
     apply: integer.odd, zero: integer.odd_bit(false), one: integer.odd_bit(true),
     add: integer.add, mul: integer.product
 };

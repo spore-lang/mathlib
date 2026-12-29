@@ -29,7 +29,7 @@ text = "第二分量。"
 [[entry]]
 kind = "fn"
 name = "finite.pair"
-based_on = "v1:sha256:8d54eefbd78a74e2be2b00369cf50d95d96b1ed1d79023e8f6ca968a30f64905"
+based_on = "v1:sha256:d29d83d17052824c5e76cf8fc8816f426f1fc114fee9b806077ca1b0a4140053"
 text = "构造第一分量为 `x`、第二分量为 `y` 的二元组。"
 
 [[entry]]
@@ -95,25 +95,25 @@ text = "交换二元组的两个分量。再交换一次就能还原。"
 [[entry]]
 kind = "static"
 name = "finite.zero"
-based_on = "v1:sha256:c5a0da91e10c3ce581cc78ed1bf6efca4432ce47f26817d4faf8c41cc37a188e"
+based_on = "v1:sha256:0eb7b87d3d806867e0395f314e867358f229b02349da387b5f339a03ec1a8465"
 text = "自然数零，也是空列表的计数和求和结果。"
 
 [[entry]]
 kind = "fn"
 name = "finite.next"
-based_on = "v1:sha256:1267c796b38772eed9269ab29a9e5a1ed776da0e1a48890de18fa1a69017409e"
+based_on = "v1:sha256:065d3438efa337b4f7154893433c9e3d1dfb4cfc5ee4926cd3953c1c9906394e"
 text = "返回 `n` 的后继。"
 
 [[entry]]
 kind = "static"
 name = "finite.one"
-based_on = "v1:sha256:975cd1e17254583648da2254786c10842594c5491aca95ece061a2255136afe8"
+based_on = "v1:sha256:34c638edfcdd6defa6b062395dda1558fbba270dad918d50e0d3b33151ee5434"
 text = "自然数一，用来表示恰好命中一次。"
 
 [[entry]]
 kind = "fn"
 name = "finite.count"
-based_on = "v1:sha256:62cf52f668eb7350eee0c95fb58d12fd3399674965930bc0eb2f1507a37e6aa5"
+based_on = "v1:sha256:7274b18727c21a508c9eff94ac3edbbfeab4e85e3e3d70b626b2f7eaed7e8300"
 text = "统计 `xs` 中满足 `p` 的项数。重复出现的命中项分别计数。"
 
 [[entry]]
@@ -137,37 +137,37 @@ text = "若 `p` 接受 `j`，且它接受的每个值都等于 `j`，则列表�
 [[entry]]
 kind = "static"
 name = "finite.empty"
-based_on = "v1:sha256:1487a2372acded6a37b8187c960122ebbead5680ba33e733ee31d36517802450"
+based_on = "v1:sha256:8f37e8aa4974f4d4196e1f752daf3df167d94f3520c018e67991669b9dae3aa5"
 text = "用空列表枚举 `Empty`。"
 
 [[entry]]
 kind = "static"
 name = "finite.unit"
-based_on = "v1:sha256:11073271e07cf24db0fe70199c98caf428253ca70aa5f211f4b788bab22b6125"
+based_on = "v1:sha256:8ec12ab04ec69dc0a9b8cff2818da89d12102527981c9545ddae4367c6e21b37"
 text = "只列出一次 `()`，得到 `Unit` 的枚举。"
 
 [[entry]]
 kind = "static"
 name = "finite.bits"
-based_on = "v1:sha256:48b8308da065aad7ccd7b85704030024343b4b01fe31d7855c9a6f8e9f310324"
+based_on = "v1:sha256:4d94dfe5ecbf4d8ef9792837df73dacd1b67a71845b8f558df40b04e52c3e49b"
 text = "按 `[false, true]` 的顺序枚举布尔值。"
 
 [[entry]]
 kind = "fn"
 name = "finite.image"
-based_on = "v1:sha256:c20a207e0e8618aff4f26a604e272c99f57f7068dd7b0c1ba2ea12a9df57d3c5"
+based_on = "v1:sha256:d49a39f13780eeb5bf0ce0b3688738ef1314ebd722920b8a2c908e576206fd7b"
 text = "按原顺序对列表中每一项应用 `f`，不合并相同的像。"
 
 [[entry]]
 kind = "fn"
 name = "finite.pull"
-based_on = "v1:sha256:11f137a8ea4ec503bd3310d9859a8126c73ec247e41e9cd22f84b0b2718addc8"
+based_on = "v1:sha256:d5878e68edbd91d8226fa013540711fb155f960d5778ce18d8072e01db504773"
 text = "依次对 `B` 的枚举应用 `e.open`，得到 `A` 的枚举。两个往返等式保证每个识别单个值的测试仍恰好命中一次。"
 
 [[entry]]
 kind = "fn"
 name = "finite.sum"
-based_on = "v1:sha256:4bdcbc10595878e2a300e748d5c1de25a895cf6823bb36b7c7579a61af3de1c4"
+based_on = "v1:sha256:037d5010d387a09f950b6d70c6cd52c9a026e77789324889c17dbf9ed92e7bc5"
 text = "对列表中每次出现的 `x` 都计入权重 `f(x)` 并求和。空和为零。"
 
 [[entry]]
@@ -191,13 +191,13 @@ text = "在每个输入上结果相同的两个测试，在同一列表上得到
 [[entry]]
 kind = "fn"
 name = "finite.product"
-based_on = "v1:sha256:c8138b6c10ce34b29aa5663652b1a3efca6a0201664a15f136f97d3749f26e57"
+based_on = "v1:sha256:1cc057a344076a9d34ae775be53e69d1e59bdfac831782d1f0a985b701aad64f"
 text = "枚举所有有序对。对 `xs` 的每一项，都按顺序遍历一次 `ys`。"
 
 [[entry]]
 kind = "fn"
 name = "finite.size"
-based_on = "v1:sha256:13bb8eebfa49e998028f2ffe89af4416093d2fe7eaeffd5a16d6339bdec70601"
+based_on = "v1:sha256:85733226b742f6f2f3a19b54b97c32975f3dc48ac107d52c7a3c2da9bce8446e"
 text = "返回列表长度，包括重复项。"
 
 [[entry]]
@@ -227,25 +227,25 @@ text = "列表中每项的权重均为 `n` 时，总和为 `n * size(xs)`。"
 [[entry]]
 kind = "fn"
 name = "finite.left"
-based_on = "v1:sha256:40b28426759613e5e60f593f383f70bbcb97f8cfa7859e95a649f4ee6663ec66"
+based_on = "v1:sha256:b88db16f0296dd28a6f2d85460e5cd4ab0a3b61bfe9caa94c7842d59828fff0d"
 text = "把左侧下标放入不交并。即使两侧类型相同，也能区分来源。"
 
 [[entry]]
 kind = "fn"
 name = "finite.right"
-based_on = "v1:sha256:2aa96e41d1d1cbe3c1ccdc2a9f90fd9680c8d952b64fdeb4d9d1bdbc5a34ba71"
+based_on = "v1:sha256:4d6c558ca0b31095421999b324a8436779dcd7863e35868d3f654a95bf25f4f9"
 text = "把右侧下标放入不交并。"
 
 [[entry]]
 kind = "fn"
 name = "finite.concat"
-based_on = "v1:sha256:d0e6ea2655c094556299e1e46bef6f6edb5f0330d19f74efb1b8b4c2fa5cd5b8"
+based_on = "v1:sha256:7e0140b99fb74b60b28cce996668e5452dae77e1ba1cbe00f843140258c1992e"
 text = "把取值类型相同的两个族接成一个族，保留两侧各自的下标。"
 
 [[entry]]
 kind = "fn"
 name = "finite.either"
-based_on = "v1:sha256:2ef9ff062bb267801985ad1bf7a9b4254f30fcc255142b20be36989483e06643"
+based_on = "v1:sha256:be2f587341ea79c9890aae389bf767ca23300412a4d82bb070b002eba745b900"
 text = "先枚举所有左侧下标，再枚举所有右侧下标，不需要相等判定。"
 
 [[entry]]
@@ -287,19 +287,19 @@ text = "证明前缀、选中的项和后缀依次拼接后就是原列表。"
 [[entry]]
 kind = "fn"
 name = "finite.here"
-based_on = "v1:sha256:4c2f93997d0f540689ef57de15a63795bffcbb3ccdb7a18a44d13bc287e6533e"
+based_on = "v1:sha256:26d3cfdb37e18699bae443c99f9a54b1b702a5f9d9d154769bffc0b0602e44d8"
 text = "给出非空列表的首项属于该列表的见证。"
 
 [[entry]]
 kind = "fn"
 name = "finite.later"
-based_on = "v1:sha256:ed8afea9492c8a885b184af58e8589c0e7fe3ac4144a8664079c31897fb7ab2b"
+based_on = "v1:sha256:5dc608fb34423c7142fb1c39af604c35dd3c734195fd568f113bfb3dfc4f37f0"
 text = "在列表前添加一项后，将原成员见证移到相应的新位置。"
 
 [[entry]]
 kind = "fn"
 name = "finite.erase"
-based_on = "v1:sha256:c7ce2d15f035d4a3a15e5baef04b10fe739a3692a76cb2c8d76d1d2abcffa9ea"
+based_on = "v1:sha256:33ea625579283c8e38e04653d6eb3f3ae521a76db3e6c23638add181bd293ed2"
 text = "只删除成员见证指定的那一次出现，其他位置的相等元素不受影响。"
 
 [[entry]]

@@ -29,7 +29,7 @@ pub type Semiring[A: Type@<0>] {
 }
 
 ## When multiplication commutes, the two right multiplication laws suffice to build a semiring.
-pub fn from_commutative[A: Type@<0>](
+pub open fn from_commutative[A: Type@<0>](
     a: monoid.Monoid[A], plus: monoid.Commutative(a), m: monoid.Monoid[A], times: monoid.Commutative(m),
     zero: (x: A) -> (m.join(a.unit, x) ~= a.unit),
     distribute: (x: A, y: A, z: A) -> (m.join(a.join(x, y), z) ~= a.join(m.join(x, z), m.join(y, z)))
@@ -44,14 +44,14 @@ pub fn from_commutative[A: Type@<0>](
 }
 
 ## Left multiplication by `x` as an additive homomorphism. Use `fold.map` to distribute over a sum.
-pub fn left[A: Type@<0>](s: Semiring[A], x: A) -> monoid.Hom[A, A, s.add, s.add] {
+pub open fn left[A: Type@<0>](s: Semiring[A], x: A) -> monoid.Hom[A, A, s.add, s.add] {
     monoid.Hom[A, A, s.add, s.add] {
         apply: y => s.mul.join(x, y), unit: s.mul_zero(x), join: (y, z) => s.mul_add(x, y, z)
     }
 }
 
 ## Right multiplication by `x` as an additive homomorphism, with no need to commute factors.
-pub fn right[A: Type@<0>](s: Semiring[A], x: A) -> monoid.Hom[A, A, s.add, s.add] {
+pub open fn right[A: Type@<0>](s: Semiring[A], x: A) -> monoid.Hom[A, A, s.add, s.add] {
     monoid.Hom[A, A, s.add, s.add] {
         apply: y => s.mul.join(y, x), unit: s.zero_mul(x), join: (y, z) => s.add_mul(y, z, x)
     }
@@ -65,7 +65,7 @@ pub fn mul_indicator[R: Type@<0>](s: Semiring[R], a: R, hit: Bool) -> (
 }
 
 ## The sum of two copies of one. This may be zero, as in the two-element field.
-pub fn two[A: Type@<0>](s: Semiring[A]) -> A {
+pub open fn two[A: Type@<0>](s: Semiring[A]) -> A {
     s.add.join(s.mul.unit, s.mul.unit)
 }
 
@@ -111,14 +111,14 @@ pub type Hom[A: Type@<0>, B: Type@<0>, s: Semiring[A], t: Semiring[B]] {
 }
 
 ## Restricts a semiring homomorphism to addition for use with finite sums.
-pub fn additive[A: Type@<0>, B: Type@<0>, s: Semiring[A], t: Semiring[B]](
+pub open fn additive[A: Type@<0>, B: Type@<0>, s: Semiring[A], t: Semiring[B]](
     h: Hom[A, B, s, t]
 ) -> monoid.Hom[A, B, s.add, t.add] {
     monoid.Hom[A, B, s.add, t.add] { apply: h.apply, unit: h.zero, join: h.add }
 }
 
 ## Restricts a semiring homomorphism to multiplication for use with powers and ordered products.
-pub fn multiplicative[A: Type@<0>, B: Type@<0>, s: Semiring[A], t: Semiring[B]](
+pub open fn multiplicative[A: Type@<0>, B: Type@<0>, s: Semiring[A], t: Semiring[B]](
     h: Hom[A, B, s, t]
 ) -> monoid.Hom[A, B, s.mul, t.mul] {
     monoid.Hom[A, B, s.mul, t.mul] { apply: h.apply, unit: h.one, join: h.mul }
@@ -133,7 +133,7 @@ pub fn identity[A: Type@<0>](s: Semiring[A]) -> Hom[A, A, s, s] {
 }
 
 ## Composes semiring homomorphisms by applying `f` first and `g` second.
-pub fn compose[A: Type@<0>, B: Type@<0>, C: Type@<0>, r: Semiring[A], s: Semiring[B], t: Semiring[C]](
+pub open fn compose[A: Type@<0>, B: Type@<0>, C: Type@<0>, r: Semiring[A], s: Semiring[B], t: Semiring[C]](
     g: Hom[B, C, s, t], f: Hom[A, B, r, s]
 ) -> Hom[A, C, r, t] {
     let sum = monoid.compose(additive(g), additive(f));
@@ -157,14 +157,14 @@ pub fn nat_comm(x: Nat, y: Nat) -> (x * y ~= y * x) {
 }
 
 ## Natural addition and multiplication form a semiring. Multiplication is repeated addition.
-pub static naturals = from_commutative(measure.addition, measure.swap,
+pub open static naturals = from_commutative(measure.addition, measure.swap,
     monoid.Monoid[Nat] {
         unit: finite.one, join: Nat.multiply, left: one_mul, right: measure.zero_left,
         assoc: (x, y, z) => Id.reverse(power.mul(measure.addition, x, y, z))
     }, nat_comm, zero_mul, measure.distribute);
 
 ## Sends a natural number to that many copies of one added in `s`.
-pub fn cast[A: Type@<0>](s: Semiring[A]) -> Hom[Nat, A, naturals, s] {
+pub open fn cast[A: Type@<0>](s: Semiring[A]) -> Hom[Nat, A, naturals, s] {
     let value = (n: Nat) => power.pow(s.add, s.mul.unit, n);
     Hom[Nat, A, naturals, s] {
         apply: value, zero: refl(s.add.unit), one: s.add.left(s.mul.unit),

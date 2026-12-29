@@ -11,7 +11,7 @@ pub type Pair[A: Type@<0>, B: Type@<0>] {
 }
 
 ## Constructs the pair with first component `x` and second component `y`.
-pub fn pair[A: Type@<0>, B: Type@<0>](x: A, y: B) -> Pair[A, B] {
+pub open fn pair[A: Type@<0>, B: Type@<0>](x: A, y: B) -> Pair[A, B] {
     Pair[A, B] { fst: x, snd: y }
 }
 
@@ -63,16 +63,16 @@ pub fn swap[A: Type@<0>, B: Type@<0>]() -> Iso[Pair[A, B], Pair[B, A]] {
 }
 
 ## The natural number zero, used for empty counts and sums.
-pub static zero: Nat = Nat.Zero {};
+pub open static zero: Nat = Nat.Zero {};
 
 ## Returns the successor of `n`.
-pub fn next(n: Nat) -> Nat { Nat.Succ { previous: n } }
+pub open fn next(n: Nat) -> Nat { Nat.Succ { previous: n } }
 
 ## The natural number one, used to express a unique match.
-pub static one = next(zero);
+pub open static one = next(zero);
 
 ## Counts the occurrences in `xs` that satisfy `p`. Repeated matches count separately.
-pub fn count[A: Type@<0>](xs: List[A], p: A -> Bool) -> Nat {
+pub open fn count[A: Type@<0>](xs: List[A], p: A -> Bool) -> Nat {
     List.induct[A](_ => Nat, zero, (x, _, n) => if p(x) { next(n) } else { n }, xs)
 }
 
@@ -88,13 +88,13 @@ pub type Enumeration[A: Type@<0>] {
 }
 
 ## Enumerates `Empty` with the empty list.
-pub static empty = Enumeration[Empty] {
+pub open static empty = Enumeration[Empty] {
     rows: [],
     once: (j, _, _, _) => match j {}
 };
 
 ## Enumerates `Unit` by listing `()` once.
-pub static unit = Enumeration[Unit] {
+pub open static unit = Enumeration[Unit] {
     rows: [()],
     once: (j, p, hit, _) => {
         let same = Unit.induct(x => () ~= x, refl(()), j);
@@ -114,7 +114,7 @@ fn off(p: Bool, impossible: (p ~= true) -> (false ~= true)) -> (p ~= false) {
 }
 
 ## Enumerates the Boolean values in the order `[false, true]`.
-pub static bits = Enumeration[Bool] {
+pub open static bits = Enumeration[Bool] {
     rows: [false, true],
     once: (j, p, hit, only) => {
         let tally = (a: Bool, b: Bool) => {
@@ -135,7 +135,7 @@ pub static bits = Enumeration[Bool] {
 };
 
 ## Applies `f` to each list entry in order. Equal images are not merged.
-pub fn image[A: Type@<0>, B: Type@<0>](xs: List[A], f: A -> B) -> List[B] {
+pub open fn image[A: Type@<0>, B: Type@<0>](xs: List[A], f: A -> B) -> List[B] {
     List.induct[A](_ => List[B], [], (x, _, tail) => List[B].Item { value: f(x), rest: tail }, xs)
 }
 
@@ -148,7 +148,7 @@ fn count_image[A: Type@<0>, B: Type@<0>](
 
 ## Applies `e.open` to each entry of an enumeration of `B` to enumerate `A` in the same order.
 ## Both inverse laws ensure that each identifying test still succeeds exactly once.
-pub fn pull[A: Type@<0>, B: Type@<0>](e: Iso[A, B], ys: Enumeration[B]) -> Enumeration[A] {
+pub open fn pull[A: Type@<0>, B: Type@<0>](e: Iso[A, B], ys: Enumeration[B]) -> Enumeration[A] {
     Enumeration[A] {
         rows: image(ys.rows, e.open),
         once: (j, p, hit, only) => {
@@ -163,7 +163,7 @@ pub fn pull[A: Type@<0>, B: Type@<0>](e: Iso[A, B], ys: Enumeration[B]) -> Enume
 
 # Nat.plus 对右参数递归。把当前项放在右边，便能直接化简“加零”和“加一”。
 ## Sums the natural-number weights `f(x)` over all occurrences of `x` in the list. The empty sum is zero.
-pub fn sum[A: Type@<0>](xs: List[A], f: A -> Nat) -> Nat {
+pub open fn sum[A: Type@<0>](xs: List[A], f: A -> Nat) -> Nat {
     List.induct[A](_ => Nat, zero, (x, _, tail) => tail + f(x), xs)
 }
 
@@ -175,7 +175,7 @@ pub fn same_sum[A: Type@<0>](
         (x, tail, ih) => Id.map(n => n + f(x), ih) >> Id.map(n => sum(tail, g) + n, same(x)), xs)
 }
 
-fn indicator(b: Bool) -> Nat { if b { one } else { zero } }
+open fn indicator(b: Bool) -> Nat { if b { one } else { zero } }
 fn add_bit(n: Nat, b: Bool) -> (n + indicator(b) ~= (if b { next(n) } else { n })) {
     match b { Bool.True {} => refl(next(n)), Bool.False {} => refl(n) }
 }
@@ -210,7 +210,7 @@ fn count_append[A: Type@<0>](
         }, xs)
 }
 
-fn pairs[A: Type@<0>, B: Type@<0>](xs: List[A], ys: List[B]) -> List[Pair[A, B]] {
+open fn pairs[A: Type@<0>, B: Type@<0>](xs: List[A], ys: List[B]) -> List[Pair[A, B]] {
     List.induct[A](_ => List[Pair[A, B]], [],
         (x, _, tail) => List.append(image(ys, y => pair(x, y)), tail), xs)
 }
@@ -254,7 +254,7 @@ fn row_count[A: Type@<0>, B: Type@<0>](
 }
 
 ## Enumerates all ordered pairs, traversing `ys` once for each entry of `xs`.
-pub fn product[A: Type@<0>, B: Type@<0>](
+pub open fn product[A: Type@<0>, B: Type@<0>](
     xs: Enumeration[A], ys: Enumeration[B]
 ) -> Enumeration[Pair[A, B]] {
     Enumeration[Pair[A, B]] {
@@ -272,7 +272,7 @@ pub fn product[A: Type@<0>, B: Type@<0>](
 }
 
 ## Counts all entries of a list, including duplicates.
-pub fn size[A: Type@<0>](xs: List[A]) -> Nat { count(xs, _ => true) }
+pub open fn size[A: Type@<0>](xs: List[A]) -> Nat { count(xs, _ => true) }
 
 ## Pulling an enumeration back along an isomorphism preserves its length.
 pub fn pull_size[A: Type@<0>, B: Type@<0>](
@@ -303,13 +303,13 @@ pub fn constant_sum[A: Type@<0>](xs: List[A], n: Nat) -> (sum(xs, _ => n) ~= n *
 }
 
 ## Injects a left index into the disjoint union, even when both sides have the same type.
-pub fn left[A: Type@<0>, B: Type@<0>](x: A) -> Either[A, B] { Either[A, B].Left { value: x } }
+pub open fn left[A: Type@<0>, B: Type@<0>](x: A) -> Either[A, B] { Either[A, B].Left { value: x } }
 
 ## Injects a right index into the disjoint union.
-pub fn right[A: Type@<0>, B: Type@<0>](y: B) -> Either[A, B] { Either[A, B].Right { value: y } }
+pub open fn right[A: Type@<0>, B: Type@<0>](y: B) -> Either[A, B] { Either[A, B].Right { value: y } }
 
 ## Joins two families with a common target, keeping the two sets of indices disjoint.
-pub fn concat[A: Type@<0>, B: Type@<0>, C: Type@<0>](f: A -> C, g: B -> C) -> Either[A, B] -> C {
+pub open fn concat[A: Type@<0>, B: Type@<0>, C: Type@<0>](f: A -> C, g: B -> C) -> Either[A, B] -> C {
     i => match i {
         Either.Left { value: let x } => f(x),
         Either.Right { value: let y } => g(y)
@@ -327,7 +327,7 @@ fn tally_either[A: Type@<0>, B: Type@<0>](
     }
 
 ## Lists all left indices first, followed by all right indices. No equality test is required.
-pub fn either[A: Type@<0>, B: Type@<0>](xs: Enumeration[A], ys: Enumeration[B]) -> Enumeration[Either[A, B]] {
+pub open fn either[A: Type@<0>, B: Type@<0>](xs: Enumeration[A], ys: Enumeration[B]) -> Enumeration[Either[A, B]] {
     let l = left[A, B];
     let r = right[A, B];
     let tag = concat[A, B, Bool](_ => false, _ => true);
@@ -379,13 +379,13 @@ pub type Member[A: Type@<0>, xs: List[A], item: A] {
 }
 
 ## Witnesses membership of the head of a nonempty list.
-pub fn here[A: Type@<0>](x: A, tail: List[A]) -> Member[A, List[A].Item { value: x, rest: tail }, x] {
+pub open fn here[A: Type@<0>](x: A, tail: List[A]) -> Member[A, List[A].Item { value: x, rest: tail }, x] {
     let xs = List[A].Item { value: x, rest: tail };
     Member[A, xs, x] { before: [], after: tail, split: refl(xs) }
 }
 
 ## Preserves a membership witness when a new entry is prepended to the list.
-pub fn later[A: Type@<0>, tail: List[A], x: A](
+pub open fn later[A: Type@<0>, tail: List[A], x: A](
     y: A, h: Member[A, tail, x]
 ) -> Member[A, List[A].Item { value: y, rest: tail }, x] {
     Member[A, List[A].Item { value: y, rest: tail }, x] {
@@ -396,7 +396,7 @@ pub fn later[A: Type@<0>, tail: List[A], x: A](
 }
 
 ## Deletes the occurrence specified by a membership witness, leaving equal entries elsewhere intact.
-pub fn erase[A: Type@<0>, xs: List[A], x: A](h: Member[A, xs, x]) -> List[A] {
+pub open fn erase[A: Type@<0>, xs: List[A], x: A](h: Member[A, xs, x]) -> List[A] {
     List.append(h.before, h.after)
 }
 

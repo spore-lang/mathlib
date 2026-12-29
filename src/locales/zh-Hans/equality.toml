@@ -53,13 +53,13 @@ text = "`Empty` 上的相等判定。该类型没有可供比较的值。"
 [[entry]]
 kind = "static"
 name = "equality.unit"
-based_on = "v1:sha256:6a9380c95aa1cf4af6c68c7b02cbe86eb49657254861a4bae8650d1fdac85dad"
+based_on = "v1:sha256:a027ebb78c519b1266dc978de1db40f71ed74e0d5f606dcd5b01df910dd11e49"
 text = "`Unit` 上的相等判定。任意两个输入都相等。"
 
 [[entry]]
 kind = "static"
 name = "equality.bits"
-based_on = "v1:sha256:20d7c4c5feebae56b73d628077904e2d14c5aee13b941d21395c61dac87b81fc"
+based_on = "v1:sha256:8f80679f04ec542668bc91b3c2bec12f83e94bbac88690a7429e686d221ddced"
 text = "判断两个比特是否同为真或同为假。"
 
 [[entry]]
@@ -95,7 +95,7 @@ text = "两个二元组相等，当且仅当第一分量和第二分量分别相
 [[entry]]
 kind = "fn"
 name = "equality.either"
-based_on = "v1:sha256:b0a8769146389be42fb508d91888bc9008b952b15fe0137a544e4bf2545f7552"
+based_on = "v1:sha256:09164cbcae8a011278e6bedf39104d8b9e7c2d22d06d5323883a006aa61135b8"
 text = "不交并中的下标只在各自一侧作比较，来自不同侧的下标一定不相等。"
 
 [[entry]]

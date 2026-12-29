@@ -1,6 +1,6 @@
 # Spore Mathlib
 
-Spore 的通用数学库，提供代数结构、有限求和与求积、整数运算、向量和矩阵的可计算定义与证明。库本身没有平台依赖，当前用 Spore `0.0.1-alpha.2` 验证。
+Spore 的通用数学库，提供代数结构、有限求和与求积、整数运算、向量和矩阵的可计算定义与证明。库本身没有平台依赖，需要 Spore `0.0.1-alpha.3` 或更高版本。
 
 ## 作为依赖使用
 
@@ -48,14 +48,14 @@ fn test_row_norm() -> Bool {
 | [finite](src/finite.sp) | 计数、自然数求和、积与不交并的枚举、同构换名 | `product_size`、`either_size`、`sum_image`、`sum_pull`、`size_erase` |
 | [measure](src/measure.sp) | 从非空清单里选出权重不高于平均值的项 | `Choice.listed`、`Choice.bound`、`sum_bound`、`zero_budget` |
 | [selection](src/selection.sp) | 按布尔谓词累加系数 | `read_count` 允许重复；`read_back` 要求目标恰好命中一次 |
-| [integer](src/integer.sp) | 有符号整数的奇偶性、绝对值、平方 | `add`、`product` 证明奇偶运算律，`square_zero` 从平方为零推出原数为零 |
+| [integer](src/integer.sp) | 有符号整数的奇偶性、绝对值、平方 | `add`、`product` 证明奇偶运算律，`one_ne_zero` 给出整数环的非平凡性，`square_zero` 从平方为零推出原数为零 |
 | [halving](src/halving.sp) | 整数加倍、向零取整的减半 | `restore` 还原偶数，`descend` 证明能反复精确减半的整数只能为零 |
 | [semimodule](src/semimodule.sp) | 左半模、积半模、有限线性组合 | `combine_zero_of_mem`、`combine_either`、`combine_cons`、`combine_congr`、`combine_coeff_congr`、`combine_single`、`combine_add`、`scale_combine`；在环上由负一的作用构造向量的加法逆元 |
 | [linear_map](src/linear_map.sp) | 线性映射的复合、逐点运算与投影 | `map_combine`、`unique`；`scale` 只要求给定标量与其他标量可交换 |
 | [submodule](src/submodule.sp) | 子半模、交、和、核、带原像见证的像 | `le_inter`、`sum_le`、`sum_mono`、`image_le`、`le_preimage`、`range_le_kernel`、`injective_of_kernel` |
 | [span](src/span.sp) | 张成子模、展开系数、子模的有限基 `BasisOf` | `le`、`concat`、`split`、`generated_basis`、`ext`、`map_spans`、`map_independent`、`independent_of_zero`、`basis`、`pull_coord`、`transfer`、`transfer_member`、`image_basis` |
 | [coordinates](src/coordinates.sp) | 对偶族、有限基、按基向量的像延拓线性映射 | `recover`、`independent`、`lift_dual`、`extend_at`、`extend_unique`、`ext` |
-| [bilinear](src/bilinear.sp) | 双线性映射、二元点积、二阶行列式 | `fix_left`、`fix_right` 给出线性映射；`alternate_self` 证明交替映射在对角线上为零 |
+| [bilinear](src/bilinear.sp) | 双线性映射、二元点积、二阶行列式 | `fix_left`、`fix_right` 给出线性映射；`alternate_self` 证明交替映射在对角线上为零；`det_pair_apply` 给出二阶行列式的计算公式 |
 | [matmul](src/matmul.sp) | 半环上矩形矩阵的加法、乘法、行向量右乘和迹 | `assoc`、`identity_mul`、`mul_identity`、`map_mul`、`TrivialLeftKernel`、`trace_mul` |
 | [representation](src/representation.sp) | 线性映射的矩阵表示、从矩阵重建映射、换基 | `matrix_realize`、`realize_matrix`、`compose`、`change_inverse`、`trace_eq`、`size_eq` |
 | [elimination](src/elimination.sp) | 不做除法的行消元 | `clear_at` 证明指定元素变为零，`clear_combine` 和 `clear_mul` 说明删去该位置后向量和矩阵乘积的变化 |
@@ -68,6 +68,7 @@ fn test_row_norm() -> Bool {
 
 ## 使用边界
 
+- `pub` 导出名称，`open` 允许跨模块证明展开定义。例如 `finite.sum` 和 `selection.mix` 可直接展开。`integer.odd` 和 `halving.half` 的实现不对外展开；[消费示例](tests/consumer/src/main.sp)中的 `restore_negated_double` 用 `integer.opposite` 和 `integer.double` 证明偶数取反仍是偶数，再调用 `halving.restore`。
 - `List` 可以重复，求和与点积按出现次数计算。`Enumeration.once` 要求每个能单独识别目标的谓词恰好命中一次，并不假定所有类型都能判定相等。
 - `measure.below_average(fallback, xs, weight)` 只在空表时使用备用值。非空时，`listed` 证明清单可以在所选项处拆开；`bound` 证明所选权重乘以清单长度不超过权重总和。
 - `matrix.frobenius_sq` 返回每格平方之和，不开平方根。行列下标可以是不同类型；传入重复行或列会重复计数。目前不提供一般域上的矩阵秩或实数范数。
@@ -263,7 +264,7 @@ fn one_slot[K: Type@<0>](
 ) -> Empty {
     let c = matmul.mul(ring.integers.base, finite.unit.rows, a, b);
     let bound = dimension.row_factor_bound(ring.integers, ring.int_comm,
-        h => fields.bits.distinct(Id.map(integer.odd, h)), equality.bits, finite.bits,
+        integer.one_ne_zero, equality.bits, finite.bits,
         finite.unit.rows, a, b, c, (i, k) => refl(c(i, k)), independent);
     fields.bits.distinct(Id.reverse(bound))
 }
@@ -434,7 +435,7 @@ fn test_diagonal_split() -> Bool {
 列表拼接满足结合律，但拼接 `[false]` 和 `[true]` 时交换顺序会改变结果。整数加法允许换序，但也不能丢掉重复项。根据手里的证据选接口：
 
 - **只分段，不换序**：`fold.append` 只需要 `monoid.Monoid`。用 `fold.extend` 指定单元素的像，`extend_single` 和 `unique` 证明拼接同态存在且逐点唯一。用 `fold.map` 把同态移进求积。
-- **交换两重求积**：`fold.exchange` 另要交换律。两轴都可为空或有重复，不要求判定下标相等。在 Spore `0.0.1-alpha.2` 上用 `fold.rectangle` 表示二重积，直接嵌套高阶调用可能触发纯性误判。
+- **交换两重求积**：`fold.exchange` 另要交换律。两轴都可为空或有重复，不要求判定下标相等。用 `fold.rectangle` 先按行求积，再合并各行；`fold.rows` 允许用逐行等式替换每一行的积。
 - **按值重排**：在交换律的基础上，给出有限类型的完整枚举和相等判定后，`reindex.same_counts` 允许任意两份清单，只要求逐值出现次数相同。完整枚举的每个值恰好出现一次，直接用 `reindex.product` 或 `reindex.sum`。两端类型不同时用 `product_iso` 或 `sum_iso`。
 
 例如，下面独立构造一份反向枚举。构造者只需证明两个布尔值各出现一次，随后就能对**任意**自然数权重换序：

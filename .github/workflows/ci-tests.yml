@@ -20,7 +20,8 @@ jobs:
   test:
     name: Spore ${{ matrix.task }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # A single alpha.3 consumer check can exceed 15 minutes on hosted runners.
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:

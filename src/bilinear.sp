@@ -20,7 +20,7 @@ pub type Map[
 }
 
 ## Fixes the second vector, leaving a linear map in the first argument.
-pub fn fix_right[
+pub open fn fix_right[
     R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s], p: semimodule.Left[R, s]
 ](b: Map[R, s, m, n, p], y: n.V) -> linear_map.Map[R, s, m, p] {
     linear_map.Map[R, s, m, p] { apply: x => b.apply(x, y), laws: b.left(y) }
@@ -121,6 +121,13 @@ pub fn det_pair[R: Type@<0>](
 ) -> Map[R, r.base, semimodule.plane(r.base), semimodule.plane(r.base), semimodule.regular(r.base)] {
     let m = semimodule.regular(r.base);
     alternate(pull(action(m, comm), linear_map.first(m, m), linear_map.second(m, m)), r.negatives)
+}
+
+## Evaluates the determinant on two rows without unfolding the construction of the alternating form.
+pub fn det_pair_apply[R: Type@<0>](
+    r: ring.Ring[R], comm: monoid.Commutative(r.base.mul), x: finite.Pair[R, R], y: finite.Pair[R, R]
+) -> (det_pair(r, comm).apply(x, y) ~= ring.sub(r, r.base.mul.join(x.fst, y.snd), r.base.mul.join(y.fst, x.snd))) {
+    refl(det_pair(r, comm).apply(x, y))
 }
 
 fn test_orientation() -> Bool {

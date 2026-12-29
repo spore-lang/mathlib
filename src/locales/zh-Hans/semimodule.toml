@@ -77,31 +77,31 @@ text = "对向量和数乘，等于分别数乘后再相加。"
 [[entry]]
 kind = "fn"
 name = "semimodule.regular"
-based_on = "v1:sha256:201ff80fcafb77df052db0aa93a4510d45c3666c96c51d6b64e976bcbc46684f"
+based_on = "v1:sha256:ed1829cf894123c84b2f1090e4ffeea4a03751904eccb3dbfc0bf73d2cedb58f"
 text = "半环通过左乘作用在自身上。"
 
 [[entry]]
 kind = "fn"
 name = "semimodule.action"
-based_on = "v1:sha256:b4475541d0cf76940eb37f66d3fbff695ddf1da80503b58a2e4ebacf8242c339"
+based_on = "v1:sha256:6c95cb00cba9ed4af510af06939fe9b1dcc91ff3087fcaa8aecd4d951dc17f53"
 text = "固定标量的数乘保持向量加法和零向量，即使标量乘法不可交换也是如此。"
 
 [[entry]]
 kind = "fn"
 name = "semimodule.negatives"
-based_on = "v1:sha256:e752ad2f974e9a126891d559be58bb12de736bf4c25bda71d8bd359f5558cff6"
+based_on = "v1:sha256:d7b92bf3d3da7951756aefdb5f8d5f3f44ad3220f6abbdbf82eb4d4d785af0be"
 text = "在环上，用负一数乘就给出每个向量的相反向量，不用另给加法群结构。"
 
 [[entry]]
 kind = "fn"
 name = "semimodule.product"
-based_on = "v1:sha256:46cf5e80517cba5273815f5f244f48c612a6f71296a760d05d04dde1e6eb08f0"
+based_on = "v1:sha256:9d4e5a412f8c53fe9b2b06d89b35b01e0dc43aeeb52e3e1bfb68aab7ba384167"
 text = "同一半环上的两个向量组成有序对，加法与数乘均按分量进行。"
 
 [[entry]]
 kind = "fn"
 name = "semimodule.plane"
-based_on = "v1:sha256:496ae3523188581be2e53d389a720e94cd111c796c7152a03c13f5c6d495c4f2"
+based_on = "v1:sha256:a6371418f51bc36e8bdf6bbb3921db5606727c95a8f4da9d834579365881b924"
 text = "`s` 上的坐标平面：由两个标量组成的有序对，向量运算按分量进行。"
 
 [[entry]]
@@ -113,7 +113,7 @@ text = "用布尔指示值数乘向量，条件满足时保留向量，否则得
 [[entry]]
 kind = "fn"
 name = "semimodule.combine"
-based_on = "v1:sha256:b6bf43ca13468355999e2e9adf2169c291865e92d7850ec150a850061bc201a8"
+based_on = "v1:sha256:b82e88d2c4ca34154969c08202a3838f86a3b4f468c3e66072d7cee421ce5cbd"
 text = "按 `xs` 中的下标将数乘后的向量相加，重复下标按出现次数计入，空组合为零向量。"
 
 [[entry]]

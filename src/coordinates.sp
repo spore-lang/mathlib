@@ -27,7 +27,7 @@ pub type Dual[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.L
 }
 
 ## Expands a coefficient function into a vector using the listed family.
-pub fn synthesize[
+pub open fn synthesize[
     I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]
 ](d: Dual[I, R, s, m], c: I -> R) -> m.V {
     semimodule.combine(m, d.indices.rows, c, d.vector)
@@ -133,7 +133,7 @@ pub fn ext[
 
 ## Chosen preimages of a dual family form a dual family in the source.
 ## Compose the readers with `f`; no linear section or other preimages are required.
-pub fn lift_dual[
+pub open fn lift_dual[
     I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R],
     m: semimodule.Left[R, s], n: semimodule.Left[R, s]
 ](
@@ -149,7 +149,7 @@ pub fn lift_dual[
 
 ## Maps a dual family by a linear injection with a specified linear left inverse.
 ## To read a coordinate of a target vector, apply `g` first. No right inverse is required.
-pub fn map_dual[
+pub open fn map_dual[
     I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R],
     m: semimodule.Left[R, s], n: semimodule.Left[R, s]
 ](
@@ -181,7 +181,7 @@ pub fn map_basis[
 }
 
 ## The scalar semimodule has the single basis vector one, with the identity as coordinate reader.
-pub fn regular[R: Type@<0>](s: semiring.Semiring[R]) -> Basis[Unit, R, s, semimodule.regular(s)] {
+pub open fn regular[R: Type@<0>](s: semiring.Semiring[R]) -> Basis[Unit, R, s, semimodule.regular(s)] {
     let m = semimodule.regular(s);
     let d = Dual[Unit, R, s, m] {
         indices: finite.unit, equal: equality.unit, vector: _ => s.mul.unit,
@@ -190,7 +190,7 @@ pub fn regular[R: Type@<0>](s: semiring.Semiring[R]) -> Basis[Unit, R, s, semimo
     Basis[Unit, R, s, m] { dual: d, expand: x => s.add.right(s.mul.join(x, s.mul.unit)) >> s.mul.right(x) }
 }
 
-fn axis[R: Type@<0>](s: semiring.Semiring[R], i: Bool) -> finite.Pair[R, R] {
+open fn axis[R: Type@<0>](s: semiring.Semiring[R], i: Bool) -> finite.Pair[R, R] {
     if i { finite.pair(s.add.unit, s.mul.unit) } else { finite.pair(s.mul.unit, s.add.unit) }
 }
 
@@ -203,7 +203,7 @@ fn projection[R: Type@<0>](s: semiring.Semiring[R], i: Bool) -> (
 
 ## The two coordinate axes and projections form a basis of the plane over any semiring.
 ## The first coordinate is indexed by `false`, the second by `true`.
-pub fn plane[R: Type@<0>](s: semiring.Semiring[R]) -> Basis[Bool, R, s, semimodule.plane(s)] {
+pub open fn plane[R: Type@<0>](s: semiring.Semiring[R]) -> Basis[Bool, R, s, semimodule.plane(s)] {
     let m = semimodule.plane(s);
     let d = Dual[Bool, R, s, m] {
         indices: finite.bits, equal: equality.bits, vector: i => axis(s, i), coord: i => projection(s, i),
