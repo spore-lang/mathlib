@@ -1,5 +1,9 @@
+@doc.module("Doubling, halving toward zero, and infinite descent for integer-valued states.")
+
+import int_add;
 import integer;
 import measure;
+import monoid;
 
 infixr:30 ">>" = Id.compose;
 static zero: Nat = Nat.Zero {};
@@ -10,6 +14,7 @@ fn twice(n: Nat) -> Nat {
 }
 
 # 正数与负数分别按绝对值移一位。负数构造器的下标比绝对值少一。
+## Doubles a signed integer by shifting its magnitude one bit to the left.
 pub fn shift(x: Int) -> Int {
     Int.induct(_ => Int, n => Int.of_nat(twice(n)), k => Int.neg_succ(next(twice(k))), x)
 }
@@ -21,6 +26,7 @@ fn twice_sum(n: Nat) -> (twice(n) ~= n + n) {
         (k, ih) => Id.map(x => next(next(x)), ih) >> Id.map(next, Id.reverse(measure.next_left(k, k))), n)
 }
 
+## Identifies `shift(x)` with `x + x` for either sign.
 pub fn double(x: Int) -> (shift(x) ~= x + x) {
     Int.induct(y => shift(y) ~= y + y,
         n => Id.map(Int.of_nat, twice_sum(n)),
@@ -32,45 +38,20 @@ fn shift_size(x: Int) -> (magnitude(shift(x)) ~= twice(magnitude(x))) {
         n => refl(twice(n)), k => refl(twice(next(k))), x)
 }
 
-fn negate(x: Int) -> (shift(Int.negate(x)) ~= Int.negate(shift(x))) {
-    Int.induct(y => shift(Int.negate(y)) ~= Int.negate(shift(y)),
-        n => match n {
-            Nat.Zero {} => refl(0),
-            Nat.Succ { previous: let k } => refl(Int.neg_succ(next(twice(k))))
-        },
-        k => refl(Int.of_nat(twice(next(k)))), x)
-}
-
-fn plus(a: Nat, b: Nat) -> (twice(a + b) ~= twice(a) + twice(b)) {
-    Nat.induct(k => twice(a + k) ~= twice(a) + twice(k), refl(twice(a)),
-        (_, ih) => Id.map(x => next(next(x)), ih), b)
-}
-
-fn mixed(a: Nat, b: Nat) -> (
-    shift(Int.of_nat(a) + Int.neg_succ(b)) ~= shift(Int.of_nat(a)) + shift(Int.neg_succ(b))
-) {
-    match a {
-        Nat.Zero {} => refl(shift(Int.neg_succ(b))),
-        Nat.Succ { previous: let m } => match b {
-            Nat.Zero {} => refl(shift(Int.of_nat(m))),
-            Nat.Succ { previous: let k } => mixed(m, k)
-        }
-    }
-}
-
-fn negatives(a: Nat, b: Nat) -> (
-    shift(Int.neg_succ(a) + Int.neg_succ(b)) ~= shift(Int.neg_succ(a)) + shift(Int.neg_succ(b))
-) {
-    let left = measure.next_left(twice(a), twice(b));
-    Id.map(x => Int.neg_succ(next(next(x))), Id.map(next, plus(a, b)) >> Id.reverse(left))
-}
-
+## Doubling a sum equals adding the doubles of the summands.
 pub fn add(x: Int, y: Int) -> (shift(x + y) ~= shift(x) + shift(y)) {
-    Int.induct(a => shift(a + y) ~= shift(a) + shift(y),
-        a => Int.induct(b => shift(Int.of_nat(a) + b) ~= shift(Int.of_nat(a)) + shift(b),
-            b => Id.map(Int.of_nat, plus(a, b)), b => mixed(a, b), y),
-        a => Int.induct(b => shift(Int.neg_succ(a) + b) ~= shift(Int.neg_succ(a)) + shift(b),
-            b => mixed(b, a), b => negatives(a, b), y), x)
+    double(x + y) >> monoid.interchange(int_add.addition, int_add.comm, x, y, x, y) >>
+        Id.map(a => a + (y + y), Id.reverse(double(x))) >>
+        Id.map(b => shift(x) + b, Id.reverse(double(y)))
+}
+
+## The additive endomorphism of the integers that doubles its input.
+pub static doubling = monoid.Hom[Int, Int, int_add.addition, int_add.addition] {
+    apply: shift, unit: refl(0), join: add
+};
+
+fn negate(x: Int) -> (shift(Int.negate(x)) ~= Int.negate(shift(x))) {
+    monoid.map_inverse(doubling, int_add.opposites, int_add.opposites, x)
 }
 
 fn positive_product(n: Nat, y: Int) -> (shift(Int.of_nat(n) * y) ~= Int.of_nat(n) * shift(y)) {
@@ -78,6 +59,7 @@ fn positive_product(n: Nat, y: Int) -> (shift(Int.of_nat(n) * y) ~= Int.of_nat(n
         (k, ih) => add(Int.of_nat(k) * y, y) >> Id.map(t => t + shift(y), ih), n)
 }
 
+## Moves doubling from a product to its second factor.
 pub fn product(x: Int, y: Int) -> (shift(x * y) ~= x * shift(y)) {
     Int.induct(a => shift(a * y) ~= a * shift(y),
         n => positive_product(n, y),
@@ -94,7 +76,7 @@ fn half_nat(n: Nat) -> Nat {
     }
 }
 
-# 奇数向零取整；restore 的前提排除这种情况。
+## Divides by two, rounding toward zero. For example, `half(-3)` is minus one.
 pub fn half(x: Int) -> Int {
     Int.induct(_ => Int, n => Int.of_nat(half_nat(n)),
         k => Int.negate(Int.of_nat(half_nat(next(k)))), x)
@@ -112,6 +94,7 @@ fn restore_nat(n: Nat, even: integer.odd(Int.of_nat(n)) ~= false) -> (twice(half
     }
 }
 
+## For even `x`, doubling its half recovers `x`. Odd inputs lose one bit when halved.
 pub fn restore(x: Int, even: integer.odd(x) ~= false) -> (shift(half(x)) ~= x) {
     Int.induct(y => (integer.odd(y) ~= false) -> (shift(half(y)) ~= y),
         n => h => Id.map(Int.of_nat, restore_nat(n, h)),
@@ -135,6 +118,7 @@ fn shrink(n: Nat, k: Nat, small: measure.at_most(twice(n), next(k))) -> measure.
     }
 }
 
+## If doubling an integer gives zero, the integer is zero.
 pub fn unshift(x: Int, h: shift(x) ~= 0) -> (x ~= 0) {
     let size = Id.reverse(shift_size(x)) >> Id.map(magnitude, h);
     let small = Id.map(n => n <= next(zero), size);
@@ -157,7 +141,8 @@ fn bounded[A: Type@<0>](
     }
 }
 
-# 若每个状态的整数读数都是后继状态读数的两倍，读数只能为零。
+## If every `step` exactly halves the integer `value`, its value at `seed` must be zero. The proof uses
+## the initial magnitude as a bound.
 pub fn descend[A: Type@<0>](
     value: A -> Int, step: A -> A, law: (s: A) -> (shift(value(step(s))) ~= value(s)), seed: A
 ) -> (value(seed) ~= 0) {

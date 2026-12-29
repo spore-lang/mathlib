@@ -1,0 +1,165 @@
+format = 1
+language = "zh-Hans"
+module = "measure"
+
+[[entry]]
+kind = "module"
+name = "measure"
+based_on = "v1:sha256:88db942369e79227e686b806202c685d1e689a2e772dc4b15bad130f16cb74d2"
+text = "自然数不等式、有限和的界，以及选取权重不超过平均值的项。"
+
+[[entry]]
+kind = "fn"
+name = "measure.at_most"
+based_on = "v1:sha256:23ab5afd8e239ea963bcbc11a420c3a8a8114cad0d7facfaef28dee9ee9be2d3"
+text = "表示自然数比较 `a <= b` 成立的命题。"
+
+[[entry]]
+kind = "fn"
+name = "measure.reflexive"
+based_on = "v1:sha256:7b9a8e0d026e0131fb4bed0527b072c94a5d7b809556e902af341e07f4da9657"
+text = "每个自然数都小于或等于自身。"
+
+[[entry]]
+kind = "fn"
+name = "measure.trans"
+based_on = "v1:sha256:666903825ba08fc24ced579bbfb5e568d41932156a84b661522ac02a2b218c44"
+text = "以 `b` 为中间值连接两个不等式，推出 `a` 不超过 `c`。"
+
+[[entry]]
+kind = "fn"
+name = "measure.grow"
+based_on = "v1:sha256:4647a0bcea982a3a61e24054b603e66973b19a0a420b8b7d1cfd62ca8535a655"
+text = "将上界增加一，不等式仍成立。"
+
+[[entry]]
+kind = "fn"
+name = "measure.add_bound"
+based_on = "v1:sha256:5cc83112a07298f2c476ce1e97cfefd56daec4fcdfdcad31c6e70624e9174c04"
+text = "将两个自然数不等式的左右两侧分别相加。"
+
+[[entry]]
+kind = "fn"
+name = "measure.sum_bound"
+based_on = "v1:sha256:d6eaa6b73a601c33548ca48b8c163de547ae471fe1bd1e020f8be89adeedd471"
+text = "将每一项权重的不等式推广到同一列表上的总和。"
+
+[[entry]]
+kind = "fn"
+name = "measure.weigh"
+based_on = "v1:sha256:a89e1d67570dcf5b0b1781642f56544a865d90e5f8dbcf0cc290c7eaba476c66"
+text = "每次命中赋权重 `n`，未命中赋零，总和等于 `n` 乘以命中次数。"
+
+[[entry]]
+kind = "fn"
+name = "measure.zero_left"
+based_on = "v1:sha256:012212cce5f22f465908726d99f99725034c56c2a5d43c7e38bec022d9a82961"
+text = "在自然数左侧加零，原数不变。"
+
+[[entry]]
+kind = "fn"
+name = "measure.term_bound"
+based_on = "v1:sha256:f94c478d76724a94565f34247ef77709de4eba5653175353ad4e6acff52d6f05"
+text = "若测试恰好命中一项且该项为 `j`，则 `f(j)` 不超过总和。不要求任意两个下标都能判等。"
+
+[[entry]]
+kind = "fn"
+name = "measure.below_zero"
+based_on = "v1:sha256:992742d409d8dafeff9e3710f0c3b20b582dccb29f3abcb02ba7bb5eae27e313"
+text = "不超过零的自然数只能是零。"
+
+[[entry]]
+kind = "fn"
+name = "measure.is_zero"
+based_on = "v1:sha256:8213e0c6580a41526e1648d80b59d0e2b434b1893213d9fd8c43f5af56be9f11"
+text = "判断自然数是否为零。"
+
+[[entry]]
+kind = "fn"
+name = "measure.next_left"
+based_on = "v1:sha256:0ebdb77d671ede011fbd064732ec7a91ed00f27aa1e95a6fe6d21ffb07724d01"
+text = "将左侧加数上的后继运算移到整个和上。"
+
+[[entry]]
+kind = "fn"
+name = "measure.scale"
+based_on = "v1:sha256:9c90540c31045f1fe8847d5ebe6995f4888fc4b65ea8be85385c815b8f295302"
+text = "在不等式两侧同时右乘自然数 `n`，不等式仍成立。"
+
+[[entry]]
+kind = "type"
+name = "measure.Choice"
+based_on = "v1:sha256:d79c532466e38776ba065b17c58cdddb9413beec2f074d32954c084551fedbe6"
+text = "选中的项，附带无需除法的平均值界，以及列表非空时的成员见证。"
+
+[[entry]]
+kind = "field"
+name = "measure.Choice.item"
+based_on = "v1:sha256:dc66e5c4675c8b62c6527430e274c230774b359faedab9e42fbceb067e592feb"
+text = "选中的列表项；列表为空时取备用值。"
+
+[[entry]]
+kind = "field"
+name = "measure.Choice.bound"
+based_on = "v1:sha256:0c038a6fb4d539a7fe964dbbd5861afe833b37e387a4d075287118dcf405b7ef"
+text = "所选项的权重乘以列表长度，不超过全部权重之和。"
+
+[[entry]]
+kind = "field"
+name = "measure.Choice.listed"
+based_on = "v1:sha256:a70550f2f891cbd5040e0aedd6d11622bbcad84c3f25f964ca9d93bb7d756130"
+text = "给出列表长度非零的证明后，便可定位选中项在列表中的一次出现。"
+
+[[entry]]
+kind = "fn"
+name = "measure.below_average"
+based_on = "v1:sha256:684adb2d164749048c0d078f33e1cb2dfd4d6a50524d5f053530a3a880a2fde8"
+text = "选出列表中权重不超过平均值的一项。仅在列表为空时使用 `fallback`。"
+
+[[entry]]
+kind = "fn"
+name = "measure.zero_budget"
+based_on = "v1:sha256:a210ff6af513147177ab0d567ea97151187432252a2895845e9f7e64050d21b4"
+text = "列表长度不超过零权重的项数加上权重总和，因为每个正的自然数权重都至少为一。"
+
+[[entry]]
+kind = "fn"
+name = "measure.assoc"
+based_on = "v1:sha256:b86c76d79050c00254bae2114f0eeb04e8b1aed5685026c1cadb6a380cda8d41"
+text = "改变三个自然数相加时的括号位置。"
+
+[[entry]]
+kind = "fn"
+name = "measure.swap"
+based_on = "v1:sha256:0fb643b89893b80596d16bd3e85ecaa122dcd66c0ba2c56b3a0b5bc4e8116d17"
+text = "交换自然数加法中的两个加数。"
+
+[[entry]]
+kind = "static"
+name = "measure.addition"
+based_on = "v1:sha256:aac66aff97a43381b515ca8996994cc924a280e55bb442e82cbb44c783d3a502"
+text = "以零为单位元的自然数加法幺半群。交换律由 `swap` 给出。"
+
+[[entry]]
+kind = "fn"
+name = "measure.regroup"
+based_on = "v1:sha256:e46ad1624676b949e3b8bcf930f477dac95516478c0a2c97ec6f7d560e1e6321"
+text = "交换中间两个加数，将 `(a + b) + (c + d)` 改写为 `(a + c) + (b + d)`。"
+
+[[entry]]
+kind = "fn"
+name = "measure.sum_zero"
+based_on = "v1:sha256:3d776fc1cdb4628abba169058359366881e198ab2a7e6c122b23139fb0bc0385"
+text = "各项权重均为零时，总和为零。空列表也成立。"
+
+[[entry]]
+kind = "fn"
+name = "measure.sum_add"
+based_on = "v1:sha256:2551560b4a1fd54467c54ede94dbfcf747edbe7b5fb4d90f6944ac400647c758"
+text = "同一列表上的两个和相加，等于先逐项相加再求和。"
+
+[[entry]]
+kind = "fn"
+name = "measure.distribute"
+based_on = "v1:sha256:91ec11c8cffabb2edee9b513a947a69c676597b451fcf173aa406368c75a01fa"
+text = "将自然数之和右乘 `n`，等价于将各个加数分别右乘同一个数后再相加。"

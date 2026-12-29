@@ -1,27 +1,44 @@
+@doc.module("Ordered accumulation over a Boolean selection and recovery of a single coefficient.")
+
 import finite;
+import monoid;
 
 infixr:30 ">>" = Id.compose;
 
-# 按清单顺序累加，既不交换也不重排。只有 read_back 用到右零律。
+## An operation with a right identity. Only `read_back` needs the right identity law;
+## neither associativity nor commutativity is required.
 pub type Scalars {
+    ## The type of the coefficients and the accumulated result.
     pub field K: Type@<0>;
+    ## The result when no entry is selected.
     pub field zero: K;
+    ## Combines the current coefficient on the left with the result for the tail on the right.
     pub field add: (K, K) -> K;
+    ## Combining a coefficient with `zero` on its right returns that coefficient.
     pub field right_zero: (x: K) -> (add(x, zero) ~= x);
 }
 
+## Keeps the operation, identity, and right identity law of a monoid for use with `mix`.
+pub fn from_monoid[A: Type@<0>](m: monoid.Monoid[A]) -> Scalars {
+    Scalars { K: A, zero: m.unit, add: m.join, right_zero: m.right }
+}
+
+## Accumulates natural numbers by addition, starting at zero.
 pub static numbers = Scalars { K: Nat, zero: finite.zero, add: Nat.plus, right_zero: n => refl(n) };
 
+## Combines `n` copies of `x`, associating to the right and ending in `k.zero`.
 pub fn copies(k: Scalars, n: Nat, x: k.K) -> k.K {
     Nat.induct(_ => k.K, k.zero, (_, tail) => k.add(x, tail), n)
 }
 
+## Accumulates `v(x)` for each occurrence where `lit(x)` is true, preserving list order.
 pub fn mix[A: Type@<0>](
     xs: List[A], k: Scalars, v: A -> k.K, lit: A -> Bool
 ) -> k.K {
     List.induct[A](_ => k.K, k.zero, (x, _, tail) => if lit(x) { k.add(v(x), tail) } else { tail }, xs)
 }
 
+## Pointwise equal tests give the same accumulated value on the same list.
 pub fn same_mix[A: Type@<0>](
     xs: List[A], k: Scalars, v: A -> k.K, f: A -> Bool, g: A -> Bool,
     equal: (x: A) -> (f(x) ~= g(x))
@@ -44,7 +61,8 @@ fn count_step[A: Type@<0>](
     }
 }
 
-# 谓词只命中 j，不要求 j 真的出现，也不要求清单无重复。
+## If only `j` can match, each match contributes one copy of `v(j)`.
+## There may be no matches or several.
 pub fn read_count[A: Type@<0>](
     xs: List[A], k: Scalars, v: A -> k.K, p: A -> Bool, j: A, only: (i: A) -> (p(i) ~= true) -> (i ~= j)
 ) -> (mix(xs, k, v, p) ~= copies(k, finite.count(xs, p), v(j))) {
@@ -53,6 +71,7 @@ pub fn read_count[A: Type@<0>](
             count_step(k, v, i, j, finite.count(tail, p), p(i), only(i)), xs)
 }
 
+## Recovers `v(j)` when exactly one occurrence matches and every match identifies `j`.
 pub fn read_back[A: Type@<0>](
     xs: List[A], k: Scalars, v: A -> k.K, p: A -> Bool, j: A,
     only: (i: A) -> (p(i) ~= true) -> (i ~= j), once: finite.count(xs, p) ~= finite.one

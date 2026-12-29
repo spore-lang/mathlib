@@ -1,0 +1,39 @@
+format = 1
+language = "zh-Hans"
+module = "vector"
+
+[[entry]]
+kind = "module"
+name = "vector"
+based_on = "v1:sha256:cb7695ff3ae8de7d767a736e48236f36327a8e1e853e8973512b660edcc94e1d"
+text = "下标列表上的整数点积、点积的奇偶性与精确减半。"
+
+[[entry]]
+kind = "static"
+name = "vector.binary"
+based_on = "v1:sha256:fd1af58f3a7a166715ee4c4c81a1fc550997823c481fc59034fb82ec73be3a01"
+text = "用异或累加选中的比特，没有选中任何项时返回 `false`。"
+
+[[entry]]
+kind = "fn"
+name = "vector.dot"
+based_on = "v1:sha256:ec430c99737eadf68aa9df0597167e642ac35917b765843b2278a864e9580c38"
+text = "对所列下标逐项累加 `z(i) * v(i)`。重复下标重复计入，空列表得到零。"
+
+[[entry]]
+kind = "fn"
+name = "vector.dot_reindex"
+based_on = "v1:sha256:989058f7d9b5c5772a3f0104c990fd0b129d3719962724181a2881ebbb6f4cae"
+text = "下标相等性可判定时，更换同一下标类型的枚举不改变点积。"
+
+[[entry]]
+kind = "fn"
+name = "vector.parity"
+based_on = "v1:sha256:8c7ee675e5431269964e9f9a4758aa24f74edeba8e445f9e68c2b7a3001edbcf"
+text = "只取 `z(i)` 为奇数的位置，将这些位置上 `v(i)` 的奇偶位异或，得到点积的奇偶位。"
+
+[[entry]]
+kind = "fn"
+name = "vector.halve"
+based_on = "v1:sha256:3c09e6ad84da06f2547f947d76a1de85f5084ccc66242894fa6a305985493224"
+text = "若 `v` 的每个分量都是偶数，则先将它逐项减半再求点积，所得结果加倍后等于原点积。"

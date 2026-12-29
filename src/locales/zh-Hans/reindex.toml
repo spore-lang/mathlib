@@ -1,0 +1,81 @@
+format = 1
+language = "zh-Hans"
+module = "reindex"
+
+[[entry]]
+kind = "module"
+name = "reindex"
+based_on = "v1:sha256:f6631920a99a3a1deb916d143e43fe0a9d6a5f92e2d1ef6a58746c0354e77d68"
+text = "按出现次数重组有限积，以及沿同构换元。"
+
+[[entry]]
+kind = "fn"
+name = "reindex.enumerate"
+based_on = "v1:sha256:e3344305cb84e2813829bade1574898429ca2e8828e4b0c6e0a8aa9bf8859713"
+text = "用相等判定证明每个值恰好出现一次，就能构造 `finite.Enumeration`，无需再为每个识别谓词分别证明计数。"
+
+[[entry]]
+kind = "fn"
+name = "reindex.bucket"
+based_on = "v1:sha256:14b11c06f664d24748b3d4a277f8b0306342b00be23f03147c001536a1152000"
+text = "每出现一次 `j` 就计入一份 `f(j)`。未出现的值贡献单位元。"
+
+[[entry]]
+kind = "fn"
+name = "reindex.histogram"
+based_on = "v1:sha256:13b4fdb607c5d764daac033787faf3b518ac87600a78396e6852874e9db8c1d7"
+text = "将交换幺半群中的积按值分组，`keys` 中每一项对应一个 `bucket`。只有 `keys` 需要完整枚举，输入 `xs` 可以包含重复项或遗漏某些值。"
+
+[[entry]]
+kind = "fn"
+name = "reindex.same_counts"
+based_on = "v1:sha256:d2cfcc2f9faee8357d421839958d2fb3bdde49fde4194ceaf5d2bacd16e23a2c"
+text = "给定完整枚举和相等判定，若每个值在两份列表中的出现次数都相同，则交换幺半群上的积相等。仅有长度相同还不够。"
+
+[[entry]]
+kind = "fn"
+name = "reindex.product"
+based_on = "v1:sha256:bdff16cec52a14be4c271d5f8dc477db76d0c0a8a1a4bbb784b6adc26eb903e3"
+text = "下标类型的相等性可判定时，交换幺半群上的积与选用哪份枚举无关。"
+
+[[entry]]
+kind = "fn"
+name = "reindex.product_iso"
+based_on = "v1:sha256:d5d2c3f53df5a9519eec1a1d3ef4736a2a06b613c31bcbd87c679422fdff6949"
+text = "在交换幺半群的积中沿 `e` 换元。两端的枚举可以独立选取。"
+
+[[entry]]
+kind = "fn"
+name = "reindex.fold_sum"
+based_on = "v1:sha256:a64b2bffe3a9b6febddd0cd6edc32622198e2a249007677efe79acdd2840d810"
+text = "证明自然数加法下的 `fold.product` 等于 `finite.sum`。前者把当前项加在左侧，后者加在右侧。"
+
+[[entry]]
+kind = "fn"
+name = "reindex.sum"
+based_on = "v1:sha256:a86b1b02098b88a6f62cb831cba85c596956a8b6c47c02879a7811d83f12f423"
+text = "对相等性可判定的类型，任意两份枚举给出的自然数权重总和相等。"
+
+[[entry]]
+kind = "fn"
+name = "reindex.sum_iso"
+based_on = "v1:sha256:93b2aaafaa2934ab30f01e43c7470b90721d5c021d9c9a0b2e27e3c921120216"
+text = "对源枚举的每个下标先应用 `e.pack` 再取权重，求和结果等于直接在目标枚举上求和。"
+
+[[entry]]
+kind = "fn"
+name = "reindex.count"
+based_on = "v1:sha256:21ab369c730c467ffa0e089057e4dea4c3e7fb103719cb00a1b8af9951847504"
+text = "下标相等性可判定时，同一个布尔测试在任意两份枚举中的命中次数相同。"
+
+[[entry]]
+kind = "fn"
+name = "reindex.size"
+based_on = "v1:sha256:db36a10555bc3e38b401811847be74b89cf55886551870263024f452ad43f167"
+text = "若一个类型的相等性可判定，则它的任意两份枚举长度相同。"
+
+[[entry]]
+kind = "fn"
+name = "reindex.size_iso"
+based_on = "v1:sha256:f67e22fc3df3c18a47b6e25a5bb14123ab1aa653edbfca734fc6e00d4ab6aa6a"
+text = "若源类型的相等性可判定，则同构两端的枚举长度相同。"

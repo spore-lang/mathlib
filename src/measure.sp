@@ -1,18 +1,24 @@
+@doc.module("Natural-number inequalities, bounds on finite sums, and selection at or below the average.")
+
 import finite;
+import monoid;
 
 infixr:30 ">>" = Id.compose;
 
 static zero = finite.zero;
 static next = finite.next;
 
+## The proposition that the natural-number comparison `a <= b` returns true.
 pub fn at_most(a: Nat, b: Nat) -> Type { (a <= b) ~= true }
 
 fn impossible[A: Type@<0>](p: false ~= true) -> A {
     Id.transport[Bool, false, true](x => if x { A } else { Unit }, p, ())
 }
 
+## Every natural number is at most itself.
 pub fn reflexive(n: Nat) -> at_most(n, n) { Nat.induct(k => at_most(k, k), refl(true), (_, ih) => ih, n) }
 
+## Combines bounds through a common middle value `b` to prove that `a` is at most `c`.
 pub fn trans(a: Nat, b: Nat, c: Nat, ab: at_most(a, b), bc: at_most(b, c)) -> at_most(a, c) {
     match a {
         Nat.Zero {} => refl(true),
@@ -26,6 +32,7 @@ pub fn trans(a: Nat, b: Nat, c: Nat, ab: at_most(a, b), bc: at_most(b, c)) -> at
     }
 }
 
+## Weakens an upper bound by increasing it by one.
 pub fn grow(a: Nat, b: Nat, ab: at_most(a, b)) -> at_most(a, next(b)) {
     match a {
         Nat.Zero {} => refl(true),
@@ -36,6 +43,7 @@ pub fn grow(a: Nat, b: Nat, ab: at_most(a, b)) -> at_most(a, next(b)) {
     }
 }
 
+## Adds two natural-number inequalities term by term.
 pub fn add_bound(a: Nat, b: Nat, c: Nat, d: Nat,
     ab: at_most(a, b), cd: at_most(c, d)
 ) -> at_most(a + c, b + d) {
@@ -48,6 +56,7 @@ pub fn add_bound(a: Nat, b: Nat, c: Nat, d: Nat,
     }
 }
 
+## Lifts a pointwise bound on weights to a bound on their sums over the same list.
 pub fn sum_bound[A: Type@<0>](
     xs: List[A], f: A -> Nat, g: A -> Nat, bound: (i: A) -> at_most(f(i), g(i))
 ) -> at_most(finite.sum(xs, f), finite.sum(xs, g)) {
@@ -61,6 +70,7 @@ fn step(n: Nat, k: Nat, yes: Bool) -> (
     match yes { Bool.True {} => refl(n * k + n), Bool.False {} => refl(n * k) }
 }
 
+## Giving each match weight `n` and each miss weight zero yields `n` times the number of matches.
 pub fn weigh[A: Type@<0>](
     xs: List[A], p: A -> Bool, n: Nat
 ) -> (n * finite.count(xs, p) ~= finite.sum(xs, i => if p(i) { n } else { zero })) {
@@ -69,6 +79,7 @@ pub fn weigh[A: Type@<0>](
         (i, tail, ih) => step(n, finite.count(tail, p), p(i)) >> Id.map(x => x + f(i), ih), xs)
 }
 
+## Adding zero on the left preserves a natural number.
 pub fn zero_left(n: Nat) -> (zero + n ~= n) {
     Nat.induct(k => zero + k ~= k, refl(zero), (_, ih) => Id.map(next, ih), n)
 }
@@ -80,7 +91,8 @@ fn single(n: Nat, m: Nat, lit: Bool, only: (lit ~= true) -> (n ~= m)) -> at_most
     }
 }
 
-# 只需要一个恰好出现一次的目标，不要求其余元素可比较。
+## Bounds `f(j)` by the whole sum if a test selects exactly one item and that item is `j`.
+## No equality test between arbitrary indices is needed.
 pub fn term_bound[A: Type@<0>](
     xs: List[A], f: A -> Nat, j: A, p: A -> Bool,
     once: finite.count(xs, p) ~= finite.one, only: (i: A) -> (p(i) ~= true) -> (i ~= j)
@@ -92,12 +104,15 @@ pub fn term_bound[A: Type@<0>](
         sum_bound(xs, g, f, i => single(n, f(i), p(i), h => Id.map(f, Id.reverse(only(i)(h)))))
 }
 
+## A natural number bounded above by zero is zero.
 pub fn below_zero(n: Nat, h: at_most(n, zero)) -> (n ~= zero) {
     match n { Nat.Zero {} => refl(zero), Nat.Succ { ... } => impossible(h) }
 }
 
+## Tests whether a natural number is zero.
 pub fn is_zero(n: Nat) -> Bool { n <= zero }
 
+## Moves the successor from the left summand to the whole sum.
 pub fn next_left(a: Nat, b: Nat) -> (next(a) + b ~= next(a + b)) {
     Nat.induct(k => next(a) + k ~= next(a + k), refl(next(a)), (_, ih) => Id.map(next, ih), b)
 }
@@ -112,15 +127,19 @@ fn flip(a: Nat, b: Nat, no: (a <= b) ~= false) -> at_most(b, a) {
     }
 }
 
+## Preserves a bound by multiplying both sides on the right by `n`.
 pub fn scale(n: Nat, a: Nat, b: Nat, h: at_most(a, b)) -> at_most(a * n, b * n) {
     Nat.induct(k => at_most(a * k, b * k), refl(true),
         (k, ih) => add_bound(a * k, b * k, a, b, ih, h), n)
 }
 
-# 用交叉相乘表达平均值界。只有空表才允许返回表外的备用值。
+## A selected item with a division-free average bound and a membership witness for nonempty lists.
 pub type Choice[A: Type@<0>, xs: List[A], f: A -> Nat] {
+    ## The chosen entry, or a fallback when the list is empty.
     pub field item: A;
+    ## The chosen weight times the list length is at most the sum of all weights.
     pub erased field bound: at_most(f(item) * finite.size(xs), finite.sum(xs, f));
+    ## Locates the chosen item in the list given a proof that its length is nonzero.
     pub erased field listed: (is_zero(finite.size(xs)) ~= false) -> finite.Member[A, xs, item];
 }
 
@@ -161,6 +180,7 @@ fn prepend[A: Type@<0>](
     }
 }
 
+## Selects a listed item whose weight is at most the average. Uses `fallback` only for an empty list.
 pub fn below_average[A: Type@<0>](fallback: A, xs: List[A], f: A -> Nat) -> Choice[A, xs, f] {
     List.induct[A](ys => Choice[A, ys, f],
         Choice[A, [], f] { item: fallback, bound: refl(true), listed: h => impossible(Id.reverse(h)) },
@@ -179,6 +199,8 @@ fn charge(n: Nat, kept: Nat, cost: Nat, w: Nat, ih: at_most(n, kept + cost)) -> 
     }
 }
 
+## The list length is at most the number of zero weights plus the sum of all weights.
+## Each positive natural weight contributes at least one to the sum.
 pub fn zero_budget[A: Type@<0>](xs: List[A], f: A -> Nat) -> at_most(
     finite.size(xs), finite.count(xs, i => is_zero(f(i))) + finite.sum(xs, f)
 ) {
@@ -187,25 +209,34 @@ pub fn zero_budget[A: Type@<0>](xs: List[A], f: A -> Nat) -> at_most(
         (i, tail, ih) => charge(finite.size(tail), finite.count(tail, keep), finite.sum(tail, f), f(i), ih), xs)
 }
 
+## Reassociates a sum of three natural numbers.
 pub fn assoc(a: Nat, b: Nat, c: Nat) -> ((a + b) + c ~= a + (b + c)) {
     Nat.induct(k => (a + b) + k ~= a + (b + k), refl(a + b),
         (_, ih) => Id.map(next, ih), c)
 }
 
+## Exchanges the two summands in a natural-number sum.
 pub fn swap(a: Nat, b: Nat) -> (a + b ~= b + a) {
     Nat.induct(k => a + k ~= k + a, Id.reverse(zero_left(a)),
         (k, ih) => Id.map(next, ih) >> Id.reverse(next_left(k, a)), b)
 }
 
+## Natural addition as a monoid with identity zero. Its commutativity proof is `swap`.
+pub static addition = monoid.Monoid[Nat] {
+    unit: zero, join: Nat.plus, left: zero_left, right: x => refl(x), assoc: assoc
+};
+
+## Exchanges the middle summands to turn `(a + b) + (c + d)` into `(a + c) + (b + d)`.
 pub fn regroup(a: Nat, b: Nat, c: Nat, d: Nat) -> ((a + b) + (c + d) ~= (a + c) + (b + d)) {
-    let middle = Id.reverse(assoc(b, c, d)) >> Id.map(x => x + d, swap(b, c)) >> assoc(c, b, d);
-    assoc(a, b, c + d) >> Id.map(x => a + x, middle) >> Id.reverse(assoc(a, c, b + d))
+    monoid.interchange(addition, swap, a, b, c, d)
 }
 
+## The sum of zero weights is zero, including on an empty list.
 pub fn sum_zero[A: Type@<0>](xs: List[A]) -> (finite.sum(xs, _ => zero) ~= zero) {
     List.induct[A](ys => finite.sum(ys, _ => zero) ~= zero, refl(zero), (_, _, ih) => ih, xs)
 }
 
+## Adding two sums over a common list gives the sum of the pointwise additions.
 pub fn sum_add[A: Type@<0>](
     xs: List[A], f: A -> Nat, g: A -> Nat
 ) -> (finite.sum(xs, f) + finite.sum(xs, g) ~= finite.sum(xs, x => f(x) + g(x))) {
@@ -215,6 +246,7 @@ pub fn sum_add[A: Type@<0>](
             Id.map(n => n + (f(x) + g(x)), ih), xs)
 }
 
+## Distributes right multiplication by `n` over a sum of natural numbers.
 pub fn distribute(a: Nat, b: Nat, n: Nat) -> ((a + b) * n ~= a * n + b * n) {
     Nat.induct(k => (a + b) * k ~= a * k + b * k, refl(zero),
         (k, ih) => Id.map(x => x + (a + b), ih) >> regroup(a * k, b * k, a, b), n)
