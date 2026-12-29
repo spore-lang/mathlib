@@ -118,6 +118,18 @@ text = "按 `xs` 中的下标将数乘后的向量相加，重复下标按出现
 
 [[entry]]
 kind = "fn"
+name = "semimodule.combine_zero"
+based_on = "v1:sha256:ce5f6cb7f0a73c764a6109a8685618d63acff9528e9db5c8c5c4145852085776"
+text = "系数全为零时，线性组合是零向量；清单可以为空或有重复下标。"
+
+[[entry]]
+kind = "fn"
+name = "semimodule.combine_single"
+based_on = "v1:sha256:f28dfa90a0d5b1e0696b735faf6b332096d31e20ff64b7c3f9277e2903f484df"
+text = "只在 `j` 处取一、其余位置取零的系数给出该下标对应的向量。判定只需识别这个下标，向量本身可以相同。"
+
+[[entry]]
+kind = "fn"
 name = "semimodule.combine_add"
 based_on = "v1:sha256:1ef755a3caa1c6a224e5540b5aecf96ef2f7272b0e489a413210655239273ca3"
 text = "对同一族向量，系数逐项相加所得的线性组合等于两个原组合的和。"

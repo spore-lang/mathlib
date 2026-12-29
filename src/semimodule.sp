@@ -112,6 +112,25 @@ pub fn combine[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     List.induct[I](_ => m.V, m.add.unit, (i, _, t) => m.add.join(m.scale(coeff(i), v(i)), t), xs)
 }
 
+## All coefficients zero give the zero vector, even for an empty list or repeated indices.
+pub fn combine_zero[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+    m: Left[R, s], xs: List[I], v: I -> m.V
+) -> (combine(m, xs, _ => s.add.unit, v) ~= m.add.unit) {
+    fold.congr(m.add, xs, i => m.scale(s.add.unit, v(i)), _ => m.add.unit, i => m.zero_scale(v(i))) >>
+        fold.unit(m.add, xs)
+}
+
+## The coefficients selecting only `j` give the vector at that index.
+## The index test must select exactly that value; the vectors themselves may coincide.
+pub fn combine_single[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+    m: Left[R, s], xs: finite.Enumeration[I], v: I -> m.V, j: I, p: I -> Bool,
+    hit: p(j) ~= true, only: (i: I) -> (p(i) ~= true) -> (i ~= j)
+) -> (combine(m, xs.rows, i => if p(i) { s.mul.unit } else { s.add.unit }, v) ~= v(j)) {
+    let term = (i: I) => m.scale(if p(i) { s.mul.unit } else { s.add.unit }, v(i));
+    fold.congr(m.add, xs.rows, term, i => if p(i) { v(i) } else { m.add.unit },
+        i => indicator_scale(m, p(i), v(i))) >> fold.single(m.add, xs, v, j, p, hit, only)
+}
+
 ## Adding coefficient functions adds their linear combinations of the same family.
 pub fn combine_add[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     m: Left[R, s], xs: List[I], a: I -> R, b: I -> R, v: I -> m.V

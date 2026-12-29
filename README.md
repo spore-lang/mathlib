@@ -50,15 +50,16 @@ fn test_row_norm() -> Bool {
 | [selection](src/selection.sp) | 按布尔谓词累加系数 | `read_count` 允许重复；`read_back` 要求目标恰好命中一次 |
 | [integer](src/integer.sp) | 有符号整数的奇偶性、绝对值、平方 | `add`、`product` 证明奇偶运算律，`square_zero` 从平方为零推出原数为零 |
 | [halving](src/halving.sp) | 整数加倍、向零取整的减半 | `restore` 还原偶数，`descend` 证明能反复精确减半的整数只能为零 |
-| [semimodule](src/semimodule.sp) | 左半模、积半模、有限线性组合 | `combine_add`、`scale_combine`；在环上由负一的作用构造向量的加法逆元 |
+| [semimodule](src/semimodule.sp) | 左半模、积半模、有限线性组合 | `combine_zero`、`combine_single`、`combine_add`、`scale_combine`；在环上由负一的作用构造向量的加法逆元 |
 | [linear_map](src/linear_map.sp) | 线性映射的复合、逐点运算与投影 | `map_combine`、`unique`；`scale` 只要求给定标量与其他标量可交换 |
 | [submodule](src/submodule.sp) | 子半模、核、带原像见证的像 | `image_le`、`le_preimage`、`range_le_kernel`、`injective_of_kernel` |
-| [coordinates](src/coordinates.sp) | 对偶族、有限基、按基向量的像延拓线性映射 | `recover`、`independent`、`extend_at`、`extend_unique`、`ext` |
+| [span](src/span.sp) | 张成子模、展开系数、从张成和线性无关构造基 | `le`、`ext`、`map_spans`、`map_independent`、`independent_of_zero`、`basis` |
+| [coordinates](src/coordinates.sp) | 对偶族、有限基、按基向量的像延拓线性映射 | `recover`、`independent`、`lift_dual`、`extend_at`、`extend_unique`、`ext` |
 | [bilinear](src/bilinear.sp) | 双线性映射、二元点积、二阶行列式 | `fix_left`、`fix_right` 给出线性映射；`alternate_self` 证明交替映射在对角线上为零 |
 | [matmul](src/matmul.sp) | 半环上矩形矩阵的加法、乘法、行向量右乘和迹 | `assoc`、`identity_mul`、`mul_identity`、`map_mul`、`trace_mul` |
 | [representation](src/representation.sp) | 线性映射的矩阵表示、从矩阵重建映射、换基 | `matrix_realize`、`realize_matrix`、`compose`、`change_inverse`、`trace_eq`、`size_eq` |
 | [elimination](src/elimination.sp) | 不做除法的行消元 | `clear_at` 证明指定元素变为零，`clear_mul` 证明删去该位置后乘积的变化 |
-| [dimension](src/dimension.sp) | 矩阵分解的大小限制、有限基等长 | `nilpotent_of_short`、`identity_bound`、`dual_le_generators`、`dual_le_basis`、`basis_size_eq` |
+| [dimension](src/dimension.sp) | 矩阵分解的大小限制、有限基等长 | `nilpotent_of_short`、`identity_bound`、`dual_le_generators`、`dual_le_basis`、`basis_size_eq`、`surjective_bound` |
 | [vector](src/vector.sp) | 整数点积 | `parity` 给出点积最低位，`halve` 处理一侧系数全偶的情形 |
 | [matrix](src/matrix.sp) | 矩形整数矩阵的列平方和、总平方和及零列数 | `column_bound` 限制非零列数，`one_per_column` 计算每列恰有一个 1 的指示矩阵平方和 |
 
@@ -132,6 +133,48 @@ fn test_from_columns() -> Bool {
 
 同一应用还对照上面的 Algebra 示例，检查线性映射复合、算子相减、双线性展开和剪切矩阵的二阶行列式。这里没有假设所有半模都有基，也没有定义一般维数或任意阶行列式。
 
+## 能表示所有向量，就能当作基吗？
+
+2 和 3 能生成每个整数：3 − 2 = 1，把等式两边乘以 x 即可。但 1 也等于 2 × 2 − 3，同一个数有两组不同的系数。所以它们**张成**整数，却不是一组基。
+
+`span.generated` 把“属于张成子模”表示成一组系数和一条等式。下面先拼出 1，再用数乘得到任意整数的表示。例如 −7 = 7 × 2 − 7 × 3：
+
+```spore
+import equality;
+import finite;
+import ring;
+import semimodule;
+import span;
+
+static m = semimodule.regular(ring.integers.base);
+fn v(i: Bool) -> Int { if i { 3 } else { 2 } }
+
+fn cover() -> span.Spans(m, finite.bits, v) {
+    let p = span.generated(m, finite.bits, v);
+    let two = span.generator(m, finite.bits, equality.bits, v, false);
+    let three = span.generator(m, finite.bits, equality.bits, v, true);
+    let one = p.add(-2, 3, p.scale(-1, 2, two), three);
+    x => {
+        let h = p.scale(x, 1, one);
+        span.Expression[Bool, Int, ring.integers.base, m, finite.bits, v, x] {
+            coeff: h.coeff, expands: Id.compose(h.expands, ring.integers.base.mul.right(x))
+        }
+    }
+}
+
+fn test_cover() -> Bool {
+    let c = cover()(-7).coeff;
+    if (c(false) == 7, c(true) == -7) { semimodule.combine(m, finite.bits.rows, c, v) == -7 } else { false }
+}
+```
+
+要从向量族构造基，给出下标的相等判定、`span.Spans` 和 `span.Independent`，再调用 `span.basis`。前者为每个向量选一组系数，后者证明相等的线性组合必有逐项相等的系数。为什么不必另外证明坐标读取是线性的？把两个向量的系数逐项相加，就得到了向量之和的一种表示。由唯一性，这正是为向量之和选出的坐标。零和数乘也一样。
+
+[独立应用](tests/consumer/src/generators.sp)用 (1, 1) 和 (0, 1) 构造了一组基。`test_diagonal` 读出 (−3, 5) 的坐标 (−3, 8)，再用 `coordinates.synthesize` 重建原向量。另两个例子说明了前提为什么不能省：
+
+- **只检查零组合够吗？** 在环上可以用 `span.independent_of_zero`，因为能把两组系数相减。在自然数半环上，两个生成元都取 1，只有 (0, 0) 能表示零，但 (1, 0) 和 (0, 1) 都能表示一。`trivial_naturals` 和 `not_independent` 分别证明这两件事。
+- **线性无关就有对偶族吗？** 整数中的单个生成元 2 线性无关，但任何整数线性映射都把 2 送到某个偶数，不可能读出 1。这就是 `independent_two` 和 `no_reader` 的区别。即使不能读出坐标，`span.ext` 仍能从两个线性映射在生成元上相等，推出它们在张成子模上相等。
+
 ## 换一组基，矩阵里的哪些数会变？
 
 沿用上面的剪切，把平面的基换成 (1, 0) 和 (3, 1)。同一个向量 (2, −3) 在新基下的坐标是 (11, −3)，因为 11 × (1, 0) − 3 × (3, 1) = (2, −3)。
@@ -193,6 +236,7 @@ fn binary_size[I: Type@<0>](
 
 - 手里的清单不是基？只要能用它表示对偶族的每个向量，`dimension.dual_le_generators` 就给出清单长度的下界。独立应用中的 `generator_bound` 用它证明：二元域上的对偶数环有零因子，但它的平面仍至少需要两个生成元。
 - 只比较对偶族和基的大小，用 `dimension.dual_le_basis`。前者无需张成；仅有线性无关性并不能直接当作对偶族使用。
+- 比较线性映射两端的大小时，`coordinates.lift_dual` 能把目标中的对偶族搬到选定的原像上。只需这些向量有原像，`dimension.dual_le_range_generators` 就能限制对偶族的大小。若映射是满射，`dimension.surjective_bound` 证明目标的基不比源的基大，选取原像的函数无需线性。
 - 已有两组有限基时，非平凡交换环用 `dimension.basis_size_eq`，包括正特征和有零因子的情形。不要求标量可判等。
 - 若标量只是交换半环，但自然数映入其中是单射，仍可用 `representation.size_eq`。这些结论都不假设每个模有基，也不负责寻找基。
 

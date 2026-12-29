@@ -1,0 +1,135 @@
+format = 1
+language = "zh-Hans"
+module = "span"
+
+[[entry]]
+kind = "module"
+name = "span"
+based_on = "v1:sha256:b94006e7f4dddb6272fbe4004055cabd76445e62a99486f3f04c83e8b1a24866"
+text = "带显式系数的有限张成子模、线性无关与基的判定。"
+
+[[entry]]
+kind = "type"
+name = "span.Expression"
+based_on = "v1:sha256:3d2cb01f2ee1de4deac22c0968d54b91f8a6a6f5eb9ef93ec81b34bdb78b570b"
+text = "用给定向量族表示 `x` 的一组系数和证明。不同下标可以指向同一个向量。"
+
+[[entry]]
+kind = "field"
+name = "span.Expression.coeff"
+based_on = "v1:sha256:5c8e754725bb91ef7df5d5a00fd2a1dc74d9f49db12fa7a65367afb71f25d859"
+text = "每个生成元的左系数，不要求唯一。"
+
+[[entry]]
+kind = "field"
+name = "span.Expression.expands"
+based_on = "v1:sha256:099a795983bfb67a4b17f6807ae90467a5feb56bddfa57f162faa47adbd6fc5d"
+text = "用这些系数对生成元作线性组合，可以得到指定向量。"
+
+[[entry]]
+kind = "fn"
+name = "span.generated"
+based_on = "v1:sha256:2af9ca3611ba4069b7f61ef45a7481376f515a8ebf1e72cdb5df9c5881f57e20"
+text = "能用向量族 `v` 表示的向量构成的子模。成员见证保留实际系数。枚举的是下标，而不是去重后的向量值。"
+
+[[entry]]
+kind = "fn"
+name = "span.generator"
+based_on = "v1:sha256:760a4522b69eed1c1bf62bb02dcf326e7218a8b169f7e81a90accf277929d362"
+text = "每个生成元都属于张成子模。只要求下标可判等。"
+
+[[entry]]
+kind = "fn"
+name = "span.le"
+based_on = "v1:sha256:beb34c5451e0eaf05da3d1334ec94caa6b3e1665e14880f74f42187863ff9cf4"
+text = "任何包含这些生成元的子模都包含它们张成的子模。这里不需要相等判定。"
+
+[[entry]]
+kind = "fn"
+name = "span.map"
+based_on = "v1:sha256:5034844bdb5bb4d3710c093a99cbb23a0f472fd793a781a49872213bf99005b1"
+text = "线性映射把原向量的表示变成像向量族中的表示，系数不变。"
+
+[[entry]]
+kind = "fn"
+name = "span.ext"
+based_on = "v1:sha256:13f415c7629d8676bcdfd17b73809b6a1f026d72de5978cda489bb7736474382"
+text = "两个线性映射若在生成元上相同，就在所有能用它们表示的向量上相同。不要求生成元线性无关，也不要求它们张成整个半模。"
+
+[[entry]]
+kind = "fn"
+name = "span.image_le"
+based_on = "v1:sha256:fa8275166f5cc1bef01e554d0745499cb420dbbf67bb026fc068f4ddf2660a59"
+text = "张成子模的像包含在生成元的像所张成的子模中。"
+
+[[entry]]
+kind = "fn"
+name = "span.le_image"
+based_on = "v1:sha256:6e5f898450e89f57dfe30cd7ab2c087b25c681de11c26d92df77ef4f14926663"
+text = "反过来，用生成元的像表示一个向量，就能在原张成子模里构造出它的原像。不要求映射是单射，也无需指定逆映射。"
+
+[[entry]]
+kind = "fn"
+name = "span.Spans"
+based_on = "v1:sha256:0e5a35259fbab4725f19a36dfd54916b7fa98a699a081c68d23f1a9a56243e85"
+text = "张成族为每个向量提供一组展开系数。选取系数的过程不必是线性映射。"
+
+[[entry]]
+kind = "fn"
+name = "span.map_spans"
+based_on = "v1:sha256:672f7b002d9a946528a5d46acdc8d4fadfb4ab986ef44d02db88ac2779048297"
+text = "满射线性映射把张成族送到张成族。每个目标向量的原像可以独立选取。"
+
+[[entry]]
+kind = "fn"
+name = "span.surjective_of_spans"
+based_on = "v1:sha256:87daba2ca52a5e1d900ab04857f7dd102274127753e55e8e07f0e6d87c4c9535"
+text = "若给定向量的像张成目标半模，线性映射就是满射。原向量族无需张成源半模。"
+
+[[entry]]
+kind = "fn"
+name = "span.Independent"
+based_on = "v1:sha256:5830b85cd8a3d2bcb81e89b3558dce87e20f1a69fd3521d5ee5fb121c1581570"
+text = "线性无关指相等线性组合的系数逐项相等。在半环上，只要求零向量的表示唯一可能更弱。"
+
+[[entry]]
+kind = "fn"
+name = "span.of_basis"
+based_on = "v1:sha256:c02a345ea0ce04cf88a263a72bf63e47f86381171d18d424c8a259caa6349a1f"
+text = "一组基通过读取坐标为每个向量提供展开式。"
+
+[[entry]]
+kind = "fn"
+name = "span.of_dual"
+based_on = "v1:sha256:0e4222ad89578269403c3e78b17c64659962e06f0ddf806f2ecd127c26be0e50"
+text = "对偶族即使不张成整个半模，也一定线性无关。"
+
+[[entry]]
+kind = "fn"
+name = "span.coeff_zero"
+based_on = "v1:sha256:432376979a4036a00ad719e6e6c53f15ff4eca937f4d6288bffb5695b2fca7e2"
+text = "线性无关族的线性组合等于零向量时，每个系数都为零。"
+
+[[entry]]
+kind = "fn"
+name = "span.independent_of_zero"
+based_on = "v1:sha256:bc090ce8c0cc940dc8341516902de811f73b0cc1f772470a91167e0cc0fff2c5"
+text = "在环上，只检查等于零向量的线性组合就足以证明线性无关。对两组系数逐项作差，无需交换标量乘法的顺序。"
+
+[[entry]]
+kind = "fn"
+name = "span.independent_of_map"
+based_on = "v1:sha256:7174942ab73f5917cdf5624797db6d65c6cecb84ae67b7a918e6d6e0243b6a9c"
+text = "像向量族线性无关，就能推出原向量族线性无关。映射的核在张成子模以外可以有非零向量。"
+
+[[entry]]
+kind = "fn"
+name = "span.map_independent"
+based_on = "v1:sha256:f25796ec2e83918dd53ff15ff1fa6c0eab93e4145195aea4f5761abfccab7f2e"
+text = "单射线性映射保持线性无关性，不需要线性左逆。"
+
+[[entry]]
+kind = "fn"
+name = "span.basis"
+based_on = "v1:sha256:7de60961baaed40e2eda9821dc77b3183956e46de53dad814fc041feb090e1c3"
+text = "线性无关且张成整个半模的向量族构成基。坐标直接从给定的展开式读取，由系数唯一性证明这些读取映射是线性的，无需加法逆元。"

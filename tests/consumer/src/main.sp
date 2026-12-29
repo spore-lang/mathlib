@@ -3,6 +3,7 @@ import dimensions;
 import equality;
 import finite;
 import fold;
+import generators;
 import halving;
 import int_add;
 import integer;
@@ -122,7 +123,8 @@ fn main() -> Bool {
         algebra.test_signs(), algebra.test_casts(), operators.test_shear(), operators.test_from_columns(),
         operators.test_binary_plane(), matrices.test_composition_order(), matrices.test_basis_change(),
         matrices.test_cube_trace(), matrices.test_trace(), matrices.test_characteristic_two(),
-        dimensions.test_binary_pivot(), dimensions.test_zero_divisor()
+        dimensions.test_binary_pivot(), dimensions.test_zero_divisor(),
+        generators.test_diagonal(), generators.test_two_expressions(), generators.test_projection()
     ];
     List.fold_right[Bool, Bool]((ok, rest) => if ok { rest } else { false }, true, results)
 }

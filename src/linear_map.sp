@@ -63,10 +63,12 @@ pub fn identity[R: Type@<0>, s: semiring.Semiring[R]](m: semimodule.Left[R, s]) 
 pub fn compose[
     R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s], p: semimodule.Left[R, s]
 ](g: Map[R, s, n, p], f: Map[R, s, m, n]) -> Map[R, s, m, p] {
+    # Keep nested coordinate readers separate from the additive proof callbacks on alpha.2.
+    let apply = (x: m.V) => g.apply(f.apply(x));
     let h = monoid.compose(additive(g), additive(f));
     Map[R, s, m, p] {
-        apply: h.apply,
-        laws: Laws[R, s, m, p, h.apply] {
+        apply: apply,
+        laws: Laws[R, s, m, p, apply] {
             zero: h.unit, add: h.join,
             scale: (a, x) => Id.map(g.apply, f.laws.scale(a, x)) >> g.laws.scale(a, f.apply(x))
         }

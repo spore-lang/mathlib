@@ -1,0 +1,202 @@
+import coordinates;
+import dimension;
+import equality;
+import fields;
+import finite;
+import fold;
+import halving;
+import integer;
+import linear_map;
+import measure;
+import monoid;
+import reindex;
+import ring;
+import semimodule;
+import semiring;
+import span;
+import submodule;
+
+infixr:30 ">>" = Id.compose;
+
+fn vectors[R: Type@<0>](s: semiring.Semiring[R]) -> Bool -> finite.Pair[R, R] {
+    (i: Bool) => finite.pair(if i { s.add.unit } else { s.mul.unit }, s.mul.unit)
+}
+
+fn evaluate[R: Type@<0>](s: semiring.Semiring[R], c: Bool -> R) -> (
+    semimodule.combine(semimodule.plane(s), finite.bits.rows, c, vectors(s)) ~=
+        finite.pair(c(false), s.add.join(c(false), c(true)))
+) {
+    let x = c(false);
+    let y = c(true);
+    let add = s.add;
+    let mul = s.mul;
+    let left = Id.map(t => add.join(mul.join(x, mul.unit), t),
+        add.right(mul.join(y, add.unit)) >> s.mul_zero(y)) >>
+        add.right(mul.join(x, mul.unit)) >> mul.right(x);
+    let right = Id.map(t => add.join(mul.join(x, mul.unit), t),
+        add.right(mul.join(y, mul.unit)) >> mul.right(y)) >> Id.map(t => add.join(t, y), mul.right(x));
+    finite.pair_equal(semimodule.combine(semimodule.plane(s), finite.bits.rows, c, vectors(s)),
+        finite.pair(x, add.join(x, y)), left, right)
+}
+
+fn trivial[R: Type@<0>](s: semiring.Semiring[R], c: Bool -> R,
+    zero: semimodule.combine(semimodule.plane(s), finite.bits.rows, c, vectors(s)) ~= semimodule.plane(s).add.unit, i: Bool
+) -> (c(i) ~= s.add.unit) {
+    let same = Id.reverse(evaluate(s, c)) >> zero;
+    let first = Id.map((p: finite.Pair[R, R]) => p.fst, same);
+    match i {
+        Bool.False {} => first,
+        Bool.True {} => Id.reverse(s.add.left(c(true))) >>
+            Id.map(t => s.add.join(t, c(true)), Id.reverse(first)) >> Id.map((p: finite.Pair[R, R]) => p.snd, same)
+    }
+}
+
+fn solve[R: Type@<0>](r: ring.Ring[R]) -> span.Spans(semimodule.plane(r.base), finite.bits, vectors(r.base)) {
+    let s = r.base;
+    let a = s.add;
+    (p: finite.Pair[R, R]) => {
+        let x = p.fst;
+        let y = p.snd;
+        let c = (i: Bool) => if i { a.join(r.negatives.inv(x), y) } else { x };
+        let recover = Id.reverse(a.assoc(x, r.negatives.inv(x), y)) >>
+            Id.map(t => a.join(t, y), monoid.right_inverse(r.negatives, x)) >> a.left(y);
+        span.Expression[Bool, R, s, semimodule.plane(s), finite.bits, vectors(s), p] {
+            coeff: c,
+            expands: evaluate(s, c) >> Id.map(t => finite.pair(x, t), recover)
+        }
+    }
+}
+
+fn diagonal[R: Type@<0>](r: ring.Ring[R]) -> coordinates.Basis[Bool, R, r.base, semimodule.plane(r.base)] {
+    let s = r.base;
+    let m = semimodule.plane(s);
+    let unique = span.independent_of_zero(r, m, finite.bits, vectors(s), (c, h, i) => trivial(s, c, h, i));
+    span.basis(m, finite.bits, equality.bits, vectors(s), solve(r), unique)
+}
+
+fn check_coordinates(
+    b: coordinates.Basis[Bool, Int, ring.integers.base, semimodule.plane(ring.integers.base)]
+) -> Bool {
+    let p = finite.pair(-3, 5);
+    let x = b.dual.coord(false).apply(p);
+    let y = b.dual.coord(true).apply(p);
+    let check: finite.Pair[Int, Int] = coordinates.synthesize(b.dual, i => if i { y } else { x });
+    if (x == -3, y == 8) { equality.product(equality.integers, equality.integers).same(check, p) } else { false }
+}
+
+pub fn test_diagonal() -> Bool {
+    check_coordinates(diagonal(ring.integers))
+}
+
+static naturals = semimodule.regular(semiring.naturals);
+static ones = (_: Bool) => finite.one;
+
+# Over the naturals the pair (1, 1) has no nonzero relation to zero.
+fn trivial_naturals(c: Bool -> Nat, zero: semimodule.combine(naturals, finite.bits.rows, c, ones) ~= finite.zero, i: Bool) -> (
+    c(i) ~= finite.zero
+) {
+    let xs = finite.bits;
+    let d = equality.bits;
+    let p = (j: Bool) => d.same(j, i);
+    let once = xs.once(i, p, d.diagonal(i), j => d.reflects(j, i));
+    let bound = measure.term_bound(xs.rows, c, i, p, once, j => d.reflects(j, i));
+    let total = Id.reverse(zero) >>
+        fold.congr(measure.addition, xs.rows, j => c(j) * finite.one, c, j => semiring.naturals.mul.right(c(j))) >>
+        reindex.fold_sum(xs.rows, c);
+    measure.below_zero(c(i), Id.map(t => c(i) <= t, total) >> bound)
+}
+
+# Nevertheless (1, 0) and (0, 1) both express one.
+fn not_independent(unique: span.Independent(naturals, finite.bits, ones)) -> Empty {
+    let a = (i: Bool) => if i { finite.one } else { finite.zero };
+    let b = (i: Bool) => if i { finite.zero } else { finite.one };
+    fields.bits.distinct(Id.map(measure.is_zero, unique(a, b, refl(finite.one), false)))
+}
+
+pub fn test_two_expressions() -> Bool {
+    let a = span.generator(naturals, finite.bits, equality.bits, ones, false);
+    let b = span.generator(naturals, finite.bits, equality.bits, ones, true);
+    let eval = (c: Bool -> Nat) => semimodule.combine(naturals, finite.bits.rows, c, ones);
+    if a.coeff(false) == b.coeff(false) { false } else { eval(a.coeff) == eval(b.coeff) }
+}
+
+static integers = semimodule.regular(ring.integers.base);
+
+# Multiplication by two is injective, but no integer-linear reader can send two to one.
+fn independent_two() -> span.Independent(integers, finite.unit, _ => 2) {
+    let id = linear_map.identity(integers);
+    let f = linear_map.add(id, id);
+    let injective = (x: Int, y: Int, eq: f.apply(x) ~= f.apply(y)) =>
+        submodule.injective_of_kernel(f, ring.integers.negatives,
+            z => h => halving.unshift(z, halving.double(z) >> h), x, y, eq);
+    let d = coordinates.regular(ring.integers.base).dual;
+    span.map_independent(f, injective, finite.unit, d.vector, span.of_dual(d))
+}
+
+fn no_reader(f: linear_map.Map[Int, ring.integers.base, integers, integers], reads: f.apply(2) ~= 1) -> Empty {
+    fields.bits.distinct(Id.map(integer.odd, Id.reverse(reads) >> f.laws.add(1, 1)) >> integer.double(f.apply(1)))
+}
+
+fn graph_zero[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+    m: semimodule.Left[R, s], n: semimodule.Left[R, s], d: coordinates.Dual[I, R, s, m], w: I -> n.V, c: I -> R,
+    zero: semimodule.combine(semimodule.product(m, n), d.indices.rows, c, i => finite.pair(d.vector(i), w(i))) ~=
+        semimodule.product(m, n).add.unit, j: I
+) -> (c(j) ~= s.add.unit) {
+    let v = (i: I) => finite.pair(d.vector(i), w(i));
+    let independent = span.independent_of_map(linear_map.first(m, n), d.indices, v, span.of_dual(d));
+    span.coeff_zero(semimodule.product(m, n), d.indices, v, independent, c, zero, j)
+}
+
+fn projection_bound[I: Type@<0>, J: Type@<0>, R: Type@<0>](
+    f: fields.Field[R], b: coordinates.Basis[I, R, f.scalars.base, semimodule.plane(f.scalars.base)],
+    c: coordinates.Basis[J, R, f.scalars.base, semimodule.regular(f.scalars.base)]
+) -> measure.at_most(finite.size(c.dual.indices.rows), finite.size(b.dual.indices.rows)) {
+    let s = f.scalars.base;
+    let m = semimodule.regular(s);
+    let plane = semimodule.plane(s);
+    let project = linear_map.first(m, m);
+    dimension.surjective_bound(f.scalars, f.comm, f.distinct, plane, m, project,
+        y => submodule.hit(project, submodule.whole(plane), finite.pair(y, s.mul.unit), ()), b, c)
+}
+
+fn empty_span[R: Type@<0>, s: semiring.Semiring[R]](
+    m: semimodule.Left[R, s], v: Empty -> m.V
+) -> submodule.Included(span.generated(m, finite.empty, v), submodule.zero(m)) {
+    span.le(finite.empty, v, submodule.zero(m), i => match i {})
+}
+
+# Both projections agree on the diagonal, even for a redundant family.
+fn on_diagonal[I: Type@<0>, R: Type@<0>](
+    s: semiring.Semiring[R], xs: finite.Enumeration[I], v: I -> R, p: finite.Pair[R, R],
+    h: span.Expression[I, R, s, semimodule.plane(s), xs, i => finite.pair(v(i), v(i)), p]
+) -> (p.fst ~= p.snd) {
+    let m = semimodule.regular(s);
+    span.ext(linear_map.first(m, m), linear_map.second(m, m), h, i => refl(v(i)))
+}
+
+# Only the diagonal lies in the range. There is no preimage of (1, 0).
+fn diagonal_bound[I: Type@<0>, R: Type@<0>](
+    f: fields.Field[R], xs: finite.Enumeration[I], v: I -> R,
+    spans: span.Spans(semimodule.regular(f.scalars.base), xs, v)
+) -> measure.at_most(finite.one, finite.size(xs.rows)) {
+    let s = f.scalars.base;
+    let m = semimodule.regular(s);
+    let id = linear_map.identity(m);
+    let embed = linear_map.pair(id, id);
+    let d = coordinates.map_dual(coordinates.regular(s).dual, embed, linear_map.first(m, m), x => refl(x));
+    dimension.dual_le_range_generators(f.scalars, f.comm, f.distinct, m, semimodule.plane(s), embed,
+        d, _ => submodule.hit(embed, submodule.whole(m), s.mul.unit, ()), xs, v, spans)
+}
+
+# The second coordinate is ignored by projection. Choosing it to be one is not a linear section.
+pub fn test_projection() -> Bool {
+    let s = ring.integers.base;
+    let b = coordinates.plane(s);
+    let f = linear_map.first(integers, integers);
+    let p = submodule.whole(semimodule.plane(s));
+    let projected = span.map_spans(f, y => submodule.hit(f, p, finite.pair(y, 1), ()),
+        finite.bits, b.dual.vector, span.of_basis(b));
+    let h = span.surjective_of_spans(f, finite.bits, b.dual.vector, projected, -7);
+    let x: finite.Pair[Int, Int] = h.input;
+    if x.fst == -7 { x.snd == 1 } else { false }
+}
