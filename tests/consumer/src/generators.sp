@@ -10,6 +10,7 @@ import linear_map;
 import matmul;
 import measure;
 import monoid;
+import projection;
 import rank_nullity;
 import reindex;
 import ring;
@@ -344,4 +345,49 @@ pub fn test_restricted_basis() -> Bool {
     let h = submodule.hit(read_first, submodule.whole(plane), finite.pair(-3, 4), ());
     let i = finite.right[Empty, Unit](());
     if (image.vector(()) == 4, b.vector(i) == 2) { b.express(-6, h).coeff(i) == -3 } else { false }
+}
+
+# For a basis moved into an image, recover the input chosen by the inclusion, not just its image.
+fn chosen_input[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s],
+    k: semimodule.Left[R, s], q: submodule.Submodule[R, s, n]
+](
+    f: linear_map.Map[R, s, m, n], p: submodule.Submodule[R, s, m], b: span.BasisOf[I, R, s, n, q],
+    forward: submodule.Included(q, submodule.image(f, p)), back: submodule.Included(submodule.image(f, p), q),
+    g: linear_map.Map[R, s, k, n], inside: (y: k.V) -> submodule.image(f, p).contains(g.apply(y)),
+    y: k.V, i: I, same: g.apply(y) ~= b.vector(i)
+) -> (projection.lift(f, p, span.transfer(b, submodule.image(f, p), forward, back), g, inside).apply(y) ~=
+    forward(b.vector(i))(b.member(i)).input) {
+        let image = submodule.image(f, p);
+        let c = span.transfer(b, image, forward, back);
+        projection.lift_at(f, p, c, g, inside, y, i, same) >>
+            Id.map(h => h.input, span.transfer_member(b, image, forward, back, i))
+    }
+
+fn kernel_twice[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]
+](
+    f: linear_map.Map[R, s, m, n], c: span.BasisOf[I, R, s, n, submodule.range(f)],
+    g: monoid.Inverses[m.V, m.add], x: m.V
+) -> (projection.kernel(f, c, g).apply(projection.kernel(f, c, g).apply(x)) ~= projection.kernel(f, c, g).apply(x)) {
+    projection.kernel_fixes(f, c, g, projection.kernel(f, c, g).apply(x), projection.in_kernel(f, c, g, x))
+}
+
+# A constant second component supplies pointwise preimages but is not a linear lift.
+pub fn test_linear_lift() -> Bool {
+    let p = submodule.whole(plane);
+    let c = evens();
+    let l = projection.lift(read_first, p, c, twice, x => submodule.hit(read_first, p, finite.pair(x, 9), ()));
+    let v = l.apply(-3);
+    if (v.fst == -3, v.snd == -9, l.apply(0).snd == 0) { c.member(()).input.snd == 3 } else { false }
+}
+
+pub fn test_complementary_projections() -> Bool {
+    let c = evens();
+    let h = projection.representative(read_first, c);
+    let k = projection.kernel(read_first, c, semimodule.negatives(ring.integers, plane));
+    let x = finite.pair(-2, 5);
+    let y = h.apply(x);
+    let z = k.apply(x);
+    if (y.fst == -2, y.snd == -6, z.fst == 0, z.snd == 11) { k.apply(y).snd == 0 } else { false }
 }

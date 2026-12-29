@@ -125,7 +125,8 @@ fn main() -> Bool {
         matrices.test_cube_trace(), matrices.test_trace(), matrices.test_characteristic_two(),
         dimensions.test_binary_pivot(), dimensions.test_zero_divisor(), dimensions.test_annihilated(),
         generators.test_diagonal(), generators.test_two_expressions(), generators.test_projection(), generators.test_doubled(),
-        generators.test_lifted_basis(), generators.test_two_preimages(), generators.test_restricted_basis()
+        generators.test_lifted_basis(), generators.test_two_preimages(), generators.test_restricted_basis(),
+        generators.test_linear_lift(), generators.test_complementary_projections()
     ];
     List.fold_right[Bool, Bool]((ok, rest) => if ok { rest } else { false }, true, results)
 }

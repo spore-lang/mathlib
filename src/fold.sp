@@ -58,9 +58,23 @@ fn fetch[I: Type@<0>](
     }
 }
 
+fn move[I: Type@<0>, xs: List[I], ys: List[I]](
+    p: I -> Type@<0>, eq: xs ~= ys, data: All(xs, p)
+) -> All(ys, p) { Id.transport(zs => All(zs, p), eq, data) }
+
 ## Looks up the witness at precisely the occurrence specified by `h`, without comparing values.
 pub fn use_all[I: Type@<0>, xs: List[I], x: I](p: I -> Type@<0>, all: All(xs, p), h: finite.Member[I, xs, x]) -> p(x) {
-    fetch(p, h.before, x, h.after, Id.transport(ys => All(ys, p), h.split, all))
+    fetch(p, h.before, x, h.after, move[I, xs, List.append(h.before, cons(x, h.after))](p, h.split, all))
+}
+
+fn table[I: Type@<0>](xs: List[I], p: I -> Type@<0>, choose: (i: I) -> p(i)) -> All(xs, p) {
+    List.induct[I](ys => All(ys, p), (), (i, _, rest) => finite.pair(choose(i), rest), xs)
+}
+
+fn lookup[I: Type@<0>](
+    xs: finite.Enumeration[I], d: equality.Decidable[I], p: I -> Type@<0>, data: All(xs.rows, p)
+) -> (i: I) -> p(i) {
+    i => use_all(p, data, equality.member(d, xs, i))
 }
 
 ## Stores one witness per index of a complete enumeration, in list order.
@@ -68,8 +82,36 @@ pub fn use_all[I: Type@<0>, xs: List[I], x: I](p: I -> Type@<0>, all: All(xs, p)
 pub fn tabulate[I: Type@<0>](
     xs: finite.Enumeration[I], d: equality.Decidable[I], p: I -> Type@<0>, choose: (i: I) -> p(i)
 ) -> (i: I) -> p(i) {
-    let data = List.induct[I](ys => All(ys, p), (), (i, _, rest) => finite.pair(choose(i), rest), xs.rows);
-    i => use_all(p, data, equality.member(d, xs, i))
+    lookup(xs, d, p, table(xs.rows, p, choose))
+}
+
+fn table_step[I: Type@<0>](
+    p: I -> Type@<0>, choose: (i: I) -> p(i), i: I, xs: List[I], ys: List[I]
+) -> (table(List.append(cons(i, xs), ys), p, choose) ~=
+    finite.pair(choose(i), table(List.append(xs, ys), p, choose))) {
+        refl(finite.pair(choose(i), table(List.append(xs, ys), p, choose)))
+    }
+
+fn fetch_table[I: Type@<0>](
+    p: I -> Type@<0>, choose: (i: I) -> p(i), before: List[I], x: I, after: List[I]
+) -> (fetch(p, before, x, after, table(List.append(before, cons(x, after)), p, choose)) ~= choose(x)) {
+    List.induct[I](
+        ys => fetch(p, ys, x, after, table(List.append(ys, cons(x, after)), p, choose)) ~= choose(x),
+        refl(choose(x)), (i, ys, ih) =>
+            Id.map(t => fetch(p, cons(i, ys), x, after, t), table_step(p, choose, i, ys, cons(x, after))) >>
+            ih, before)
+}
+
+## Lookup returns the chosen witness itself, even when the type at an index has several inhabitants.
+pub fn tabulate_at[I: Type@<0>](
+    xs: finite.Enumeration[I], d: equality.Decidable[I], p: I -> Type@<0>, choose: (i: I) -> p(i), x: I
+) -> (tabulate(xs, d, p, choose)(x) ~= choose(x)) {
+    let h = equality.member(d, xs, x);
+    let ys = List.append(h.before, cons(x, h.after));
+    let same = Id.induct[List[I], xs.rows, ys](
+        [zs] => e => move(p, e, table(xs.rows, p, choose)) ~= table(zs, p, choose),
+        refl(table(xs.rows, p, choose)), h.split);
+    Id.map(t => fetch(p, h.before, x, h.after, t), same) >> fetch_table(p, choose, h.before, x, h.after)
 }
 
 # Keep the membership callback fixed while the prefix grows. Passing a new callback

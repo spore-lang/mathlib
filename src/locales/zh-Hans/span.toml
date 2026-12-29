@@ -130,6 +130,18 @@ text = "单射线性映射保持线性无关性，不需要线性左逆。"
 
 [[entry]]
 kind = "fn"
+name = "span.coeff_eq"
+based_on = "v1:sha256:e873db581ea574f8763b07c06a33a05a3d3fa8df2915899238760d86568813d8"
+text = "对相等向量的两份展开逐项比较系数。即使见证携带的数据不同，线性无关性也保证系数相同。"
+
+[[entry]]
+kind = "fn"
+name = "span.pull_coord"
+based_on = "v1:sha256:f912cef8ad7873c8848890d46c97c9c773da5277c81a93d987af783d4ec0ac81"
+text = "线性映射的值 `f(x)` 在一个线性无关族中的各个坐标都随 `x` 线性变化。只需展开该映射的值，无需给出整个目标半模的基。"
+
+[[entry]]
+kind = "fn"
 name = "span.basis"
 based_on = "v1:sha256:7de60961baaed40e2eda9821dc77b3183956e46de53dad814fc041feb090e1c3"
 text = "线性无关且张成整个半模的向量族构成基。坐标直接从给定的展开式读取，由系数唯一性证明这些读取映射是线性的，无需加法逆元。"
@@ -199,6 +211,12 @@ kind = "fn"
 name = "span.transfer"
 based_on = "v1:sha256:7b86b257c709c9accee652fdb9cd51aca379079ffa36a27a29ef35bb1314100b"
 text = "沿双向包含关系搬运基，保持各基向量不变。两种成员见证的类型不必相等或同构。"
+
+[[entry]]
+kind = "fn"
+name = "span.transfer_member"
+based_on = "v1:sha256:640c0cddc1b728a325c7ad4c650874c12d24e0727c2ca8c84ad85071babcbdab"
+text = "搬运基时保留 `forward` 给出的那份见证，包括其中选定的原像。"
 
 [[entry]]
 kind = "fn"
