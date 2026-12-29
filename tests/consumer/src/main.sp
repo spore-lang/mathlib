@@ -8,6 +8,7 @@ import generators;
 import halving;
 import int_add;
 import integer;
+import integer_order;
 import matrices;
 import matrix;
 import measure;
@@ -82,6 +83,20 @@ fn test_halved_dot() -> Bool {
     halving.half(vector.dot(finite.bits.rows, row, twice)) == 13
 }
 
+# 有序的三个整数可以跨过零。两段距离都非负，平方才保持次序。
+fn squared_span(a: Int, b: Int, c: Int, ab: when (a <= b), bc: when (b <= c)) ->
+    when ((b - a) * (b - a) <= (c - a) * (c - a)) {
+    let nonnegative = integer_order.subtract_nonnegative(b, a, ab);
+    let bound = integer_order.subtract_bound(b, c, a, a, bc, integer_order.reflexive(a));
+    integer_order.square_bound(b - a, c - a, nonnegative, bound)
+}
+
+fn compare_squares(a: Int, b: Int, _: when (a <= b)) -> Bool { a <= b }
+
+fn test_squared_span() -> Bool {
+    compare_squares(9, 25, squared_span(-2, 1, 3, (), ()))
+}
+
 static parity_sum = monoid.compose(integer.parity, fold.extend(int_add.addition, row));
 
 fn parity_of_sum(xs: List[Bool]) -> (
@@ -152,6 +167,7 @@ fn main() -> Bool {
     # A list keeps later tests out of the dependent branches of earlier ones.
     let results = [
         test_row_norm(), test_selected_square(), test_low_bit(), test_halved_dot(), test_parity_sum(), test_relabel(),
+        test_squared_span(),
         nested.test_repeated_rows(), nested.test_row_order(), nested.test_combination_of_combinations(),
         algebra.test_signs(), algebra.test_casts(), operators.test_shear(), operators.test_from_columns(),
         operators.test_binary_plane(), matrices.test_composition_order(), matrices.test_basis_change(),
