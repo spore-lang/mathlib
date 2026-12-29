@@ -1,0 +1,123 @@
+format = 1
+language = "zh-Hans"
+module = "fields"
+
+[[entry]]
+kind = "module"
+name = "fields"
+based_on = "v1:sha256:4b6acda434c0fa5957820d0c1d528bdc21c0195a89ef7735c971ab8e68b2ca06"
+text = "带非零分母证明的除法、域同态的单射性与二元域。"
+
+[[entry]]
+kind = "fn"
+name = "fields.Nonzero"
+based_on = "v1:sha256:a0243fd625caeb0503985c1132d79049664440d1dada00f05b4999890fd96197"
+text = "证明 `x` 不等于 `s` 的加法单位元。"
+
+[[entry]]
+kind = "type"
+name = "fields.Field"
+based_on = "v1:sha256:d12250f8a3640f05bc75f217a0dd5994ca6ef230da82481d0dea14aeca4ecad8"
+text = "非平凡交换环，每个非零元素都带有倒数。不为除以零指定任何值。"
+
+[[entry]]
+kind = "field"
+name = "fields.Field.scalars"
+based_on = "v1:sha256:e6897a24f0a39b9c1deecbdb701971ffbac0ad9c5a6c10257d007b0de33e77ac"
+text = "底层的环结构，包含加法逆元。"
+
+[[entry]]
+kind = "field"
+name = "fields.Field.comm"
+based_on = "v1:sha256:0e79fa23f09dc97adb60078a5d4c47f6796653e8f8fde662664b82bf70cab8bc"
+text = "乘法可交换，因此左逆元也是右逆元。"
+
+[[entry]]
+kind = "field"
+name = "fields.Field.distinct"
+based_on = "v1:sha256:51f2ca5331b443ac6a86a5be58107a266d22ad1de6afaadb11ee838b797bf14e"
+text = "一和零不同。"
+
+[[entry]]
+kind = "field"
+name = "fields.Field.inv"
+based_on = "v1:sha256:eb12569dc6b556243886efbdbeda1e51f84b3d1020bfc490c0d4c68834afc1b2"
+text = "给出输入非零的证明后，返回它的倒数。"
+
+[[entry]]
+kind = "field"
+name = "fields.Field.left"
+based_on = "v1:sha256:59eafc68f929df95daa86057829724135adf8734be33bdbf2cea836c5c707c90"
+text = "在非零元素左侧乘上它的倒数，结果为一。"
+
+[[entry]]
+kind = "fn"
+name = "fields.div"
+based_on = "v1:sha256:a3a11b5ea7406a3e51018db946edf126254f37504c1ae9da311b94616b9ab0dd"
+text = "用给定的分母非零证明计算 `x` 除以 `y`。"
+
+[[entry]]
+kind = "fn"
+name = "fields.div_mul"
+based_on = "v1:sha256:b3973e6b4eb301f777ffec95c6706ad28784d40e2538cc6a77eb654640117b68"
+text = "商乘以分母得到分子。"
+
+[[entry]]
+kind = "fn"
+name = "fields.cancel_right"
+based_on = "v1:sha256:8475f2cbe1d4675f501c43bf2c7e8e6d53f2e791d9bd1011b72206d66fdd37d4"
+text = "消去公共的非零右因子，无需域上的相等判定。"
+
+[[entry]]
+kind = "fn"
+name = "fields.div_unique"
+based_on = "v1:sha256:f1e5a8abab5a3eb18730711843e589b51bd3cba3f6cfd75f61e6540fc7ced7bd"
+text = "分母 `y` 非零时，方程 `q * y = x` 的任意解都等于相应的商。"
+
+[[entry]]
+kind = "fn"
+name = "fields.mul_nonzero"
+based_on = "v1:sha256:1019ae01483dc8742bd8e05ee3422bb5b0727895c47044168bdff89fb7d6d74b"
+text = "两个非零元素的乘积非零，因此可以用作公分母。"
+
+[[entry]]
+kind = "fn"
+name = "fields.div_mul_div"
+based_on = "v1:sha256:48d4b352035f561b4723d3514dcfe90026756925390616670756b929e86ce68f"
+text = "将分子相乘、分母相乘，得到两个分式的积。"
+
+[[entry]]
+kind = "fn"
+name = "fields.div_add_div"
+based_on = "v1:sha256:9e4978e28ca46247c633934bc9616a57c90fb54b577e1d1228620831358d40f4"
+text = "两个分式相加，公分母为 `b * d`，分子为 `a * d + c * b`。"
+
+[[entry]]
+kind = "fn"
+name = "fields.map_nonzero"
+based_on = "v1:sha256:4f15c299c330a28b4c15ec2f14d3fd669e14038bac2159444857cdba71eea0ab"
+text = "从域到非平凡半环的保幺同态将非零元素映到非零元素。"
+
+[[entry]]
+kind = "fn"
+name = "fields.injective"
+based_on = "v1:sha256:6082ad69d9c8c85fb8ea1a9621bcfa110ac44718bbf1884622dfdd83c48e0f35"
+text = "若源域的相等性可判定，则从该域到非平凡半环的保幺同态是单射。只有源域需要判定过程：非零的差不可能映到零。"
+
+[[entry]]
+kind = "fn"
+name = "fields.map_div"
+based_on = "v1:sha256:f3acd5f3cfef569f692f8fa49f608b8bc388550cde54a2d91651c85d00d8f481"
+text = "域同态保持商，无论目标域中使用哪份分母非零证明。"
+
+[[entry]]
+kind = "static"
+name = "fields.bits"
+based_on = "v1:sha256:919f0a32f22af6c4e94b2e4c7892a38cf391a19f936fe3f3f6d013d56b2ecd62"
+text = "二元域：以异或为加法，以逻辑与为乘法。"
+
+[[entry]]
+kind = "static"
+name = "fields.parity"
+based_on = "v1:sha256:da979111511765c854e1d4f552432ae288ac7f4604370791de12944d662eb23f"
+text = "将整数模二约化到二元域的保幺环同态。"

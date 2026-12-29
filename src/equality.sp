@@ -53,6 +53,17 @@ fn impossible[A: Type@<0>](bad: false ~= true) -> A {
     Id.transport[Bool, false, true](b => if b { A } else { Unit }, bad, ())
 }
 
+## Splits on decidable equality, supplying an equation on a hit and a refutation on a miss.
+pub fn by_cases[A: Type@<0>, B: Type@<0>](
+    d: Decidable[A], x: A, y: A, yes: (x ~= y) -> B, no: ((x ~= y) -> Empty) -> B
+) -> B {
+    let decide = (b: Bool, h: d.same(x, y) ~= b) => match b {
+        Bool.True {} => yes(d.reflects(x, y)(h)),
+        Bool.False {} => no(p => impossible(Id.reverse(h) >> of_equal(d, x, y, p)))
+    };
+    decide(d.same(x, y), refl(d.same(x, y)))
+}
+
 fn same_nat(x: Nat, y: Nat, h: Nat.same(x, y) ~= true) -> (x ~= y) {
     match x {
         Nat.Zero {} => match y {

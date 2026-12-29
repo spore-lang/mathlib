@@ -80,11 +80,23 @@ fn back(x: Int, y: Int, z: Int, ih: (x + y) + (z + 1) ~= x + (y + (z + 1))) -> (
     unstep((x + y) + z, x + (y + z), add_one(x + y, z) >> ih >> Id.reverse(advance(x, y, z)))
 }
 
+## Proves a property at every integer by stepping from zero in both directions.
+pub fn induct(
+    p: Int -> Type@<0>, base: p(0),
+    up: (x: Int, h: p(x)) -> p(x + 1), down: (x: Int, h: p(x + 1)) -> p(x), n: Int
+) -> p(n) {
+    Int.induct(p,
+        a => Nat.induct(k => p(Int.of_nat(k)), base, (k, ih) => up(Int.of_nat(k), ih), a),
+        a => Nat.induct(k => p(Int.neg_succ(k)), down(-1, base),
+            (k, ih) => down(Int.neg_succ(next(k)), ih), a), n)
+}
+
 ## Reassociates an integer sum. The proof starts at zero and steps up for nonnegative `z`
 ## or down for negative `z`.
 pub fn assoc(x: Int, y: Int, z: Int) -> ((x + y) + z ~= x + (y + z)) {
     let base = zero_right(x + y) >> Id.map(a => x + a, Id.reverse(zero_right(y)));
     let law = (a: Int) => (x + y) + a ~= x + (y + a);
+    # Keep this induction separate: sharing step callbacks with group powers creates a false cycle on alpha.2.
     Int.induct(law,
         n => Nat.induct(k => law(Int.of_nat(k)), base, (k, ih) =>
             Id.reverse(add_one(x + y, Int.of_nat(k))) >>

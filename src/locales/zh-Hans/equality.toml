@@ -57,6 +57,12 @@ based_on = "v1:sha256:20d7c4c5feebae56b73d628077904e2d14c5aee13b941d21395c61dac8
 text = "判断两个比特是否同为真或同为假。"
 
 [[entry]]
+kind = "fn"
+name = "equality.by_cases"
+based_on = "v1:sha256:5eeb64438270ac3260b4c3ae198c10357b716f6c94cce5bb27c7347d4d8ae859"
+text = "按相等判定分情况。命中时给出等式，未命中时给出由该等式推出矛盾的证明。"
+
+[[entry]]
 kind = "static"
 name = "equality.naturals"
 based_on = "v1:sha256:f6a62cd4384288ac17511636c651615794e2fcadd91a2eea103ba84568e55c8f"

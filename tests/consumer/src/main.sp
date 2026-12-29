@@ -1,3 +1,4 @@
+import algebra;
 import equality;
 import finite;
 import fold;
@@ -112,5 +113,7 @@ fn test_relabel() -> Bool {
 }
 
 fn main() -> Bool {
-    if (test_row_norm(), test_low_bit(), test_halved_dot(), test_parity_sum()) { test_relabel() } else { false }
+    if (test_row_norm(), test_low_bit(), test_halved_dot(), test_parity_sum(), test_relabel()) {
+        if algebra.test_signs() { algebra.test_casts() } else { false }
+    } else { false }
 }
