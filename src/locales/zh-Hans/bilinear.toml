@@ -1,0 +1,99 @@
+format = 1
+language = "zh-Hans"
+module = "bilinear"
+
+[[entry]]
+kind = "module"
+name = "bilinear"
+based_on = "v1:sha256:702d43994081ebeb15ceeddf52c3cb08d5a2a6a96ec09b35395e8c55fc99a5b5"
+text = "双线性映射、固定一个参数和沿线性映射变换输入。"
+
+[[entry]]
+kind = "type"
+name = "bilinear.Map"
+based_on = "v1:sha256:4e842cc3b44073dbc9bc80c5c0271619e2796083a3185188b0a4f66fc8d4be32"
+text = "分别对两个向量参数线性的函数。输出也可以是半模中的向量。"
+
+[[entry]]
+kind = "field"
+name = "bilinear.Map.apply"
+based_on = "v1:sha256:88b1aa4a9b99ed1e8bd1f5941c6623ae8a1f4f2af8b54bea3fd65367b9062c3b"
+text = "从两个源半模各取一个向量求值。"
+
+[[entry]]
+kind = "field"
+name = "bilinear.Map.left"
+based_on = "v1:sha256:4e0914872f30bc5baceb0269875e0b80b4756c78ef24e31f458515560f95b601"
+text = "任意固定第二个参数时，对第一个参数线性。"
+
+[[entry]]
+kind = "field"
+name = "bilinear.Map.right"
+based_on = "v1:sha256:43aeb08fc52fc25c59829f0bd7f41b4064afb53b27cec5e8ed33b10b2dea782f"
+text = "任意固定第一个参数时，对第二个参数线性。"
+
+[[entry]]
+kind = "fn"
+name = "bilinear.fix_right"
+based_on = "v1:sha256:f3ea1235567048048433bb98fefc8c2554b26a60b524a6381c8fee4ffb98774e"
+text = "固定第二个向量，得到以第一个向量为输入的线性映射。"
+
+[[entry]]
+kind = "fn"
+name = "bilinear.fix_left"
+based_on = "v1:sha256:ca1359c8099572c4b69d4bf6eebb39361279fdbe8210a3c9fa6f15df16b1500d"
+text = "固定第一个向量，得到以第二个向量为输入的线性映射。"
+
+[[entry]]
+kind = "fn"
+name = "bilinear.flip"
+based_on = "v1:sha256:55d48f12ea3fcdeedbbd2b11dc04c0af15d54871fc3bbb95ebb4e9f29d241b3c"
+text = "交换输入次序，不要求对称性或两个源半模相同。"
+
+[[entry]]
+kind = "fn"
+name = "bilinear.pull"
+based_on = "v1:sha256:b300efae4fdac989793042a51fa2ce8bbc686dd81fcc2f3c183f1e41f4eb9457"
+text = "先分别用 `f` 和 `g` 变换第一、第二个输入，再求双线性映射的值。"
+
+[[entry]]
+kind = "fn"
+name = "bilinear.post"
+based_on = "v1:sha256:658254424f9216c48af7e7863b932718ce5f40237a84785500991d1cd9103cfd"
+text = "对输出再施加线性映射，仍得双线性映射。"
+
+[[entry]]
+kind = "fn"
+name = "bilinear.add"
+based_on = "v1:sha256:9005cfb60802d8f7e4ca4ead87d6f10ce5e1a90ee005acaf2dbbf5cb4ae8d54d"
+text = "将两个双线性映射逐点相加。"
+
+[[entry]]
+kind = "fn"
+name = "bilinear.action"
+based_on = "v1:sha256:892fb15cc345b35097e7c8507e95f051ad3bc59c83296f92b2c83cc876823c0b"
+text = "在交换半环上，数乘是双线性的。只有证明对向量参数线性时才用到标量乘法的交换律。"
+
+[[entry]]
+kind = "fn"
+name = "bilinear.dot_pair"
+based_on = "v1:sha256:ba35220a378eb2c17208c208e94c960dbee9fe2523f129466bddaf97f70c24b5"
+text = "交换半环上的二元向量点积 `x₁y₁ + x₂y₂`。"
+
+[[entry]]
+kind = "fn"
+name = "bilinear.alternate"
+based_on = "v1:sha256:7ed30f12c3566488c59c2973026ef9a711cc3733b977bb17ab7e4e6847c19bfd"
+text = "取差 `b(x, y) - b(y, x)` 构造交替映射，不除以二。特征为二时同样适用。"
+
+[[entry]]
+kind = "fn"
+name = "bilinear.alternate_self"
+based_on = "v1:sha256:0d4e9ca96e7e98523ef932c4c6918e506501dbccd1e9a89bae49e655089d68ee"
+text = "将同一个向量放在两个输入位置时，交替映射的值为零。"
+
+[[entry]]
+kind = "fn"
+name = "bilinear.det_pair"
+based_on = "v1:sha256:10bc9e9725a8931d0ffaf53383073112b27520c9724ef945a2245c2d0e3b6bc0"
+text = "交换环上由两行构成的二阶行列式，写成交替形式 `x₁y₂ - y₁x₂`。"

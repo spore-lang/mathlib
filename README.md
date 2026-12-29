@@ -48,6 +48,11 @@ fn test_row_norm() -> Bool {
 | [selection](src/selection.sp) | 按布尔谓词累加系数 | `read_count` 允许重复；`read_back` 要求目标恰好命中一次 |
 | [integer](src/integer.sp) | 有符号整数的奇偶性、绝对值、平方 | `add`、`product` 证明奇偶运算律，`square_zero` 从平方为零推出原数为零 |
 | [halving](src/halving.sp) | 整数加倍、向零取整的减半 | `restore` 还原偶数，`descend` 证明能反复精确减半的整数只能为零 |
+| [semimodule](src/semimodule.sp) | 左半模、积半模、有限线性组合 | `combine_add`、`scale_combine`；在环上由负一的作用构造向量的加法逆元 |
+| [linear_map](src/linear_map.sp) | 线性映射的复合、逐点运算与投影 | `map_combine`、`unique`；`scale` 只要求给定标量与其他标量可交换 |
+| [submodule](src/submodule.sp) | 子半模、核、带原像见证的像 | `image_le`、`le_preimage`、`range_le_kernel`、`injective_of_kernel` |
+| [coordinates](src/coordinates.sp) | 对偶族、有限基、按基向量的像延拓线性映射 | `recover`、`independent`、`extend_at`、`extend_unique`、`ext` |
+| [bilinear](src/bilinear.sp) | 双线性映射、二元点积、二阶行列式 | `fix_left`、`fix_right` 给出线性映射；`alternate_self` 证明交替映射在对角线上为零 |
 | [vector](src/vector.sp) | 整数点积 | `parity` 给出点积最低位，`halve` 处理一侧系数全偶的情形 |
 | [matrix](src/matrix.sp) | 矩形整数矩阵的列平方和、总平方和及零列数 | `column_bound` 限制非零列数，`one_per_column` 计算每列恰有一个 1 的指示矩阵平方和 |
 
@@ -91,6 +96,35 @@ fn test_reduce() -> Bool {
 - `nat_ring` 和 `cast_down`：展开自然数之和的平方；将自然数表达式 `m * n + 1` 映入任意半环。`odd_next` 和 `nat_linear` 用奇偶位证明奇数的后继为偶数、满足 `a + 2 * b = 7` 的自然数 `a` 必为奇数。
 
 这些证明不导入外部证明项。这里用半环而非具体实数来表述 `cast_down`，用布尔值而非余数来表述奇偶性；没有构造实数，也没有证明两套系统的定义等价。
+
+## 两个向量的像能确定整个映射吗？
+
+设一个整数平面上的线性映射把 (1, 0) 送到 (1, 0)，把 (0, 1) 送到 (3, 1)。因为 (2, −3) 是第一个基向量的两倍减去第二个的三倍，它的像只能是 (2, 0) − (9, 3) = (−7, −3)。
+
+```spore
+import coordinates;
+import finite;
+import ring;
+import semimodule;
+
+fn test_from_columns() -> Bool {
+    let s = ring.integers.base;
+    let b = coordinates.plane(s);
+    let column = (i: Bool) => if i { finite.pair(3, 1) } else { finite.pair(1, 0) };
+    let f = coordinates.extend(b.dual, semimodule.plane(s), column);
+    let v: finite.Pair[Int, Int] = f.apply(finite.pair(2, -3));
+    if v.fst == -7 { v.snd == -3 } else { false }
+}
+```
+
+这里有两个不同的问题：
+
+- **能否构造？** `coordinates.Dual` 给出一族向量和能逐一识别它们的线性坐标映射。`recover` 证明能从线性组合读回任意系数。`extend` 用这些坐标构造映射，`extend_at` 证明每个给定向量都被送到指定的像。
+- **是否唯一？** 只规定 (1, 0) 的像时，恒等映射和向第一轴的投影都满足要求，但对 (3, 4) 的结果不同。`Basis.expand` 额外保证整空间里的每个向量都能由这些坐标重建，`extend_unique` 才能推出延拓逐点唯一。
+
+[独立应用](tests/consumer/src/operators.sp)将同一个剪切映射写成投影与乘法的组合。`shear_from_columns` 证明两种写法对任意半环、任意参数和输入都一致；在不要求交换律的半环中，第二个坐标在**右侧**乘参数。`shear_kernel` 证明核只有零向量，`shear_injective` 在环上用核判据推出单射。
+
+同一应用还对照上面的 Algebra 示例，检查线性映射复合、算子相减、双线性展开和剪切矩阵的二阶行列式。这里没有假设所有半模都有基，也没有定义一般维数或任意阶行列式。
 
 ## 什么时候能换顺序？
 

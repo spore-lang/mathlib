@@ -1,0 +1,153 @@
+format = 1
+language = "zh-Hans"
+module = "submodule"
+
+[[entry]]
+kind = "module"
+name = "submodule"
+based_on = "v1:sha256:f287f003c92aff651d75e34ddb2d7ab92826f073a81be96a6d1d1b69fffdd63c"
+text = "子半模、以原像为见证的像，以及用核判定单射的准则。"
+
+[[entry]]
+kind = "type"
+name = "submodule.Submodule"
+based_on = "v1:sha256:6cb1622911fc4f150d93cf5a20e38faf16bf626f8cb7731fd5c3cd06ebc42458"
+text = "向量上的成员条件，要求包含零向量，并对加法和左数乘封闭。成员证明可以携带数据，例如给出一个具体原像。"
+
+[[entry]]
+kind = "field"
+name = "submodule.Submodule.contains"
+based_on = "v1:sha256:eec2b4978e06ef593d6491c975b3ab84ec331afb24420c9af65290d91731bf56"
+text = "向量属于该子半模所需的证据。"
+
+[[entry]]
+kind = "field"
+name = "submodule.Submodule.zero"
+based_on = "v1:sha256:c80426216a24bcff673b0324526aeaa548d2a877d371109298be562ea1734f66"
+text = "零向量属于该子半模。"
+
+[[entry]]
+kind = "field"
+name = "submodule.Submodule.add"
+based_on = "v1:sha256:7cd4af5e26470e74206ac3563b67977298ddc907799f51a0194f5597c58eb44b"
+text = "两个成员的和仍在子半模内。"
+
+[[entry]]
+kind = "field"
+name = "submodule.Submodule.scale"
+based_on = "v1:sha256:ede89f3dc552c3821f3ccf3785509cb18e48420528bcdfd32c51f0deda28abe9"
+text = "成员的任意左标量倍仍在子半模内。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.Included"
+based_on = "v1:sha256:6d8115734f95d1752262ed86c568a5b4f9f294cbac4861c4803cd8db1506fcfe"
+text = "包含关系将同一向量属于 `p` 的证据转成它属于 `q` 的证据。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.whole"
+based_on = "v1:sha256:acf6faec35e4ed5b9cd8d5db6b5a871bbc3752c50e4a5754cbb9d9fbb777db07"
+text = "包含全部向量的子半模。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.zero"
+based_on = "v1:sha256:1d2cbd6439e93351826d9030b2214806ca227b040b353586b8c639c19d58e3e5"
+text = "恰好由与零向量相等的向量组成的子半模。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.combine"
+based_on = "v1:sha256:b898c1cb05826116cdf007b81507fb442012f2be0f64465d4a9fd90e9c0361f8"
+text = "只要清单中每个下标对应的向量都在子半模内，有限线性组合就仍在其中。不对清单以外的下标施加条件。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.preimage"
+based_on = "v1:sha256:11f9247ce1b721a7e375a9eee66419eb5cec02dbbee5057e7f046a01a9901874"
+text = "沿 `f` 取子半模的原像。`x` 属于原像，恰好表示它的像属于给定子半模。"
+
+[[entry]]
+kind = "type"
+name = "submodule.Hit"
+based_on = "v1:sha256:1f72dca92fcf6e0411f081c3a480dcc7f60c45221932eb8d8632b7a215bf5504"
+text = "用源子半模中的一个输入见证 `y` 属于像。"
+
+[[entry]]
+kind = "field"
+name = "submodule.Hit.input"
+based_on = "v1:sha256:b20e9149c50a4f6bacfc901bc96ce9574d247af0620ba49f2436bcbb32fd9bb5"
+text = "为目标向量选取的一个原像。"
+
+[[entry]]
+kind = "field"
+name = "submodule.Hit.inside"
+based_on = "v1:sha256:f136740ea3bd23526931cbfe63da20b72e3b6903e3cebd8c28bb14d809e9fb9a"
+text = "该输入属于指定的源子半模。"
+
+[[entry]]
+kind = "field"
+name = "submodule.Hit.reaches"
+based_on = "v1:sha256:6780da5e0161d993de34f41e7a03d206bf74619e94ad2fdaa4e77f6551fd6e7e"
+text = "该输入经映射得到指定的输出。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.image"
+based_on = "v1:sha256:d69a9df0cac8540a14f79a2d1344ca82273140388d7b05203c47e410e590c1a5"
+text = "取子半模的像，每份成员证据都保留具体的输入。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.hit"
+based_on = "v1:sha256:bab6a3bc44cf81b4eaad3638744166f1f408f56c91cd383962d2452edfeacb6e"
+text = "给出源子半模中的成员，即可见证它的像属于像子半模。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.image_le"
+based_on = "v1:sha256:a5e83bb2801853eb2d04996e5169967f0efaa2c6a1dbc7fa78ca95e7bdf2ed77"
+text = "要证明 `p` 的像包含于 `q`，只需证明 `p` 包含于 `q` 的原像。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.le_preimage"
+based_on = "v1:sha256:37a40499867478268b4ebdf5e38f114fcaa7374f6a64269f3002d3946149086f"
+text = "`image_le` 的逆向推论：从像的包含关系得到相应的原像包含关系。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.kernel"
+based_on = "v1:sha256:1f064bbdf8637d79f3b76f1c8e1d8f0b297a8ddd20ad8934c9d26b983463108f"
+text = "线性映射的核是零子半模的原像。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.range"
+based_on = "v1:sha256:a7a40a4f95385502ab54ed5fba638464fe8da8c29e2a3e32ce94a68fedeb8bf8"
+text = "值域是整个源半模的像。成员证据保留输入，而非仅给出一个布尔值。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.range_le_kernel"
+based_on = "v1:sha256:5d85b17e87ce34f5eff82b381885fdc2f40fef1292380874fa70b757e65baa04"
+text = "若先应用 `f` 再应用 `g` 总得到零向量，则 `f` 的值域包含于 `g` 的核。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.composite_zero"
+based_on = "v1:sha256:bf56d4150cc43d86cf06254825e82087616981df57413ddaf1c84a8e4b2c4f0c"
+text = "若前一个映射的值域包含于后一个映射的核，则复合映射处处为零。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.kernel_of_injective"
+based_on = "v1:sha256:8df20a3170f7a7e2e45c342f89c7f2a842436f41e97315a5d7fa6c776e0001ee"
+text = "单射线性映射只有零核，不要求存在加法逆元。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.injective_of_kernel"
+based_on = "v1:sha256:290e480e7ac776ce08613c3816f1dc8ac6caf6fef7c6b785da0af0a2e0ddb625"
+text = "若源半模中的向量具有加法逆元，零核就能推出单射。目标半模不必有加法逆元或相等判定。"
