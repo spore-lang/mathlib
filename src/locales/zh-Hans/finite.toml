@@ -226,6 +226,36 @@ text = "列表中每项的权重均为 `n` 时，总和为 `n * size(xs)`。"
 
 [[entry]]
 kind = "fn"
+name = "finite.left"
+based_on = "v1:sha256:40b28426759613e5e60f593f383f70bbcb97f8cfa7859e95a649f4ee6663ec66"
+text = "把左侧下标放入不交并。即使两侧类型相同，也能区分来源。"
+
+[[entry]]
+kind = "fn"
+name = "finite.right"
+based_on = "v1:sha256:2aa96e41d1d1cbe3c1ccdc2a9f90fd9680c8d952b64fdeb4d9d1bdbc5a34ba71"
+text = "把右侧下标放入不交并。"
+
+[[entry]]
+kind = "fn"
+name = "finite.concat"
+based_on = "v1:sha256:d0e6ea2655c094556299e1e46bef6f6edb5f0330d19f74efb1b8b4c2fa5cd5b8"
+text = "把取值类型相同的两个族接成一个族，保留两侧各自的下标。"
+
+[[entry]]
+kind = "fn"
+name = "finite.either"
+based_on = "v1:sha256:2ef9ff062bb267801985ad1bf7a9b4254f30fcc255142b20be36989483e06643"
+text = "先枚举所有左侧下标，再枚举所有右侧下标，不需要相等判定。"
+
+[[entry]]
+kind = "fn"
+name = "finite.either_size"
+based_on = "v1:sha256:9015ce17c7e65b4aadedee97eb14c1863dc2e18259b407a329744dfa6287f399"
+text = "不交并的长度等于右侧长度加左侧长度，这个次序与自然数加法的递归方向一致。"
+
+[[entry]]
+kind = "fn"
 name = "finite.product_size"
 based_on = "v1:sha256:d48a8654d7070199addbd7b76cc75c165032d194aa4f054dfc6cfe5c974f5afb"
 text = "积枚举共有 `size(ys.rows) * size(xs.rows)` 项，其中一个列表为空时也成立。"

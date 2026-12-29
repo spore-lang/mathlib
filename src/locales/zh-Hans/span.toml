@@ -133,3 +133,75 @@ kind = "fn"
 name = "span.basis"
 based_on = "v1:sha256:7de60961baaed40e2eda9821dc77b3183956e46de53dad814fc041feb090e1c3"
 text = "线性无关且张成整个半模的向量族构成基。坐标直接从给定的展开式读取，由系数唯一性证明这些读取映射是线性的，无需加法逆元。"
+
+[[entry]]
+kind = "type"
+name = "span.BasisOf"
+based_on = "v1:sha256:fc3f8ed82ce91b5b92c707b4a5d1a5a30fce4b596385fdbc7c30c399810fbc82"
+text = "子模 `p` 的一组有限基，只为子模中的向量提供坐标。环境半模不必是自由的，坐标也不必能延拓到整个环境半模。"
+
+[[entry]]
+kind = "field"
+name = "span.BasisOf.indices"
+based_on = "v1:sha256:03ee1bf4f4dd97f5dfd1a3eea5f51cdb11ce60bbd807de18396d4f10f50920ee"
+text = "枚举各基向量的下标。"
+
+[[entry]]
+kind = "field"
+name = "span.BasisOf.equal"
+based_on = "v1:sha256:eaa709a585f09ff9dbf4f84abc03fa5640d2d10c3e220f0a15c0a31365af66bc"
+text = "判定下标是否相等，无需比较向量或标量。"
+
+[[entry]]
+kind = "field"
+name = "span.BasisOf.vector"
+based_on = "v1:sha256:74823b620d5afeb3bba3bd5a581ce9d9cf1b1124b060a9bef2d1be3e5bf696ef"
+text = "给出每个下标对应的环境向量。"
+
+[[entry]]
+kind = "field"
+name = "span.BasisOf.member"
+based_on = "v1:sha256:04b4eed11d52b30d0958b49c792e4c1e342e7f24713bff030060129f79c6b419"
+text = "证明每个基向量都属于指定子模。"
+
+[[entry]]
+kind = "field"
+name = "span.BasisOf.express"
+based_on = "v1:sha256:5a98551e62e51e02d1223d9c26b0ddf84b301679cb02f93ba1a5587dd7035006"
+text = "根据成员见证给出向量的展开。"
+
+[[entry]]
+kind = "field"
+name = "span.BasisOf.independent"
+based_on = "v1:sha256:52a592eeb9f9160f897bfa09476955181efa8503f82cea4c0219e62b916a97a8"
+text = "即使成员见证不唯一，展开系数也唯一。"
+
+[[entry]]
+kind = "fn"
+name = "span.whole_basis"
+based_on = "v1:sha256:f9f3dda2b61bc1ab441fad07e54dd6551c4bd8cfe4f4992f2a487ab6fcfc5be5"
+text = "把环境半模的基视为全子模的基。"
+
+[[entry]]
+kind = "fn"
+name = "span.as_basis"
+based_on = "v1:sha256:5889abe202185b6a3dbcc14201d7e4b187b531c81461327bf97bfdec0b1db4f5"
+text = "从全子模的基构造能在整个半模上读取坐标的线性映射。"
+
+[[entry]]
+kind = "fn"
+name = "span.zero_basis"
+based_on = "v1:sha256:c47f97839c8ff3e4aa51ffcc48df038292ec1bed982eb798f5c560ad1d58d9df"
+text = "即使半环平凡，空族也是零子模的一组基。"
+
+[[entry]]
+kind = "fn"
+name = "span.transfer"
+based_on = "v1:sha256:7b86b257c709c9accee652fdb9cd51aca379079ffa36a27a29ef35bb1314100b"
+text = "沿双向包含关系搬运基，保持各基向量不变。两种成员见证的类型不必相等或同构。"
+
+[[entry]]
+kind = "fn"
+name = "span.image_basis"
+based_on = "v1:sha256:ff14109ccb2a5ac932e460c9e57a4e6be677eb265846c985adbae80adb1a698c"
+text = "单射线性映射把一组子模基送到像子模的一组基。从像的成员见证取得原像，沿用它的坐标。"

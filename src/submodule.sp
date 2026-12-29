@@ -44,6 +44,26 @@ pub fn zero[R: Type@<0>, s: semiring.Semiring[R]](m: semimodule.Left[R, s]) -> S
     }
 }
 
+## Membership in an intersection retains both witnesses, even when they carry different data.
+pub fn inter[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+    p: Submodule[R, s, m], q: Submodule[R, s, m]
+) -> Submodule[R, s, m] {
+    Submodule[R, s, m] {
+        contains: x => finite.Pair[p.contains(x), q.contains(x)],
+        zero: finite.pair(p.zero, q.zero),
+        add: (x, y, hx, hy) => finite.pair(p.add(x, y, hx.fst, hy.fst), q.add(x, y, hx.snd, hy.snd)),
+        scale: (a, x, h) => finite.pair(p.scale(a, x, h.fst), q.scale(a, x, h.snd))
+    }
+}
+
+## A submodule lying in each of two submodules lies in their intersection.
+pub fn le_inter[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+    p: Submodule[R, s, m], q: Submodule[R, s, m], t: Submodule[R, s, m],
+    left: Included(p, q), right: Included(p, t)
+) -> Included(p, inter(q, t)) {
+    x => h => finite.pair(left(x)(h), right(x)(h))
+}
+
 ## A finite linear combination stays inside if each listed vector belongs.
 ## No condition is imposed on indices outside the list.
 pub fn combine[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](

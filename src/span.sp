@@ -257,6 +257,93 @@ pub fn basis[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     coordinates.Basis[I, R, s, m] { dual: dual, expand: x => spans(x).expands }
 }
 
+## A finite basis of `p`, with coordinates defined only for members.
+## The ambient semimodule need not be free, and coordinates need not extend to it.
+pub type BasisOf[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], p: submodule.Submodule[R, s, m]
+] {
+    ## Lists the indices of the basis vectors.
+    pub field indices: finite.Enumeration[I];
+    ## Decides equality of indices, not of vectors or scalars.
+    pub field equal: equality.Decidable[I];
+    ## Gives the ambient vector at each index.
+    pub field vector: I -> m.V;
+    ## Certifies that each basis vector belongs to the specified submodule.
+    pub field member: (i: I) -> p.contains(vector(i));
+    ## Expands a member using the supplied membership witness.
+    pub field express: (x: m.V, h: p.contains(x)) -> Expression[I, R, s, m, indices, vector, x];
+    ## Coefficients are unique even if the membership witness is not.
+    pub field independent: Independent(m, indices, vector);
+}
+
+## Treats a basis of the ambient semimodule as a basis of its whole submodule.
+pub fn whole_basis[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+    b: coordinates.Basis[I, R, s, m]
+) -> BasisOf[I, R, s, m, submodule.whole(m)] {
+    let d = b.dual;
+    BasisOf[I, R, s, m, submodule.whole(m)] {
+        indices: d.indices, equal: d.equal, vector: d.vector, member: _ => (),
+        express: (x, _) => of_basis(b)(x), independent: of_dual(d)
+    }
+}
+
+## Recovers global linear coordinate readers from a basis of the whole submodule.
+pub fn as_basis[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+    b: BasisOf[I, R, s, m, submodule.whole(m)]
+) -> coordinates.Basis[I, R, s, m] {
+    basis(m, b.indices, b.equal, b.vector, x => b.express(x, ()), b.independent)
+}
+
+## The empty family is a basis of the zero submodule, including over a trivial semiring.
+pub fn zero_basis[R: Type@<0>, s: semiring.Semiring[R]](
+    m: semimodule.Left[R, s]
+) -> BasisOf[Empty, R, s, m, submodule.zero(m)] {
+    let v = (_: Empty) => m.add.unit;
+    BasisOf[Empty, R, s, m, submodule.zero(m)] {
+        indices: finite.empty, equal: equality.empty, vector: v, member: i => match i {},
+        express: (x, h) => Expression[Empty, R, s, m, finite.empty, v, x] {
+            coeff: _ => s.add.unit, expands: Id.reverse(h)
+        },
+        independent: (_, _, _, i) => match i {}
+    }
+}
+
+## Keeps the vectors and transfers the basis along mutual inclusions.
+## The two types of membership witnesses need not be equal or isomorphic.
+pub fn transfer[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], p: submodule.Submodule[R, s, m]
+](
+    b: BasisOf[I, R, s, m, p], q: submodule.Submodule[R, s, m],
+    forward: submodule.Included(p, q), back: submodule.Included(q, p)
+) -> BasisOf[I, R, s, m, q] {
+    BasisOf[I, R, s, m, q] {
+        indices: b.indices, equal: b.equal, vector: b.vector,
+        member: fold.tabulate(b.indices, b.equal, i => q.contains(b.vector(i)),
+            i => forward(b.vector(i))(b.member(i))),
+        express: (x, h) => b.express(x, back(x)(h)), independent: b.independent
+    }
+}
+
+## An injective linear map carries a submodule basis to a basis of its image.
+## A witness in the image supplies the input whose coordinates are used.
+pub fn image_basis[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s],
+    p: submodule.Submodule[R, s, m]
+](
+    f: linear_map.Map[R, s, m, n], injective: (x: m.V, y: m.V, same: f.apply(x) ~= f.apply(y)) -> (x ~= y),
+    b: BasisOf[I, R, s, m, p]
+) -> BasisOf[I, R, s, n, submodule.image(f, p)] {
+    let v = (i: I) => f.apply(b.vector(i));
+    BasisOf[I, R, s, n, submodule.image(f, p)] {
+        indices: b.indices, equal: b.equal, vector: v, member: i => submodule.hit(f, p, b.vector(i), b.member(i)),
+        express: (y, h) => {
+            let e = map(f, b.express(h.input, h.inside));
+            Expression[I, R, s, n, b.indices, v, y] { coeff: e.coeff, expands: e.expands >> h.reaches }
+        },
+        independent: map_independent(f, injective, b.indices, b.vector, b.independent)
+    }
+}
+
 fn test_coefficients() -> Bool {
     let m = semimodule.regular(ring.integers.base);
     let v = (i: Bool) => if i { 3 } else { 2 };

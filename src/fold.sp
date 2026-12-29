@@ -63,6 +63,15 @@ pub fn use_all[I: Type@<0>, xs: List[I], x: I](p: I -> Type@<0>, all: All(xs, p)
     fetch(p, h.before, x, h.after, Id.transport(ys => All(ys, p), h.split, all))
 }
 
+## Stores one witness per index of a complete enumeration, in list order.
+## Lookup uses decidable equality to find the entry without calling `choose` again.
+pub fn tabulate[I: Type@<0>](
+    xs: finite.Enumeration[I], d: equality.Decidable[I], p: I -> Type@<0>, choose: (i: I) -> p(i)
+) -> (i: I) -> p(i) {
+    let data = List.induct[I](ys => All(ys, p), (), (i, _, rest) => finite.pair(choose(i), rest), xs.rows);
+    i => use_all(p, data, equality.member(d, xs, i))
+}
+
 # Keep the membership callback fixed while the prefix grows. Passing a new callback
 # into each recursive call causes a spurious purity cycle on Spore alpha.2.
 fn closed_tail[I: Type@<0>, M: Type@<0>](
@@ -162,6 +171,20 @@ pub fn image[A: Type@<0>, B: Type@<0>, M: Type@<0>](
     List.induct[A](ys => product(m, finite.image(ys, f), g) ~= product(m, ys, x => g(f(x))),
         refl(m.unit), (x, _, ih) => Id.map(t => m.join(g(f(x)), t), ih), xs)
 }
+
+## Splits an ordered product over a disjoint union into the left product followed by the right.
+## Neither commutativity nor an equality test on the indices is needed.
+pub fn either[A: Type@<0>, B: Type@<0>, M: Type@<0>](
+    m: monoid.Monoid[M], xs: finite.Enumeration[A], ys: finite.Enumeration[B], f: Either[A, B] -> M
+) -> (product(m, finite.either(xs, ys).rows, f) ~=
+    m.join(product(m, xs.rows, x => f(finite.left[A, B](x))), product(m, ys.rows, y => f(finite.right[A, B](y))))) {
+        let l = finite.left[A, B];
+        let r = finite.right[A, B];
+        let a = finite.image(xs.rows, l);
+        let b = finite.image(ys.rows, r);
+        append(m, a, b, f) >> Id.map(t => m.join(t, product(m, b, f)), image(m, xs.rows, l, f)) >>
+            Id.map(t => m.join(product(m, xs.rows, x => f(l(x))), t), image(m, ys.rows, r, f))
+    }
 
 ## A monoid homomorphism preserves ordered products, including the empty product.
 pub fn map[
@@ -290,6 +313,22 @@ pub fn single[A: Type@<0>, M: Type@<0>](
 ) -> (product(m, xs.rows, i => if p(i) { f(i) } else { m.unit }) ~= f(j)) {
     select(m, xs.rows, f, p) >>
         selection.read_back(xs.rows, selection.from_monoid(m), f, p, j, only, xs.once(j, p, hit, only))
+}
+
+fn test_either_order() -> Bool {
+    let f = finite.concat[Unit, Bool, List[Bool]](_ => [true], b => [b]);
+    match product(monoid.lists[Bool](), finite.either(finite.unit, finite.bits).rows, f) {
+        List.Item { value: Bool.True {}, rest: List.Item { value: Bool.False {},
+            rest: List.Item { value: Bool.True {}, rest: List.Empty {} } } } => true,
+        _ => false
+    }
+}
+
+fn test_tabulate() -> Bool {
+    let xs = finite.bits;
+    let at = tabulate(xs, equality.bits, i => finite.Member[Bool, xs.rows, i],
+        i => equality.member(equality.bits, xs, i));
+    if finite.size(at(true).before) == finite.one { finite.size(at(false).after) == finite.one } else { false }
 }
 
 fn test_repeated_witness() -> Bool {

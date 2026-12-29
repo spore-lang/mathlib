@@ -42,24 +42,25 @@ fn test_row_norm() -> Bool {
 | [fields](src/fields.sp) | 带非零分母证明的除法、二元域、整数模二同态 | `div_unique`、`div_add_div`、`div_mul_div`、`map_div`、`injective` |
 | [dual_number](src/dual_number.sp) | 对偶数的加法、乘法和平方为零的变量 ε | `comm`、`square_zero` |
 | [nilpotent](src/nilpotent.sp) | 幂零元及其幂零指数见证 | `of_power`、`mul`、`add`、`sum`、`of_annihilator`、`one_eq_zero` |
-| [equality](src/equality.sp) | 带证明的相等判定，可沿同构搬运或组合为积、列表的判定 | `diagonal` 证明自身必命中，`reflects` 将命中还原为等式 |
-| [fold](src/fold.sp) | 按清单顺序求积、按行求积、从单元素的像构造同态 | `append`、`map`、`exchange`、`single`、`closed`、`erase_unit`；`prove_all` 和 `use_all` 按位置保存和读取见证 |
+| [equality](src/equality.sp) | 积、不交并和列表的相等判定，可沿同构搬运 | `diagonal` 证明自身必命中，`reflects` 将命中还原为等式；`member` 在完整枚举中定位下标 |
+| [fold](src/fold.sp) | 按清单顺序求积、按行求积、从单元素的像构造同态 | `append`、`either`、`map`、`exchange`、`single`、`closed`、`erase_unit`；`prove_all` 和 `use_all` 按位置存取见证，`tabulate` 按下标查表 |
 | [reindex](src/reindex.sp) | 凭次数证明构造枚举，计算每个值的贡献 | `histogram`、`same_counts`、`product_iso`、`sum_iso`、`size_iso` |
-| [finite](src/finite.sp) | 计数、自然数求和、积枚举和同构换名 | `product_size`、`sum_image`、`sum_pull`、`size_erase` |
+| [finite](src/finite.sp) | 计数、自然数求和、积与不交并的枚举、同构换名 | `product_size`、`either_size`、`sum_image`、`sum_pull`、`size_erase` |
 | [measure](src/measure.sp) | 从非空清单里选出权重不高于平均值的项 | `Choice.listed`、`Choice.bound`、`sum_bound`、`zero_budget` |
 | [selection](src/selection.sp) | 按布尔谓词累加系数 | `read_count` 允许重复；`read_back` 要求目标恰好命中一次 |
 | [integer](src/integer.sp) | 有符号整数的奇偶性、绝对值、平方 | `add`、`product` 证明奇偶运算律，`square_zero` 从平方为零推出原数为零 |
 | [halving](src/halving.sp) | 整数加倍、向零取整的减半 | `restore` 还原偶数，`descend` 证明能反复精确减半的整数只能为零 |
-| [semimodule](src/semimodule.sp) | 左半模、积半模、有限线性组合 | `combine_zero_of_mem`、`combine_cons`、`combine_congr`、`combine_single`、`combine_add`、`scale_combine`；在环上由负一的作用构造向量的加法逆元 |
+| [semimodule](src/semimodule.sp) | 左半模、积半模、有限线性组合 | `combine_zero_of_mem`、`combine_cons`、`combine_congr`、`combine_coeff_congr`、`combine_single`、`combine_add`、`scale_combine`；在环上由负一的作用构造向量的加法逆元 |
 | [linear_map](src/linear_map.sp) | 线性映射的复合、逐点运算与投影 | `map_combine`、`unique`；`scale` 只要求给定标量与其他标量可交换 |
-| [submodule](src/submodule.sp) | 子半模、核、带原像见证的像 | `image_le`、`le_preimage`、`range_le_kernel`、`injective_of_kernel` |
-| [span](src/span.sp) | 张成子模、展开系数、从张成和线性无关构造基 | `le`、`ext`、`map_spans`、`map_independent`、`independent_of_zero`、`basis` |
+| [submodule](src/submodule.sp) | 子半模、交、核、带原像见证的像 | `le_inter`、`image_le`、`le_preimage`、`range_le_kernel`、`injective_of_kernel` |
+| [span](src/span.sp) | 张成子模、展开系数、子模的有限基 `BasisOf` | `le`、`ext`、`map_spans`、`map_independent`、`independent_of_zero`、`basis`、`transfer`、`image_basis` |
 | [coordinates](src/coordinates.sp) | 对偶族、有限基、按基向量的像延拓线性映射 | `recover`、`independent`、`lift_dual`、`extend_at`、`extend_unique`、`ext` |
 | [bilinear](src/bilinear.sp) | 双线性映射、二元点积、二阶行列式 | `fix_left`、`fix_right` 给出线性映射；`alternate_self` 证明交替映射在对角线上为零 |
 | [matmul](src/matmul.sp) | 半环上矩形矩阵的加法、乘法、行向量右乘和迹 | `assoc`、`identity_mul`、`mul_identity`、`map_mul`、`TrivialLeftKernel`、`trace_mul` |
 | [representation](src/representation.sp) | 线性映射的矩阵表示、从矩阵重建映射、换基 | `matrix_realize`、`realize_matrix`、`compose`、`change_inverse`、`trace_eq`、`size_eq` |
 | [elimination](src/elimination.sp) | 不做除法的行消元 | `clear_at` 证明指定元素变为零，`clear_combine` 和 `clear_mul` 说明删去该位置后向量和矩阵乘积的变化 |
-| [dimension](src/dimension.sp) | 线性无关族与生成元数、矩阵分解、有限基等长 | `independent_le_generators`、`row_factor_bound`、`basis_size_eq`、`injective_bound`、`surjective_bound` |
+| [dimension](src/dimension.sp) | 线性无关族与生成元数、矩阵分解、有限基等长 | `independent_le_generators`、`row_factor_bound`、`basis_size_eq`、`injective_bound`、`surjective_bound`、`submodule_le`、`submodule_size_eq` |
+| [rank_nullity](src/rank_nullity.sp) | 从核和像的基构造源模或子模的基 | `basis`、`restricted_basis` 构造基；`formula`、`restricted_formula` 证明秩–零化度公式 |
 | [vector](src/vector.sp) | 整数点积 | `parity` 给出点积最低位，`halve` 处理一侧系数全偶的情形 |
 | [matrix](src/matrix.sp) | 矩形整数矩阵的列平方和、总平方和及零列数 | `column_bound` 限制非零列数，`one_per_column` 计算每列恰有一个 1 的指示矩阵平方和 |
 
@@ -290,6 +291,58 @@ fn test_relation() -> Bool {
 - **矩阵**：`dimension.row_bound` 证明独立的行不多于列；`dimension.row_factor_bound` 则限制分解的内层长度。两者都要求 `matmul.TrivialLeftKernel`。仅有非零行不够：[ε 组成的一阶矩阵](tests/consumer/src/dimensions.sp)非零，但 ε² = 0。
 
 这些大小界适用于非平凡交换环，不要求标量可判等。它们不负责求出一组极大独立行，也不返回矩阵的秩。
+
+## 核和像怎样拼出一组基？
+
+把整数平面上的点 (x, y) 投影到 y。知道结果是 5，就能还原原来的点吗？不能。(0, 5) 和 (15, 5) 都投影到 5，它们的差在水平轴上。所有投影到零的向量组成**核**，在这里就是水平轴，基向量取 (1, 0)。
+
+投影的**像**是全体整数，基向量取 1。给 1 选一个原像，不妨选 (3, 1)。要表示 (−2, 5)，先用 5 倍的 (3, 1) 匹配它的投影，剩下 (−17, 0) 正好在核里。于是
+
+> (−2, 5) = −17 × (1, 0) + 5 × (3, 1)。
+
+系数为什么唯一？把等式投影回去，第二个系数只能是 5。减掉这一项，核里的坐标也就确定了。下面让 `rank_nullity.basis` 从两组基构造平面的基，再读出这两个系数。两侧都只有一个下标，所以用 `Either` 的标签区分来源。
+
+```spore
+import coordinates;
+import finite;
+import linear_map;
+import rank_nullity;
+import ring;
+import semimodule;
+import span;
+import submodule;
+
+fn test_lift() -> Bool {
+    let s = ring.integers.base;
+    let m = semimodule.regular(s);
+    let plane = semimodule.plane(s);
+    let f = linear_map.second(m, m);
+    let axis = linear_map.pair(linear_map.identity(m), linear_map.zero(m, m));
+    let line = span.whole_basis(coordinates.regular(s));
+    let horizontal = span.image_basis(axis, (_, _, h) => Id.map((p: finite.Pair[Int, Int]) => p.fst, h), line);
+    let b = span.transfer(horizontal, submodule.kernel(f),
+        submodule.range_le_kernel(axis, f, _ => refl(0)),
+        (v: finite.Pair[Int, Int]) => h => submodule.Hit[Int, s, m, plane, axis, submodule.whole(m), v] {
+            input: v.fst, inside: (), reaches: finite.pair_equal(axis.apply(v.fst), v, refl(v.fst), Id.reverse(h))
+        });
+    let c = span.transfer(line, submodule.range(f),
+        y => _ => submodule.hit(f, submodule.whole(plane), finite.pair(3, y), ()), _ => _ => ());
+    let d = rank_nullity.basis(ring.integers, plane, m, f, b, c).dual;
+    let v = finite.pair(-2, 5);
+    let x = d.coord(finite.left[Unit, Unit](())).apply(v);
+    let y = d.coord(finite.right[Unit, Unit](())).apply(v);
+    if x == -17 { y == 5 } else { false }
+}
+```
+
+这里用 `y ↦ (3, y)` 给出原像。它甚至不把零送到零，但我们只需要为每个像基向量选一个原像，不需要线性截面。
+
+[独立应用](tests/consumer/src/generators.sp)把映射改成 (x, y) ↦ 2x。像是偶数子模，基向量是 2。−6 可以由 (−3, 4) 或 (−3, 9) 得到，`test_two_preimages` 检查两份见证都给出坐标 −3。这个坐标读取函数无法线性延拓到所有整数，因而 `span.BasisOf` 只要求对**带成员见证的向量**给出展开。
+
+- **构造基**：在任意环上，给出核与像的有限基即可。若只考虑源模的子模 P，用 `restricted_basis`；此时的核是 P 与原核的交，`submodule.inter` 同时保留“属于 P”和“映到零”两份见证，像也只取 P 中向量的像。
+- **比较长度**：在非平凡交换环上，`dimension.submodule_le` 证明包含关系给出基长度的上界，`submodule_size_eq` 因而能比较同一子模的两组基，无需环境模有基。将刚拼出的基和给定的源基比较，就得到**秩 + 零化度 = 源基长度**，即 `rank_nullity.formula`。限制到 P 时用 `rank_nullity.restricted_formula`。
+
+一般环上的子模未必有基，所以不能从源模有有限基直接推出核和像也有有限基。这两个公式都要求明确给出所用的三组基。
 
 ## 什么时候能换顺序？
 

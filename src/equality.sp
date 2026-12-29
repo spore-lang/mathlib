@@ -144,6 +144,63 @@ pub fn product[A: Type@<0>, B: Type@<0>](
     }
 }
 
+## Compares indices within their own side of a disjoint union. Opposite sides never match.
+pub fn either[A: Type@<0>, B: Type@<0>](
+    a: Decidable[A], b: Decidable[B]
+) -> Decidable[Either[A, B]] {
+    let same = (i: Either[A, B], j: Either[A, B]) => match i {
+        Either.Left { value: let x } => match j {
+            Either.Left { value: let y } => a.same(x, y),
+            Either.Right { ... } => false
+        },
+        Either.Right { value: let x } => match j {
+            Either.Left { ... } => false,
+            Either.Right { value: let y } => b.same(x, y)
+        }
+    };
+    Decidable[Either[A, B]] {
+        same: same,
+        diagonal: i => match i {
+            Either.Left { value: let x } => a.diagonal(x),
+            Either.Right { value: let y } => b.diagonal(y)
+        },
+        reflects: (i, j) => h => match i {
+            Either.Left { value: let x } => match j {
+                Either.Left { value: let y } => Id.map(finite.left[A, B], a.reflects(x, y)(h)),
+                Either.Right { ... } => impossible(h)
+            },
+            Either.Right { value: let x } => match j {
+                Either.Left { ... } => impossible(h),
+                Either.Right { value: let y } => Id.map(finite.right[A, B], b.reflects(x, y)(h))
+            }
+        }
+    }
+}
+
+fn decision(b: Bool) -> Either[b ~= true, b ~= false] {
+    match b {
+        Bool.True {} => finite.left[true ~= true, true ~= false](refl(true)),
+        Bool.False {} => finite.right[false ~= true, false ~= false](refl(false))
+    }
+}
+
+## Locates an index in a complete enumeration by comparing it with the listed entries.
+pub fn member[A: Type@<0>](d: Decidable[A], xs: finite.Enumeration[A], j: A) -> finite.Member[A, xs.rows, j] {
+    let p = (i: A) => d.same(i, j);
+    let locate = List.induct[A](ys => (finite.count(ys, p) ~= finite.one) -> finite.Member[A, ys, j],
+        h => impossible(Id.map(n => finite.one <= n, h)),
+        (i, tail, ih) => h => {
+            let n = finite.count(tail, p);
+            let take = (b: Bool) => if b { finite.next(n) } else { n };
+            match decision(p(i)) {
+                Either.Left { value: let eq } => Id.transport(x => finite.Member[A, List[A].Item { value: i, rest: tail }, x],
+                    d.reflects(i, j)(eq), finite.here(i, tail)),
+                Either.Right { value: let eq } => finite.later(i, ih(Id.map(take, Id.reverse(eq)) >> h))
+            }
+        }, xs.rows);
+    locate(xs.once(j, p, d.diagonal(j), i => d.reflects(i, j)))
+}
+
 fn same_list[A: Type@<0>](d: Decidable[A], xs: List[A], ys: List[A]) -> Bool {
     match xs {
         List.Empty {} => match ys { List.Empty {} => true, List.Item { ... } => false },
@@ -209,4 +266,16 @@ fn test_transport() -> Bool {
     };
     let d = pull(e, product(bits, unit));
     if d.same(true, false) { false } else { d.same(false, false) }
+}
+
+fn test_disjoint_tags() -> Bool {
+    let d = either(bits, bits);
+    let a = finite.left[Bool, Bool](true);
+    let b = finite.right[Bool, Bool](true);
+    if d.same(a, b) { false } else { d.same(b, b) }
+}
+
+fn test_member() -> Bool {
+    let h = member(bits, finite.bits, true);
+    if finite.size(h.before) == finite.one { finite.size(h.after) == finite.zero } else { false }
 }

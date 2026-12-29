@@ -302,6 +302,64 @@ pub fn constant_sum[A: Type@<0>](xs: List[A], n: Nat) -> (sum(xs, _ => n) ~= n *
         (_, _, ih) => Id.map(k => k + n, ih), xs)
 }
 
+## Injects a left index into the disjoint union, even when both sides have the same type.
+pub fn left[A: Type@<0>, B: Type@<0>](x: A) -> Either[A, B] { Either[A, B].Left { value: x } }
+
+## Injects a right index into the disjoint union.
+pub fn right[A: Type@<0>, B: Type@<0>](y: B) -> Either[A, B] { Either[A, B].Right { value: y } }
+
+## Joins two families with a common target, keeping the two sets of indices disjoint.
+pub fn concat[A: Type@<0>, B: Type@<0>, C: Type@<0>](f: A -> C, g: B -> C) -> Either[A, B] -> C {
+    i => match i {
+        Either.Left { value: let x } => f(x),
+        Either.Right { value: let y } => g(y)
+    }
+}
+
+fn tally_either[A: Type@<0>, B: Type@<0>](
+    xs: List[A], ys: List[B], p: Either[A, B] -> Bool
+) -> (count(List.append(image(xs, left[A, B]), image(ys, right[A, B])), p) ~=
+    count(ys, y => p(right[A, B](y))) + count(xs, x => p(left[A, B](x)))) {
+        let l = image(xs, left[A, B]);
+        let r = image(ys, right[A, B]);
+        count_append(l, r, p) >> Id.map(n => n + count(l, p), count_image(ys, right[A, B], p)) >>
+            Id.map(n => count(ys, y => p(right[A, B](y))) + n, count_image(xs, left[A, B], p))
+    }
+
+## Lists all left indices first, followed by all right indices. No equality test is required.
+pub fn either[A: Type@<0>, B: Type@<0>](xs: Enumeration[A], ys: Enumeration[B]) -> Enumeration[Either[A, B]] {
+    let l = left[A, B];
+    let r = right[A, B];
+    let tag = concat[A, B, Bool](_ => false, _ => true);
+    Enumeration[Either[A, B]] {
+        rows: List.append(image(xs.rows, l), image(ys.rows, r)),
+        once: (j, p, hit, only) => {
+            let a = (x: A) => p(l(x));
+            let b = (y: B) => p(r(y));
+            let split = tally_either(xs.rows, ys.rows, p);
+            match j {
+                Either.Left { value: let x } => {
+                    let miss = no_hits(ys.rows, b, y => off(b(y), h => Id.reverse(Id.map(tag, only(r(y))(h)))));
+                    let found = xs.once(x, a, hit, i => h => Id.map(concat[A, B, A](t => t, _ => x), only(l(i))(h)));
+                    split >> Id.map(n => n + count(xs.rows, a), miss) >> Id.map(n => zero + n, found)
+                },
+                Either.Right { value: let y } => {
+                    let miss = no_hits(xs.rows, a, x => off(a(x), h => Id.map(tag, only(l(x))(h))));
+                    let found = ys.once(y, b, hit, i => h => Id.map(concat[A, B, B](_ => y, t => t), only(r(i))(h)));
+                    split >> Id.map(n => count(ys.rows, b) + n, miss) >> found
+                }
+            }
+        }
+    }
+}
+
+## Counts the right block plus the left block, matching the recursion of natural addition.
+pub fn either_size[A: Type@<0>, B: Type@<0>](
+    xs: Enumeration[A], ys: Enumeration[B]
+) -> (size(either(xs, ys).rows) ~= size(ys.rows) + size(xs.rows)) {
+    tally_either(xs.rows, ys.rows, _ => true)
+}
+
 ## The product enumeration has `size(ys.rows) * size(xs.rows)` entries, even if one list is empty.
 pub fn product_size[A: Type@<0>, B: Type@<0>](
     xs: Enumeration[A], ys: Enumeration[B]
@@ -353,6 +411,12 @@ pub fn size_erase[A: Type@<0>, xs: List[A], x: A](h: Member[A, xs, x]) -> (size(
 ## An empty list contains no occurrence, regardless of whether its element type has decidable equality.
 pub fn not_mem_empty[A: Type@<0>, x: A](h: Member[A, List[A].Empty {}, x]) -> Empty {
     contradict(Id.map(n => one <= n, size_erase(h)))
+}
+
+fn test_either() -> Bool {
+    let xs = either(unit, unit);
+    let side = concat[Unit, Unit, Bool](_ => false, _ => true);
+    if count(xs.rows, side) == one { size(either(empty, bits).rows) == next(one) } else { false }
 }
 
 fn test_erase_occurrence() -> Bool {
