@@ -125,6 +125,120 @@ pub fn sum[I: Type@<0>, R: Type@<0>](
     fold.closed(s.add, x => Witness[R, s, x], zero(s), (x, y, hx, hy) => add(hx, hy, comm(x, y)), xs, f, member)
 }
 
+fn Kills[I: Type@<0>, R: Type@<0>](s: semiring.Semiring[R], xs: List[I], f: I -> R, z: R) -> Type@<0> {
+    fold.All(xs, i => s.mul.join(z, f(i)) ~= s.add.unit)
+}
+
+fn multiple[I: Type@<0>, R: Type@<0>](
+    s: semiring.Semiring[R], xs: List[I], f: I -> R, t: R, z: R, h: Kills(s, xs, f, z)
+) -> Kills(s, xs, f, s.mul.join(t, z)) {
+    match xs {
+        List.Empty {} => (),
+        List.Item { value: let i, rest: let tail } => {
+            let e: finite.Pair[s.mul.join(z, f(i)) ~= s.add.unit, Kills(s, tail, f, z)] = h;
+            let a = s.mul.assoc(t, z, f(i)) >> Id.map((v: R) => s.mul.join(t, v), e.fst) >> s.mul_zero(t);
+            finite.pair(a, multiple(s, tail, f, t, z, e.snd))
+        }
+    }
+}
+
+# If z already kills the tail and p^n * z vanishes, transfer the exponent from p to q.
+# At the successor step the induction hypothesis makes q^k * z kill p as well as the tail.
+fn lower[I: Type@<0>, R: Type@<0>](
+    s: semiring.Semiring[R], comm: monoid.Commutative(s.mul), x: I, xs: List[I], f: I -> R, q: R,
+    kill: (z: R, h: Kills(s, List[I].Item { value: x, rest: xs }, f, z)) -> (s.mul.join(q, z) ~= s.add.unit),
+    n: Nat, z: R, tail: Kills(s, xs, f, z), zero: s.mul.join(power.pow(s.mul, f(x), n), z) ~= s.add.unit
+) -> (s.mul.join(power.pow(s.mul, q, n), z) ~= s.add.unit) {
+    let m = s.mul;
+    let p = f(x);
+    match n {
+        Nat.Zero {} => zero,
+        Nat.Succ { previous: let k } => {
+            let a = power.pow(m, q, k);
+            let y = m.join(a, z);
+            let ih = lower(s, comm, x, xs, f, q, kill, k, m.join(p, z), multiple(s, xs, f, p, z, tail),
+                Id.reverse(m.assoc(power.pow(m, p, k), p, z)) >> zero);
+            let hit = m.assoc(a, z, p) >> Id.map(t => m.join(a, t), comm(z, p)) >> ih;
+            let other = multiple(s, xs, f, a, z, tail);
+            Id.map(t => m.join(t, z), comm(a, q)) >> m.assoc(q, a, z) >>
+                kill(y, finite.pair(hit, other))
+        }
+    }
+}
+
+fn Reduce[I: Type@<0>, R: Type@<0>](s: semiring.Semiring[R], xs: List[I], f: I -> R) -> Type {
+    (
+        member: fold.All(xs, i => Witness[R, s, f(i)]),
+        q: R, kill: (z: R, h: Kills(s, xs, f, z)) -> (s.mul.join(q, z) ~= s.add.unit)
+    ) -> Witness[R, s, q]
+}
+
+fn step[I: Type@<0>, R: Type@<0>](
+    s: semiring.Semiring[R], comm: monoid.Commutative(s.mul), f: I -> R,
+    x: I, tail: List[I], ih: Reduce(s, tail, f)
+) -> Reduce(s, List[I].Item { value: x, rest: tail }, f) {
+    (member, q, kill) => {
+        let m = s.mul;
+        let e: finite.Pair[Witness[R, s, f(x)], fold.All(tail, i => Witness[R, s, f(i)])] = member;
+        let w = e.fst;
+        let n = w.exponent;
+        let proof = ih(e.snd, power.pow(m, q, n),
+            (z, h) => lower(s, comm, x, tail, f, q, kill, n, z, h,
+                Id.map(t => m.join(t, z), w.vanishes) >> s.zero_mul(z)));
+        of_power[R, s](q, n, proof)
+    }
+}
+
+fn common[I: Type@<0>, R: Type@<0>](
+    s: semiring.Semiring[R], comm: monoid.Commutative(s.mul), xs: List[I], f: I -> R
+) -> Reduce(s, xs, f) {
+    let m = s.mul;
+    List.induct[I](ys => Reduce(s, ys, f),
+        (_, q, kill) => Witness[R, s, q] {
+            exponent: finite.one,
+            vanishes: power.one(m, q) >> Id.reverse(m.right(q)) >> kill(m.unit, ())
+        }, (x, tail, ih) => step(s, comm, f, x, tail, ih), xs)
+}
+
+## If `q` kills every common annihilator of finitely many nilpotents, then `q` is nilpotent.
+## Only listed entries need be nilpotent. For the empty list the hypothesis forces `q` to be zero.
+## The witness multiplies the supplied exponents and need not be minimal.
+pub fn of_annihilator[I: Type@<0>, R: Type@<0>](
+    s: semiring.Semiring[R], comm: monoid.Commutative(s.mul), xs: List[I], f: I -> R,
+    member: (i: I, h: finite.Member[I, xs, i]) -> Witness[R, s, f(i)],
+    q: R, kill: (z: R, h: (i: I, found: finite.Member[I, xs, i]) -> (s.mul.join(z, f(i)) ~= s.add.unit)) ->
+        (s.mul.join(q, z) ~= s.add.unit)
+) -> Witness[R, s, q] {
+    let witnesses = fold.prove_all(xs, i => Witness[R, s, f(i)], member);
+    common(s, comm, xs, f)(witnesses, q, (z, h) =>
+        kill(z, (i, found) => fold.use_all(j => s.mul.join(z, f(j)) ~= s.add.unit, h, found)))
+}
+
+fn test_empty_annihilator() -> Bool {
+    let s = semiring.naturals;
+    let xs: List[Unit] = [];
+    let w = of_annihilator(s, semiring.nat_comm, xs, _ => finite.one, (_, h) => match finite.not_mem_empty(h) {},
+        finite.zero, (z, _) => s.zero_mul(z));
+    power.pow(s.mul, finite.zero, w.exponent) == finite.zero
+}
+
+fn test_common_annihilator() -> Bool {
+    let s = ring.integers.base;
+    let t = dual_number.scalars(s);
+    let comm = dual_number.comm(s, ring.int_comm);
+    let x = dual_number.epsilon(s);
+    let f = (i: Bool) => if i { t.mul.unit } else { x };
+    let xs = [false, false];
+    let p = (i: Bool) => Witness[finite.Pair[Int, Int], t, f(i)];
+    let w = of_square_zero(t, x, dual_number.square_zero(s));
+    let data: fold.All(xs, p) = finite.pair(w, finite.pair(w, ()));
+    let first = finite.here(false, [false]);
+    let proof = of_annihilator(t, comm, xs, f, (_, h) => fold.use_all(p, data, h), x,
+        (z, h) => comm(x, z) >> h(false, first));
+    let result = power.pow(t.mul, x, proof.exponent);
+    if (x.snd == 1, result.fst == 0) { result.snd == 0 } else { false }
+}
+
 fn test_empty_sum() -> Bool {
     let s = semiring.naturals;
     let xs: List[Unit] = [];

@@ -81,3 +81,27 @@ pub fn test_zero_divisor() -> Bool {
         equality.product(equality.integers, equality.integers).same(p, t.add.unit)
     } else { false }
 }
+
+fn plane_rows[I: Type@<0>](
+    d: equality.Decidable[I], xs: finite.Enumeration[I], a: (I, Bool) -> finite.Pair[Bool, Bool],
+    independent: matmul.TrivialLeftKernel(scalars.base, xs, a)
+) -> measure.at_most(finite.size(xs.rows), finite.next(finite.one)) {
+    let f = fields.bits;
+    let constant = (x: finite.Pair[Bool, Bool]) => x.fst;
+    dimension.row_bound(scalars, dual_number.comm(f.scalars.base, f.comm),
+        h => f.distinct(Id.map(constant, h)), d, xs, equality.bits, finite.bits, a, independent)
+}
+
+static epsilon = dual_number.epsilon(fields.bits.scalars.base);
+static singleton = (_: Unit, _: Unit) => epsilon;
+
+# A nonzero row need not be independent: multiplying this one by ε gives zero.
+fn epsilon_kernel(trivial: matmul.TrivialLeftKernel(scalars.base, finite.unit, singleton)) -> Empty {
+    let linear = (x: finite.Pair[Bool, Bool]) => x.snd;
+    fields.bits.distinct(Id.map(linear, trivial(_ => epsilon, _ => refl(scalars.base.add.unit), ())))
+}
+
+pub fn test_annihilated() -> Bool {
+    let y = matmul.row_mul(scalars.base, finite.unit.rows, _ => epsilon, singleton)(());
+    if epsilon.snd { equality.product(equality.bits, equality.bits).same(y, scalars.base.add.unit) } else { false }
+}

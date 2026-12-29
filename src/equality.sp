@@ -19,6 +19,23 @@ pub fn of_equal[A: Type@<0>](d: Decidable[A], x: A, y: A, h: x ~= y) -> (d.same(
     Id.map(t => d.same(t, y), h) >> d.diagonal(y)
 }
 
+fn both(a: Bool, b: Bool, forward: (a ~= true) -> (b ~= true), back: (b ~= true) -> (a ~= true)) -> (a ~= b) {
+    match a {
+        Bool.True {} => Id.reverse(forward(refl(true))),
+        Bool.False {} => match b {
+            Bool.True {} => back(refl(true)),
+            Bool.False {} => refl(false)
+        }
+    }
+}
+
+## A certified equality test gives the same answer in either order.
+pub fn symmetric[A: Type@<0>](d: Decidable[A], x: A, y: A) -> (d.same(x, y) ~= d.same(y, x)) {
+    both(d.same(x, y), d.same(y, x),
+        h => of_equal(d, y, x, Id.reverse(d.reflects(x, y)(h))),
+        h => of_equal(d, x, y, Id.reverse(d.reflects(y, x)(h))))
+}
+
 ## Equality on `Empty`, where there are no values to compare.
 pub static empty = Decidable[Empty] {
     same: (x, _) => match x {},

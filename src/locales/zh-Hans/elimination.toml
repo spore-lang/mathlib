@@ -22,6 +22,12 @@ text = "只要待消元素与主元可交换，该元素就会变成零。两者
 
 [[entry]]
 kind = "fn"
+name = "elimination.clear_combine"
+based_on = "v1:sha256:6492910d8aa71f7afd24de8ac7af991034ca82513a3bfa2c10a8995e429bcaf0"
+text = "把每行系数看成一个向量的展开式。消去一列再删去该位置，与直接对这些向量作同样的行变换等价。"
+
+[[entry]]
+kind = "fn"
 name = "elimination.clear_mul"
 based_on = "v1:sha256:dd5ea0050306053e1d68feca5c48604075920900da8230e9d2b2f535a3fe5758"
 text = "乘积也满足相同的行变换公式，而且可以从内层求和中删掉被消下标的一次出现。成员见证指定删除哪一次出现，其余下标无需互异。"

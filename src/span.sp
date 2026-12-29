@@ -88,10 +88,9 @@ pub fn ext[
     f: linear_map.Map[R, s, m, n], g: linear_map.Map[R, s, m, n],
     h: Expression[I, R, s, m, xs, v, x], agrees: (i: I) -> (f.apply(v(i)) ~= g.apply(v(i)))
 ) -> (f.apply(x) ~= g.apply(x)) {
-    let term = (i: I, y: n.V) => n.scale(h.coeff(i), y);
     Id.reverse(map(f, h).expands) >>
-        fold.congr(n.add, xs.rows, i => term(i, f.apply(v(i))), i => term(i, g.apply(v(i))),
-            i => Id.map(y => term(i, y), agrees(i))) >> map(g, h).expands
+        semimodule.combine_congr(n, xs.rows, h.coeff, i => f.apply(v(i)), i => g.apply(v(i)), agrees) >>
+        map(g, h).expands
 }
 
 ## The image of a span lies in the span of the images.

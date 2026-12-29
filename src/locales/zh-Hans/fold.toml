@@ -16,6 +16,24 @@ text = "按列表顺序合并 `f` 的值，每次出现都计入。空积为 `m.
 
 [[entry]]
 kind = "fn"
+name = "fold.All"
+based_on = "v1:sha256:3036d75dd85a811c53e51988c08e04d944184c334ba78f30b9fc0c44e6438a53"
+text = "按清单顺序把 `xs` 中每个位置的见证保存为嵌套的有序对。空清单只需 `Unit`，相等的值在不同位置可以携带不同的见证。"
+
+[[entry]]
+kind = "fn"
+name = "fold.prove_all"
+based_on = "v1:sha256:caa14f4960c35afe20db55974b7056b9e1d9dced017fae1761333b14ef40b19b"
+text = "根据每次出现的见证，为整个清单构造证据。"
+
+[[entry]]
+kind = "fn"
+name = "fold.use_all"
+based_on = "v1:sha256:ead06fca09a16c429ae613310dd48fa2ffd0e361d46f10b879c09f10d416527c"
+text = "取出 `h` 指定位置的见证，无需比较元素是否相等。"
+
+[[entry]]
+kind = "fn"
 name = "fold.closed"
 based_on = "v1:sha256:e1523da23d145819393275577b33b39c858ac230d1419c3075a994d0b26d31d0"
 text = "若一个条件在单位元上成立，且对乘法封闭，那么只要它在各个因子上成立，在整个乘积上也成立。只需为 `xs` 中实际出现的项提供证据。"
@@ -25,6 +43,12 @@ kind = "fn"
 name = "fold.congr"
 based_on = "v1:sha256:f2878fd13221a40d4e462aa7e3107b0199fa29554f664416c2105d53bf3f71e1"
 text = "用逐点等式替换有序积中的各个因子。"
+
+[[entry]]
+kind = "fn"
+name = "fold.congr_off"
+based_on = "v1:sha256:1f7d17e7c6d3cda6616c7a0303f4be91b909c5ab4f50716ae36f46976c197754"
+text = "若清单里没有满足 `p` 的项，两组因子在满足它的下标上可以不同。"
 
 [[entry]]
 kind = "fn"

@@ -41,25 +41,25 @@ fn test_row_norm() -> Bool {
 | [ring](src/ring.sp) | 环、减法、整数环 | `neg_mul_neg`、`map_sub`、`int_comm`；`cast_unique` 证明整数映射的唯一性 |
 | [fields](src/fields.sp) | 带非零分母证明的除法、二元域、整数模二同态 | `div_unique`、`div_add_div`、`div_mul_div`、`map_div`、`injective` |
 | [dual_number](src/dual_number.sp) | 对偶数的加法、乘法和平方为零的变量 ε | `comm`、`square_zero` |
-| [nilpotent](src/nilpotent.sp) | 幂零元及其幂零指数见证 | `of_power`、`mul`、`add`、`sum`、`one_eq_zero` |
+| [nilpotent](src/nilpotent.sp) | 幂零元及其幂零指数见证 | `of_power`、`mul`、`add`、`sum`、`of_annihilator`、`one_eq_zero` |
 | [equality](src/equality.sp) | 带证明的相等判定，可沿同构搬运或组合为积、列表的判定 | `diagonal` 证明自身必命中，`reflects` 将命中还原为等式 |
-| [fold](src/fold.sp) | 按清单顺序求积、按行求积、从单元素的像构造同态 | `append`、`map`、`unique`、`exchange`、`single`、`closed`、`erase_unit` |
+| [fold](src/fold.sp) | 按清单顺序求积、按行求积、从单元素的像构造同态 | `append`、`map`、`exchange`、`single`、`closed`、`erase_unit`；`prove_all` 和 `use_all` 按位置保存和读取见证 |
 | [reindex](src/reindex.sp) | 凭次数证明构造枚举，计算每个值的贡献 | `histogram`、`same_counts`、`product_iso`、`sum_iso`、`size_iso` |
 | [finite](src/finite.sp) | 计数、自然数求和、积枚举和同构换名 | `product_size`、`sum_image`、`sum_pull`、`size_erase` |
 | [measure](src/measure.sp) | 从非空清单里选出权重不高于平均值的项 | `Choice.listed`、`Choice.bound`、`sum_bound`、`zero_budget` |
 | [selection](src/selection.sp) | 按布尔谓词累加系数 | `read_count` 允许重复；`read_back` 要求目标恰好命中一次 |
 | [integer](src/integer.sp) | 有符号整数的奇偶性、绝对值、平方 | `add`、`product` 证明奇偶运算律，`square_zero` 从平方为零推出原数为零 |
 | [halving](src/halving.sp) | 整数加倍、向零取整的减半 | `restore` 还原偶数，`descend` 证明能反复精确减半的整数只能为零 |
-| [semimodule](src/semimodule.sp) | 左半模、积半模、有限线性组合 | `combine_zero`、`combine_single`、`combine_add`、`scale_combine`；在环上由负一的作用构造向量的加法逆元 |
+| [semimodule](src/semimodule.sp) | 左半模、积半模、有限线性组合 | `combine_zero_of_mem`、`combine_cons`、`combine_congr`、`combine_single`、`combine_add`、`scale_combine`；在环上由负一的作用构造向量的加法逆元 |
 | [linear_map](src/linear_map.sp) | 线性映射的复合、逐点运算与投影 | `map_combine`、`unique`；`scale` 只要求给定标量与其他标量可交换 |
 | [submodule](src/submodule.sp) | 子半模、核、带原像见证的像 | `image_le`、`le_preimage`、`range_le_kernel`、`injective_of_kernel` |
 | [span](src/span.sp) | 张成子模、展开系数、从张成和线性无关构造基 | `le`、`ext`、`map_spans`、`map_independent`、`independent_of_zero`、`basis` |
 | [coordinates](src/coordinates.sp) | 对偶族、有限基、按基向量的像延拓线性映射 | `recover`、`independent`、`lift_dual`、`extend_at`、`extend_unique`、`ext` |
 | [bilinear](src/bilinear.sp) | 双线性映射、二元点积、二阶行列式 | `fix_left`、`fix_right` 给出线性映射；`alternate_self` 证明交替映射在对角线上为零 |
-| [matmul](src/matmul.sp) | 半环上矩形矩阵的加法、乘法、行向量右乘和迹 | `assoc`、`identity_mul`、`mul_identity`、`map_mul`、`trace_mul` |
+| [matmul](src/matmul.sp) | 半环上矩形矩阵的加法、乘法、行向量右乘和迹 | `assoc`、`identity_mul`、`mul_identity`、`map_mul`、`TrivialLeftKernel`、`trace_mul` |
 | [representation](src/representation.sp) | 线性映射的矩阵表示、从矩阵重建映射、换基 | `matrix_realize`、`realize_matrix`、`compose`、`change_inverse`、`trace_eq`、`size_eq` |
-| [elimination](src/elimination.sp) | 不做除法的行消元 | `clear_at` 证明指定元素变为零，`clear_mul` 证明删去该位置后乘积的变化 |
-| [dimension](src/dimension.sp) | 矩阵分解的大小限制、有限基等长 | `nilpotent_of_short`、`identity_bound`、`dual_le_generators`、`dual_le_basis`、`basis_size_eq`、`surjective_bound` |
+| [elimination](src/elimination.sp) | 不做除法的行消元 | `clear_at` 证明指定元素变为零，`clear_combine` 和 `clear_mul` 说明删去该位置后向量和矩阵乘积的变化 |
+| [dimension](src/dimension.sp) | 线性无关族与生成元数、矩阵分解、有限基等长 | `independent_le_generators`、`row_factor_bound`、`basis_size_eq`、`injective_bound`、`surjective_bound` |
 | [vector](src/vector.sp) | 整数点积 | `parity` 给出点积最低位，`halve` 处理一侧系数全偶的情形 |
 | [matrix](src/matrix.sp) | 矩形整数矩阵的列平方和、总平方和及零列数 | `column_bound` 限制非零列数，`one_per_column` 计算每列恰有一个 1 的指示矩阵平方和 |
 
@@ -228,9 +228,7 @@ fn binary_size[I: Type@<0>](
 }
 ```
 
-这里不需要除法。设 A·B = w·I，内层位置比行数少。[消元](src/elimination.sp)把第一行某一位置的元素 p 当作主元，用 p 倍的其他行减去相应倍数的第一行，消去这一列。删去这一列和 B 对应的行，再去掉单位阵的第一行、第一列，就得到对角元为 p·w 的更小问题。
-
-为什么不必找一个可逆的 p？[证明](src/dimension.sp)对每个位置分别做这一步。内层为空时，乘积为零；归纳得每个 p·w 都是**幂零元**，即某次幂为零。把 A 的第一行与 B 的第一列相乘，得到 w。两边再乘 w，就把 w² 写成各个 p·w 的倍数之和。交换环中这些倍数和它们的和仍然幂零，所以 w 也幂零。若 w 是一，就只能有一等于零。
+[无除法消元](src/elimination.sp)还适用于有零因子的环。设 A·B = w·I，内层位置比行数少。若系数行 c 满足 c·(A·B) = 0，逐列读这个等式就得到每个 cᵢ·w 都为零。下面的通用证明说明，这样的 w 一定是**幂零元**，即某次幂为零。若 w 是一，就只能有一等于零。
 
 “幂零”不能换成“等于零”。`test_short_factorization` 将两次[对偶数](src/dual_number.sp)构造叠在一起，得到 x² = y² = 0 而 xy ≠ 0 的两个元素。列 (x, y) 乘行 (y, x) 恰好得到对角元为 xy 的二阶标量矩阵。测试用证明返回的指数验证了 xy 的相应次幂为零。
 
@@ -239,6 +237,59 @@ fn binary_size[I: Type@<0>](
 - 比较线性映射两端的大小时，`coordinates.lift_dual` 能把目标中的对偶族搬到选定的原像上。只需这些向量有原像，`dimension.dual_le_range_generators` 就能限制对偶族的大小。若映射是满射，`dimension.surjective_bound` 证明目标的基不比源的基大，选取原像的函数无需线性。
 - 已有两组有限基时，非平凡交换环用 `dimension.basis_size_eq`，包括正特征和有零因子的情形。不要求标量可判等。
 - 若标量只是交换半环，但自然数映入其中是单射，仍可用 `representation.size_eq`。这些结论都不假设每个模有基，也不负责寻找基。
+
+## 没有坐标读取函数，怎么限制独立向量的个数？
+
+整数平面里的 (2, 0) 和 (0, 2) 线性无关：若 2x = 2y = 0，则 x = y = 0。但不能用整数线性映射从 (2, 0) 读出 1。能否把这两行都写成某一个向量的整数倍？
+
+假如能，那就相当于把矩阵分解成一列乘一行。比如把 (7, −4) 分别乘以 2 和 3，得到 (14, −8) 和 (21, −12)。第一行乘以 −3，第二行乘以 2，相加恰好是零。下面的 `one_slot` 不依赖这几个数，甚至不限制输出有多少列：只要两行都通过同一个位置展开，就不可能只有平凡的零组合。
+
+```spore
+import dimension;
+import equality;
+import fields;
+import finite;
+import integer;
+import matmul;
+import ring;
+
+fn one_slot[K: Type@<0>](
+    a: (Bool, Unit) -> Int, b: (Unit, K) -> Int,
+    independent: matmul.TrivialLeftKernel(ring.integers.base, finite.bits,
+        matmul.mul(ring.integers.base, finite.unit.rows, a, b))
+) -> Empty {
+    let c = matmul.mul(ring.integers.base, finite.unit.rows, a, b);
+    let bound = dimension.row_factor_bound(ring.integers, ring.int_comm,
+        h => fields.bits.distinct(Id.map(integer.odd, h)), equality.bits, finite.bits,
+        finite.unit.rows, a, b, c, (i, k) => refl(c(i, k)), independent);
+    fields.bits.distinct(Id.reverse(bound))
+}
+
+fn test_relation() -> Bool {
+    let s = ring.integers.base;
+    let a = (i: Bool, _: Unit) => if i { 3 } else { 2 };
+    let b = (_: Unit, j: Bool) => if j { -4 } else { 7 };
+    let c = matmul.mul(s, finite.unit.rows, a, b);
+    let y = matmul.row_mul(s, finite.bits.rows, i => if i { 2 } else { -3 }, c);
+    if (c(false, false) == 14, c(true, true) == -12, y(false) == 0) { y(true) == 0 } else { false }
+}
+```
+
+[独立应用的 `doubled_bound`](tests/consumer/src/generators.sp)把这个结论用在任意有限阶的 2·I 上。它先证明行向量乘 2·I 只会逐项加倍，再用整数加倍的单射性证明左核平凡。于是任何分解都至少需要与行数一样多的内层位置。
+
+一般证明为什么能绕过除法？设一组向量都由同一份较短的清单展开，且每个零组合的每个系数乘以 q 都是零。我们证明 q 幂零。
+
+1. 在第一行展开式里任选一个系数 p。其余每行乘以 p，再减去第一行的适当倍数，消去这一列。新行之间的零组合可以还原为原来的零组合，其中各尾项的系数都多乘了 p。因此对更小的问题，p·q 满足原来的条件。归纳可知每个 p·q 都幂零。
+2. 取任意 z，假设它乘以所有这些 p·q 都得零。于是 z·q 乘以第一行向量也得零。这本身就是一个零组合，故 z·q² = 0。清单为空时同样成立，因为第一行已经是零向量。
+3. [公共零化子引理](src/nilpotent.sp)说明：有限个幂零元的所有公共零化子若都被某个数乘成零，这个数也幂零。用在上一步得到 q² 幂零，因而 q 幂零。
+
+对线性无关族可以取 q = 1。非平凡环中 1 的任何次幂都不为零，较短的清单因此不可能存在。使用时按已有的证据选接口：
+
+- **向量**：`dimension.independent_le_generators` 只需要这组向量各自的展开，不要求清单张成整个模。若已有一组基，可用 `dimension.independent_le_basis`。两者都只需判定独立族的下标是否相等。
+- **线性映射**：`dimension.injective_bound` 证明单射不降低有限基的长度，不要求线性左逆。`dimension.independent_le_range_generators` 只需要给目标独立族逐个找原像，就能用源模的生成元数限制它的大小。
+- **矩阵**：`dimension.row_bound` 证明独立的行不多于列；`dimension.row_factor_bound` 则限制分解的内层长度。两者都要求 `matmul.TrivialLeftKernel`。仅有非零行不够：[ε 组成的一阶矩阵](tests/consumer/src/dimensions.sp)非零，但 ε² = 0。
+
+这些大小界适用于非平凡交换环，不要求标量可判等。它们不负责求出一组极大独立行，也不返回矩阵的秩。
 
 ## 什么时候能换顺序？
 

@@ -126,6 +126,14 @@ pub fn row_mul[I: Type@<0>, J: Type@<0>, R: Type@<0>](
     j => mul(s, xs, row, a)((), j)
 }
 
+## Every input row whose product with `a` vanishes in every column is zero.
+## Over a ring this expresses row independence. Over a general semiring it need not imply injectivity.
+pub fn TrivialLeftKernel[I: Type@<0>, J: Type@<0>, R: Type@<0>](
+    s: semiring.Semiring[R], xs: finite.Enumeration[I], a: (I, J) -> R
+) -> Type {
+    (c: I -> R, zero: (j: J) -> (row_mul(s, xs.rows, c, a)(j) ~= s.add.unit), i: I) -> (c(i) ~= s.add.unit)
+}
+
 ## Right multiplication of a row distributes over row addition for any list of inner indices.
 pub fn row_add[I: Type@<0>, J: Type@<0>, R: Type@<0>](
     s: semiring.Semiring[R], xs: List[I], u: I -> R, v: I -> R, b: (I, J) -> R, j: J

@@ -76,6 +76,12 @@ text = "计算坐标行 `x` 与矩阵 `a` 的乘积。各坐标系数乘在矩�
 
 [[entry]]
 kind = "fn"
+name = "matmul.TrivialLeftKernel"
+based_on = "v1:sha256:d413c27de52cc6363f0d4ca0dad7ce42034ed95287cc59f680f024f1a526eeda"
+text = "输入行向量右乘 `a` 后若每一列都为零，则原行向量为零。这在环上等价于行向量线性无关；在一般半环上未必能推出单射性。"
+
+[[entry]]
+kind = "fn"
 name = "matmul.row_add"
 based_on = "v1:sha256:26041d12538e7fea1cb26af6353b9fd3e5fea0f61130ba154157e806cf36775e"
 text = "行向量右乘矩阵对行加法满足分配律，内层下标清单不受限制。"
