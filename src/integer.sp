@@ -6,7 +6,7 @@ import monoid;
 # 取整数最低位。负数的构造参数 k 表示 -(k+1)。
 infixr:30 ">>" = Id.compose;
 
-fn flip(x: Bool) -> Bool { if x { false } else { true } }
+open fn flip(x: Bool) -> Bool { if x { false } else { true } }
 
 ## Returns true exactly when the two bits differ. This is addition modulo two.
 pub open fn xor(a: Bool, b: Bool) -> Bool { if b { flip(a) } else { a } }
@@ -87,7 +87,7 @@ pub open static parity = monoid.Hom[Int, Bool, int_add.addition, xor_monoid] {
 };
 
 ## Every bit is its own inverse under exclusive or.
-pub static xor_inverses = monoid.Inverses[Bool, xor_monoid] {
+pub open static xor_inverses = monoid.Inverses[Bool, xor_monoid] {
     inv: b => b, left: b => Bool.induct(x => xor(x, x) ~= false, refl(false), refl(false), b)
 };
 
@@ -112,6 +112,11 @@ pub fn period(n: Nat) -> (odd(Int.of_nat(next(next(n)))) ~= odd(Int.of_nat(n))) 
 fn nonzero[A: Type@<0>](n: Nat, h: next(n) ~= Nat.Zero {}) -> A {
     Id.transport[Nat, next(n), Nat.Zero {}](
         x => match x { Nat.Zero {} => A, Nat.Succ { ... } => Unit }, h, ())
+}
+
+## One is not zero in the integers. This supplies the nontriviality hypothesis for dimension bounds.
+pub fn one_ne_zero(h: 1 ~= 0) -> Empty {
+    nonzero(Nat.Zero {}, Id.map(magnitude, h))
 }
 
 ## An integer whose square is zero must itself be zero.

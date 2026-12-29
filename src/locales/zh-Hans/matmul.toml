@@ -1,0 +1,123 @@
+format = 1
+language = "zh-Hans"
+module = "matmul"
+
+[[entry]]
+kind = "module"
+name = "matmul"
+based_on = "v1:sha256:2d05b99cc95156a196b4408b22c1292249730872e161e3a71ef8f697f15594a1"
+text = "半环上的矩形矩阵乘法与迹，显式给出参与求和的下标清单。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.mul"
+based_on = "v1:sha256:c95cf05cbb17268fbd4ddc13bd147fab37929096959d7a984530daaa1988193f"
+text = "将行列下标为 `I`、`J` 的矩阵乘以行列下标为 `J`、`K` 的矩阵，因子顺序不变。`xs` 中每次出现的下标都贡献一项。内层清单为空时，结果为零矩阵。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.add"
+based_on = "v1:sha256:6fc9e3226f368433da2994c514dd56f140d7b04b2c61b97b65af1b068ddba95f"
+text = "同形矩阵逐项相加，不需要枚举下标。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.mul_add"
+based_on = "v1:sha256:44b454f35e14a96c438aabd2ce8613efa98097121185099f913043c1278de8a3"
+text = "矩阵左乘对矩阵加法满足分配律，即使内层下标有重复也成立。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.add_mul"
+based_on = "v1:sha256:c26c0caeddff8b33a72ed54761e75350d7deb530c5db33d4c8d82c0a70406672"
+text = "矩阵右乘对矩阵加法满足分配律，保留各标量的相乘顺序。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.identity"
+based_on = "v1:sha256:80745ef5db72bdd66ed4137ec51af7d240f17a6f5ec0fc8816eed00fec3eeebf"
+text = "单位矩阵的对角元为一，其余为零。只需判定下标相等。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.identity_mul"
+based_on = "v1:sha256:e3419577be2c322c3a6986ba785c18a8aeaa7beea0ddd73be13c8719b0c3876d"
+text = "内层下标完整枚举且没有重复时，单位矩阵左乘任意矩形矩阵不改变它。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.mul_identity"
+based_on = "v1:sha256:9a081d79c66c68b5929b870a647d071d1251a9a90987406347ef73ca1b475869"
+text = "内层下标完整枚举且没有重复时，任意矩形矩阵右乘单位矩阵不变。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.reindex_mul"
+based_on = "v1:sha256:7ab243744e83eae70a8dc51cb85aa6991b4f1f24646d40fd8d45e945389513c9"
+text = "完整枚举内层下标时，改变枚举顺序不改变矩阵乘积的任一元素。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.map_mul"
+based_on = "v1:sha256:5c8d2fc5b077244db1fc110dd0692992c7405757413f93978c3548256790b919"
+text = "对每个元素应用半环同态，保持矩阵乘法。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.assoc"
+based_on = "v1:sha256:c5cd5939ebcb32ea13fc7975b5dc20d8013c930d7aee9ac4a47f53f9f6e71d5e"
+text = "改变三个矩形矩阵相乘时的括号位置，不交换标量因子。两份内层清单都允许有重复项，也都可以为空。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.row_mul"
+based_on = "v1:sha256:dfe9361a13e604cf5d74311cccfbc702a4de281a256858608d806c9bcd7c2eb0"
+text = "计算坐标行 `x` 与矩阵 `a` 的乘积。各坐标系数乘在矩阵元素的左侧。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.TrivialLeftKernel"
+based_on = "v1:sha256:aa43481514d21f14729ab73902c6a46e68f35106ff89d57673ffa783c1d8ef1c"
+text = "输入行向量右乘 `a` 后若每一列都为零，则原行向量为零。这在环上等价于行向量线性无关；在一般半环上未必能推出单射性。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.row_add"
+based_on = "v1:sha256:26041d12538e7fea1cb26af6353b9fd3e5fea0f61130ba154157e806cf36775e"
+text = "行向量右乘矩阵对行加法满足分配律，内层下标清单不受限制。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.row_scale"
+based_on = "v1:sha256:cef988ec8ac0a060a77ffb24ed9c94962c32cb23347dcd3e499bfadec862e870"
+text = "在行向量左侧乘上一个标量，再右乘矩阵，这个标量仍然乘在结果左侧。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.row_mul_mul"
+based_on = "v1:sha256:d5ecd18adab0bf67df6894100bfe4493238b002df55716ea9708d1a0e0b53aa7"
+text = "对行向量依次右乘两个矩阵，等于一次右乘它们的乘积。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.trace"
+based_on = "v1:sha256:6b34e67f6d18165363472dcf03981befb248466859e4ed76ac339edb943a07f9"
+text = "将清单指定的对角元相加。用完整无重复枚举得到通常的迹。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.trace_identity"
+based_on = "v1:sha256:e53b5128186419b275e4167d3418ab9005ec3ddc1384db57e5e2a608f916349e"
+text = "单位矩阵的迹等于对角下标清单的长度在标量半环中的像。不同长度可以有相同的像，例如在正特征的半环上。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.trace_add"
+based_on = "v1:sha256:1855f6c0a77e539b1e6fcb01913714b2dd8e14e30b58e13a7b40441bc4bba914"
+text = "矩阵之和的迹等于各矩阵的迹之和，无需乘法交换律。"
+
+[[entry]]
+kind = "fn"
+name = "matmul.trace_mul"
+based_on = "v1:sha256:2b231ea2d05762915f472f217e3c6eca88d54a1a8cdb6b2661135793666495ff"
+text = "只要计算迹时相乘的每对元素可交换，交换两个矩形矩阵的乘法顺序就不改变迹。这两个乘积都是方阵，但可以不同阶。"

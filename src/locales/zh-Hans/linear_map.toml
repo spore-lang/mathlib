@@ -1,0 +1,141 @@
+format = 1
+language = "zh-Hans"
+module = "linear_map"
+
+[[entry]]
+kind = "module"
+name = "linear_map"
+based_on = "v1:sha256:e0489641825b9a57d81802f533170d12f1ea485fb01f0c0e44d8f941d679597e"
+text = "左半模之间的线性映射、映射的运算和对有限线性组合的保持性。"
+
+[[entry]]
+kind = "type"
+name = "linear_map.Laws"
+based_on = "v1:sha256:fd360e297189e6c07f49d2fb9850c8b6bf816d5d0c1e282061a0c147278b74fa"
+text = "既有函数的线性条件。对于二元函数，可分别固定一个参数，检查对另一个参数的线性。"
+
+[[entry]]
+kind = "field"
+name = "linear_map.Laws.zero"
+based_on = "v1:sha256:a7180497373511e582fecdef001f0fb1f849300e5404ed14d68bdcdd5562dd0d"
+text = "把零向量映到零向量，即使加法没有消去律也要满足。"
+
+[[entry]]
+kind = "field"
+name = "linear_map.Laws.add"
+based_on = "v1:sha256:4ac07b9732efcb918f9f0f2e9eecd3cc88007a114863a4d814b5c0befec5b17f"
+text = "保持向量加法。"
+
+[[entry]]
+kind = "field"
+name = "linear_map.Laws.scale"
+based_on = "v1:sha256:81ae71eb4de937eaacaf5c40744c923475bf9c6e5e7038bda8ba82b772e7da18"
+text = "保持每个标量的左作用。"
+
+[[entry]]
+kind = "type"
+name = "linear_map.Map"
+based_on = "v1:sha256:de6e0bf06daf0e8bcc3144e91fa42a2ab646fc79f8c8a354e60c38055ee9f348"
+text = "同一标量半环上，带有线性证明的函数。"
+
+[[entry]]
+kind = "field"
+name = "linear_map.Map.apply"
+based_on = "v1:sha256:9c83a54dbb998c0c9d557e2c0ae18ce95fdab0242579deda23df4fa303f75a2c"
+text = "计算向量的像。"
+
+[[entry]]
+kind = "field"
+name = "linear_map.Map.laws"
+based_on = "v1:sha256:337a3807366d82fe4443fa4e489d67490e2c10a3dd83b4e95fa86cc9643ee691"
+text = "证明 `apply` 保持零向量、加法和数乘。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.additive"
+based_on = "v1:sha256:0ac702d55c39647c70fd3190338164421029a503d4e4a17b44ca9d56ee53796f"
+text = "只取加法同态结构，便可用 `fold.map` 处理有限和。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.map_combine"
+based_on = "v1:sha256:4758c1fa178faa5d678380b5dfccd37201ecf8be1f1e197695d3ea77f3453ddf"
+text = "线性映射作用于有限线性组合，等于保留全部系数并将各向量换成它们的像。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.identity"
+based_on = "v1:sha256:15287a247d1cabfe8c2efcef0d450f335e884e7310e4a63bbf2e6a2d57aac780"
+text = "左半模上的恒等映射。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.compose"
+based_on = "v1:sha256:1a8300a9fa496a58f7cafe2012989b7c724e3ce18002a5e643428f901af4e330"
+text = "复合线性映射，先应用 `f` 再应用 `g`。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.add"
+based_on = "v1:sha256:2b171b34886dde87f771858d6708d1f4cac9653ed2d1c8faf280d224ad995e12"
+text = "将两个映射的值逐点相加，不需要加法逆元。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.scale"
+based_on = "v1:sha256:89b2f99ae97c78aba9be66b0c7e7ab8778aef2216f817dfd2ae943060a2f158d"
+text = "若 `a` 与每个标量都可交换，则左乘 `a` 是线性映射。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.negate"
+based_on = "v1:sha256:7c0e93c966e52fa66766abec44f4cce6dbf861f9e173ee10ccb3979bf3d5ae4f"
+text = "只要向量的加法幺半群有逆元，向量取负就是线性映射。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.sub"
+based_on = "v1:sha256:1f42732be56288e597faefb39957768d397c0256764f49f883c6e413ebc26bae"
+text = "逐点相减得到线性映射。只要求目标半模有加法逆元。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.extend"
+based_on = "v1:sha256:5c3e39624baea895f5a5d562b3f5a52c92804b1320fdd5f0e8f19c2496e13ece"
+text = "将标量 `a` 映到一个固定向量的 `a` 倍。一的像就是该向量。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.unique"
+based_on = "v1:sha256:c91323ee275a9064e29e3570817ca3a9d117d8d9bce978230c89a257819acca1"
+text = "从标量半模出发的线性映射由一的像确定。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.sum"
+based_on = "v1:sha256:f804a4607bf2b96f20fb25bf056b8f9a71fc79b5ca746efb9d25df09143ebc40"
+text = "按下标清单将一族线性映射逐点求和，重复下标重复计入。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.zero"
+based_on = "v1:sha256:ba1f2b79fb2908cbc2ce15191ff2975c8977a9f949bd5cb6c156bf0c1c18a94c"
+text = "同一标量半环上的任意两个半模之间都存在零映射。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.first"
+based_on = "v1:sha256:06a91c8b490470f9c709743fc911edb034bccef0d64da7799ab75df7666d6f7f"
+text = "将积半模中的向量投影到第一分量。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.second"
+based_on = "v1:sha256:eb600947be08f6fa924c4a7c2655f8563a539a09a002965a9e166cad70854d48"
+text = "将积半模中的向量投影到第二分量。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.pair"
+based_on = "v1:sha256:a93eeb6d4e891078166abbf2c33e9916cd59af6b1c781a8def7c058e8925c6b9"
+text = "将两个同源线性映射的像配成有序对，得到映入积半模的线性映射。"

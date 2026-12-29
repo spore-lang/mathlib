@@ -70,6 +70,12 @@ text = "不超过零的自然数只能是零。"
 
 [[entry]]
 kind = "fn"
+name = "measure.antisymm"
+based_on = "v1:sha256:1d56ab37c81b233d0ec1de40211bdb70950115bd735060bda58bffa095171766"
+text = "两个自然数互为对方的上界时相等。"
+
+[[entry]]
+kind = "fn"
 name = "measure.is_zero"
 based_on = "v1:sha256:edbd1096fcca2b65e2f431579a451b9b2ebbda953746241119bbf756b8bb371b"
 text = "判断自然数是否为零。"

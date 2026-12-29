@@ -42,7 +42,7 @@ pub type Hom[A: Type@<0>, B: Type@<0>, m: Monoid[A], n: Monoid[B]] {
 }
 
 ## The homomorphism that fixes every element of `m`.
-pub fn identity[A: Type@<0>](m: Monoid[A]) -> Hom[A, A, m, m] {
+pub open fn identity[A: Type@<0>](m: Monoid[A]) -> Hom[A, A, m, m] {
     Hom[A, A, m, m] {
         apply: x => x, unit: refl(m.unit), join: (x, y) => refl(m.join(x, y))
     }
@@ -101,9 +101,92 @@ pub fn inverse_unique[A: Type@<0>, m: Monoid[A]](
     cancel_left(g, x, y, g.inv(x), right >> Id.reverse(right_inverse(g, x)))
 }
 
+## The group identity is its own inverse.
+pub fn inverse_unit[A: Type@<0>, m: Monoid[A]](g: Inverses[A, m]) -> (g.inv(m.unit) ~= m.unit) {
+    Id.reverse(inverse_unique(g, m.unit, m.unit, m.left(m.unit)))
+}
+
 ## Taking the inverse twice recovers the original element.
 pub fn inverse_inverse[A: Type@<0>, m: Monoid[A]](g: Inverses[A, m], x: A) -> (g.inv(g.inv(x)) ~= x) {
     Id.reverse(inverse_unique(g, g.inv(x), x, g.left(x)))
+}
+
+## Inverts a product by reversing the order of the two inverses.
+pub fn inverse_product[A: Type@<0>, m: Monoid[A]](g: Inverses[A, m], x: A, y: A) -> (
+    g.inv(m.join(x, y)) ~= m.join(g.inv(y), g.inv(x))
+) {
+    let reduce = Id.reverse(m.assoc(y, g.inv(y), g.inv(x))) >>
+        Id.map(t => m.join(t, g.inv(x)), right_inverse(g, y)) >> m.left(g.inv(x));
+    let right = m.assoc(x, y, m.join(g.inv(y), g.inv(x))) >>
+        Id.map(t => m.join(x, t), reduce) >> right_inverse(g, x);
+    Id.reverse(inverse_unique(g, m.join(x, y), m.join(g.inv(y), g.inv(x)), right))
+}
+
+## If every element squares to the identity, each is its own inverse and the monoid is commutative.
+pub fn comm_of_square[A: Type@<0>](
+    m: Monoid[A], square: (x: A) -> (m.join(x, x) ~= m.unit)
+) -> Commutative(m) {
+    let g = Inverses[A, m] { inv: x => x, left: square };
+    (x, y) => inverse_product(g, x, y)
+}
+
+## Conjugation by `x` sends `y` to `x * y * x⁻¹` and preserves ordered products.
+pub open fn conjugate[A: Type@<0>, m: Monoid[A]](g: Inverses[A, m], x: A) -> Hom[A, A, m, m] {
+    let a = g.inv(x);
+    Hom[A, A, m, m] {
+        apply: y => m.join(m.join(x, y), a),
+        unit: Id.map(t => m.join(t, a), m.right(x)) >> right_inverse(g, x),
+        join: (y, z) => {
+            let xy = m.join(x, y);
+            let cancel = m.assoc(xy, a, m.join(x, z)) >>
+                Id.map(t => m.join(xy, t), undo(g, x, z)) >> m.assoc(x, y, z);
+            Id.map(t => m.join(t, a), Id.reverse(cancel)) >> m.assoc(m.join(xy, a), m.join(x, z), a)
+        }
+    }
+}
+
+## The commutator `x * y * x⁻¹ * y⁻¹`, with the order of the inverses fixed as shown.
+pub fn commutator[A: Type@<0>, m: Monoid[A]](g: Inverses[A, m], x: A, y: A) -> A {
+    m.join(conjugate(g, x).apply(y), g.inv(y))
+}
+
+## Multiplying `x * y⁻¹` on the right by `y` recovers `x`, without commuting the factors.
+pub fn div_mul[A: Type@<0>, m: Monoid[A]](g: Inverses[A, m], x: A, y: A) -> (
+    m.join(m.join(x, g.inv(y)), y) ~= x
+) {
+    m.assoc(x, g.inv(y), y) >> Id.map(t => m.join(x, t), g.left(y)) >> m.right(x)
+}
+
+## Equal images imply that `x * y⁻¹` maps to the identity. Only the source needs inverses.
+pub fn map_div_eq_unit[A: Type@<0>, B: Type@<0>, m: Monoid[A], n: Monoid[B]](
+    h: Hom[A, B, m, n], g: Inverses[A, m], x: A, y: A, same: h.apply(x) ~= h.apply(y)
+) -> (h.apply(m.join(x, g.inv(y))) ~= n.unit) {
+    h.join(x, g.inv(y)) >> Id.map(t => n.join(t, h.apply(g.inv(y))), same) >>
+        Id.reverse(h.join(y, g.inv(y))) >> Id.map(h.apply, right_inverse(g, y)) >> h.unit
+}
+
+## The image of a commutator is the identity if the two images commute.
+## The target need not be a group or globally commutative.
+pub fn map_commutator[A: Type@<0>, B: Type@<0>, m: Monoid[A], n: Monoid[B]](
+    h: Hom[A, B, m, n], g: Inverses[A, m], x: A, y: A,
+    swap: n.join(h.apply(x), h.apply(y)) ~= n.join(h.apply(y), h.apply(x))
+) -> (h.apply(commutator(g, x, y)) ~= n.unit) {
+    let flip = h.join(x, y) >> swap >> Id.reverse(h.join(y, x));
+    let cancel = m.assoc(y, x, g.inv(x)) >> Id.map(t => m.join(y, t), right_inverse(g, x)) >> m.right(y);
+    let fix = h.join(m.join(x, y), g.inv(x)) >> Id.map(t => n.join(t, h.apply(g.inv(x))), flip) >>
+        Id.reverse(h.join(m.join(y, x), g.inv(x))) >> Id.map(h.apply, cancel);
+    map_div_eq_unit(h, g, conjugate(g, x).apply(y), y, fix)
+}
+
+## A homomorphism out of a group is injective if only the identity maps to the identity.
+## The target may be any monoid: cancellation takes place in the source.
+pub fn injective_of_kernel[A: Type@<0>, B: Type@<0>, m: Monoid[A], n: Monoid[B]](
+    h: Hom[A, B, m, n], g: Inverses[A, m], trivial: (a: A, killed: h.apply(a) ~= n.unit) -> (a ~= m.unit),
+    x: A, y: A, same: h.apply(x) ~= h.apply(y)
+) -> (x ~= y) {
+    let a = g.inv(y);
+    let killed = map_div_eq_unit(h, g, x, y, same);
+    cancel_right(g, a, x, y, trivial(m.join(x, a), killed) >> Id.reverse(right_inverse(g, y)))
 }
 
 ## A monoid homomorphism between groups preserves inverses without an additional axiom.

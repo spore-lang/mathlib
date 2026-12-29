@@ -1,0 +1,171 @@
+format = 1
+language = "zh-Hans"
+module = "direct_sum"
+
+[[entry]]
+kind = "module"
+name = "direct_sum"
+based_on = "v1:sha256:9f13cf48792844a1c6ed7a166ec79002a26f7fdd241ef9bc09bd842a163a8a53"
+text = "两个子模的内直和，以及由互补子模确定的投影。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.Direct"
+based_on = "v1:sha256:77a3cde1142243d047f454b2f47441d5c717b594a5a339436aab3c6811468694"
+text = "同一向量的任意两份分解具有相同的分量，但成员见证不必相同。不要求两个子模的和包含所有向量。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.symm"
+based_on = "v1:sha256:f1ff9a46aac102c3f4e6e0429dd49df65853a4c5cd1292817a41e0add605fc35"
+text = "即使有些向量没有分解，分量唯一性也与子模的顺序无关。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.mono"
+based_on = "v1:sha256:89d77f8df6a552ada6f3bd4b02283b396c37316f43c641196205cc5c8d39b950"
+text = "缩小任一子模仍然保持分量唯一性。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.disjoint"
+based_on = "v1:sha256:9f3d13bc0ec8026fcfce5b73cdf0baf975a4eaa4f48c3c12e9e49a19f52dcb5a"
+text = "即使在半环上，两个分量的唯一性也蕴涵两个子模的交只有零向量。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.of_disjoint"
+based_on = "v1:sha256:a4d2484ca3bc996288c789d9e5bd8e593786935129a870f759df9dc06b10c01d"
+text = "在环上，交只有零向量就足以保证分解唯一。这是因为两个左分量的差也属于右子模。这个推论对一般半环不成立。"
+
+[[entry]]
+kind = "type"
+name = "direct_sum.Complementary"
+based_on = "v1:sha256:599ab4ea61650447fee826785921f3b1777b7761a81f91622ad58d92f61c3a9d"
+text = "给出每个向量的分解和分量唯一性的证明，不依赖选择公理。"
+
+[[entry]]
+kind = "field"
+name = "direct_sum.Complementary.split"
+based_on = "v1:sha256:cbd35979ed2d1efd02f2f58619353b708372a46958e4d9dd9a0d30d3056a1e4d"
+text = "取出两个分量及其各自的成员见证。"
+
+[[entry]]
+kind = "field"
+name = "direct_sum.Complementary.unique"
+based_on = "v1:sha256:0bcaa73dd48dd06cc8a7f47c98d65a0fb065c72a60bc25734d32b17eab31d4dc"
+text = "两个分量只由待分解的向量决定。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.project"
+based_on = "v1:sha256:933b76035790a94801acf7bd314c1bebc7c989bd9de5b0a8ca98597e2b5198c2"
+text = "沿左子模投影到右子模。由分解的唯一性即可证明线性，不需要减法。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.swap"
+based_on = "v1:sha256:9e2a56a091683671d459847ed4b9cc49ed2f82ae54b26d7fbb902238ac02f0ce"
+text = "交换两个子模，用同一个投影构造取出另一分量。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.le_kernel"
+based_on = "v1:sha256:e0a2c295c5136bae47a1e04e3aa1aa5421677bcdd6c70aa4e614d791f2755884"
+text = "投影把左子模的每个向量送到零。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.fixes"
+based_on = "v1:sha256:9f9d84269aa29587a9b552f164e26a2786ee8ff638e75bf3fefc415dfd14c9ab"
+text = "投影固定右子模的每个向量。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.idempotent"
+based_on = "v1:sha256:76229cb229886902b1fd7b05de514174a6984ab2e9d6781706476f68ef136ad3"
+text = "再次施加投影不会改变右分量。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.kernel_le"
+based_on = "v1:sha256:61f8485a1d2b71fe5ac75c9b03db01bd3aa85191fa3172102bf0c86bcd3f5477"
+text = "投影送到零的每个向量都属于左子模。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.range_le"
+based_on = "v1:sha256:58f67f685533f977050fa85bb174c876ef4b3ac7470c080364a56ebad005b2cc"
+text = "右子模包含投影的像。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.le_range"
+based_on = "v1:sha256:1081409715f4e7e4a57c537f7a0d0d4eacd592a8566c4fc00010f2a29f1d2724"
+text = "右子模的每个向量都是它自己在投影下的原像。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.apply_sum"
+based_on = "v1:sha256:3d2add26b84d5560c655468651da1e50e0764bd503fe1fad3cae4c94c6ed0e5a"
+text = "给定任意一份分解，若线性映射将左子模送到零并固定右子模，它就能取出右分量。无需所有向量都有分解。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.project_unique"
+based_on = "v1:sha256:67b36b7db4c1aa184938bd7607e02794a720610eaf60e3d06dc449293c167ac9"
+text = "一个线性映射若将左子模送到零并固定右子模，就在每个向量上与投影相同。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.fixes_range"
+based_on = "v1:sha256:bee2f6b94ac2012d76bb6065fa3ab4878c155c929f755c18039de6686bd10799"
+text = "幂等映射固定其像中的每个向量，不要求加法逆元。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.of_idempotent"
+based_on = "v1:sha256:1030439983aec6da6b5ae667dc99c1b3f0ed37732f552fd7574e26e1548a19c9"
+text = "若向量有加法逆元，幂等映射的核与像就互补。不要求基、有限生成性或标量乘法的交换性。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.restricted_split"
+based_on = "v1:sha256:f9eb99480bd70633b4f65d43b68abdc0d74781bc1f05710c9d66fad1554f251b"
+text = "在 `p` 中，每个向量都可以分成一个核向量与选定原像的线性组合。只需给出像的基。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.of_image_basis"
+based_on = "v1:sha256:ed29b37c08114370959e2347635e16e684f545d19f7acf99d311d045af59c138"
+text = "若源向量有加法逆元，给出像的有限基就能将源分解为核与选定原像的张成子模的直和。无需核的基。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.axes"
+based_on = "v1:sha256:ed82260dc240d498b3dc89a017fede958e6c367d802929d07bc12d85b581c376"
+text = "两条坐标轴给出积半模的直和分解，即使两个加法幺半群都不能消去也成立。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.of_independent"
+based_on = "v1:sha256:116308d5779300a2bc2e5246fcfbe24fbbef006251507a29725f5f3f3d7564a2"
+text = "若拼接后的向量族线性无关，则两侧的张成子模构成直和。两侧下标都无需相等判定。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.independent"
+based_on = "v1:sha256:8014534596734e9716a4202e3e90bf50a056dbb449f7a89ffc71cc32c321d391"
+text = "若两个线性无关族的张成子模构成直和，则拼接后的向量族也线性无关。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.sum_basis"
+based_on = "v1:sha256:cbdc0fbcc68c3122e352d77ad495325bb22faab0e09494fa3b7087d19bdebdb0"
+text = "若分解的分量唯一，拼接两组基就得到两个子模之和的一组基。即使两组下标类型相同，左右标签也能区分它们。不需要减法或环境半模的基。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.basis"
+based_on = "v1:sha256:7649d123ebdb71472452a3ebba6aa6763194d5b03ac2e708a9df739e59e5fdec"
+text = "互补子模的两组基合起来就是环境半模的一组基。"

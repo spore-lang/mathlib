@@ -1,0 +1,123 @@
+format = 1
+language = "zh-Hans"
+module = "power"
+
+[[entry]]
+kind = "module"
+name = "power"
+based_on = "v1:sha256:ec01a8223f6a44df93f119a2411ec1c9dde7b3e74982cafe42e5b0caaf9bb1af"
+text = "幺半群中的自然数次幂与群中的整数次幂，均按乘法顺序书写。"
+
+[[entry]]
+kind = "fn"
+name = "power.pow"
+based_on = "v1:sha256:76a14c412fb4a80184cd25b15f7cb825de7bb8b29388491e884644f65b73fac6"
+text = "从左到右将 `n` 个 `x` 相乘。指数为零时取单位元。"
+
+[[entry]]
+kind = "fn"
+name = "power.unit"
+based_on = "v1:sha256:68d20b995d2e606b0b15cc12c6809106c6c0f0bd4bb8be6287a4d50648e2adf8"
+text = "单位元的任意自然数次幂仍是单位元，零次幂也不例外。"
+
+[[entry]]
+kind = "fn"
+name = "power.one"
+based_on = "v1:sha256:2055d86b962c12b969d381c3e4d3f56b0bc7e4123bd203047ef9ea80f8a0dfd3"
+text = "元素的一次幂等于自身。"
+
+[[entry]]
+kind = "fn"
+name = "power.square"
+based_on = "v1:sha256:3db7b056ab8122b0ce1a4543e265ca452a129cd4cf7a4a434610dbf32e1f8fc3"
+text = "二次幂等于底数与自身的乘积。"
+
+[[entry]]
+kind = "fn"
+name = "power.add"
+based_on = "v1:sha256:a1ea39b6eb2785a344bf26bd15fe9712ac0651844444bdc827ca34be9574d786"
+text = "将指数为两数之和的幂拆成两个幂的乘积，不需要交换律。"
+
+[[entry]]
+kind = "fn"
+name = "power.mul"
+based_on = "v1:sha256:3208c6d70c7a82b2220f07173450fd9e8f3e3ea4304efd0608dca004523e4ef3"
+text = "先取 `a` 次幂再取 `b` 次幂，等于把两个指数相乘后取幂。"
+
+[[entry]]
+kind = "fn"
+name = "power.map"
+based_on = "v1:sha256:871d93ac7b5b6ef886cc7c95bb051223935f4541a1db93f231a56bfad63f1415"
+text = "幺半群同态保持所有自然数次幂，包括零次幂。"
+
+[[entry]]
+kind = "fn"
+name = "power.commute"
+based_on = "v1:sha256:b4d7b88c00634460814f1f2cf8200a239fac6f642e38c16300b42a6168e2b8d7"
+text = "与 `y` 可交换的元素，也与 `y` 的任意自然数次幂可交换。"
+
+[[entry]]
+kind = "fn"
+name = "power.constant_product"
+based_on = "v1:sha256:aeff7aea6a0522423daf140984ea7c786e55777cbd86a660ee4ebfe0d9df57a8"
+text = "对清单的每一项都乘同一个元素，结果是该元素的清单长度次幂。元素与它自身的各次幂总能交换，不要求整个幺半群可交换。"
+
+[[entry]]
+kind = "fn"
+name = "power.product"
+based_on = "v1:sha256:3c54e1b82ffd814fe0338ab9bf55db973345aded165bf77cb5c5146854eb73a8"
+text = "只要两个因子彼此可交换，就能将乘积的幂拆成幂的乘积，不要求整个幺半群可交换。"
+
+[[entry]]
+kind = "fn"
+name = "power.signed"
+based_on = "v1:sha256:a18bdc8105d61c53fbb895a340b0ff8a2be64af2c2059ce4b5801c5af2b16456"
+text = "负指数时，先取绝对值次幂再取逆元。对加法群，这就是整数倍运算。"
+
+[[entry]]
+kind = "fn"
+name = "power.signed_next"
+based_on = "v1:sha256:34126d2131df2eaa295eff44c6d4087eef5ed0510ce366cc6fc9bdbbfd98a425"
+text = "整数指数加一相当于在右侧添一个因子，从负一到零也成立。"
+
+[[entry]]
+kind = "fn"
+name = "power.signed_add"
+based_on = "v1:sha256:12945b13ca246f39e4161f7f7e130210a50fbe214181c15a27648668ca72d564"
+text = "将指数为两个整数之和的幂拆成乘积，也涵盖异号指数相消的情形。"
+
+[[entry]]
+kind = "fn"
+name = "power.extend"
+based_on = "v1:sha256:4412bd34052b81ffdd44de317a538d8ffc49c08908bbee5fef516b30deadb53a"
+text = "把一映到 `x` 的整数加法群同态。"
+
+[[entry]]
+kind = "fn"
+name = "power.unique"
+based_on = "v1:sha256:c8aec63dafb3f8073f730db1b14ef482a315c05c271172c513d97b285f92f858"
+text = "从整数加法群出发的同态由一的像逐点确定。"
+
+[[entry]]
+kind = "fn"
+name = "power.map_signed"
+based_on = "v1:sha256:bc6977723f0f8d7f39af4dd1a3dccbeac05a6bb5b3ca61baef114373566a9f6f"
+text = "群之间的同态保持整数次幂，无需另行假设保持逆元。"
+
+[[entry]]
+kind = "fn"
+name = "power.signed_neg"
+based_on = "v1:sha256:da620c8e814557c17c52855d35ef33c0c13ca0b532c450da054c0dca61fc52ab"
+text = "将整数指数取负，得到原来幂的逆元。"
+
+[[entry]]
+kind = "fn"
+name = "power.signed_mul"
+based_on = "v1:sha256:7c6677091c75c3aec8bd23ddbcce6156ded5b2d436840bb844341347ed39c3b0"
+text = "先取 `b` 次幂，再取 `a` 次幂，等于直接取 `a * b` 次幂。两个指数都允许为负。"
+
+[[entry]]
+kind = "fn"
+name = "power.signed_product"
+based_on = "v1:sha256:63af4864b81f545b4ab43ed0b1e49dceee5dd7d3a6c0011dc6078addf5645b8a"
+text = "在任意群中，只要两个元素彼此可交换，它们乘积的整数次幂就等于各自整数次幂的乘积。"

@@ -137,7 +137,7 @@ text = "若 `p` 接受 `j`，且它接受的每个值都等于 `j`，则列表�
 [[entry]]
 kind = "static"
 name = "finite.empty"
-based_on = "v1:sha256:1487a2372acded6a37b8187c960122ebbead5680ba33e733ee31d36517802450"
+based_on = "v1:sha256:8f37e8aa4974f4d4196e1f752daf3df167d94f3520c018e67991669b9dae3aa5"
 text = "用空列表枚举 `Empty`。"
 
 [[entry]]
@@ -149,7 +149,7 @@ text = "只列出一次 `()`，得到 `Unit` 的枚举。"
 [[entry]]
 kind = "static"
 name = "finite.bits"
-based_on = "v1:sha256:48b8308da065aad7ccd7b85704030024343b4b01fe31d7855c9a6f8e9f310324"
+based_on = "v1:sha256:4d94dfe5ecbf4d8ef9792837df73dacd1b67a71845b8f558df40b04e52c3e49b"
 text = "按 `[false, true]` 的顺序枚举布尔值。"
 
 [[entry]]
@@ -191,7 +191,7 @@ text = "在每个输入上结果相同的两个测试，在同一列表上得到
 [[entry]]
 kind = "fn"
 name = "finite.product"
-based_on = "v1:sha256:c8138b6c10ce34b29aa5663652b1a3efca6a0201664a15f136f97d3749f26e57"
+based_on = "v1:sha256:1cc057a344076a9d34ae775be53e69d1e59bdfac831782d1f0a985b701aad64f"
 text = "枚举所有有序对。对 `xs` 的每一项，都按顺序遍历一次 `ys`。"
 
 [[entry]]
@@ -226,6 +226,36 @@ text = "列表中每项的权重均为 `n` 时，总和为 `n * size(xs)`。"
 
 [[entry]]
 kind = "fn"
+name = "finite.left"
+based_on = "v1:sha256:b88db16f0296dd28a6f2d85460e5cd4ab0a3b61bfe9caa94c7842d59828fff0d"
+text = "把左侧下标放入不交并。即使两侧类型相同，也能区分来源。"
+
+[[entry]]
+kind = "fn"
+name = "finite.right"
+based_on = "v1:sha256:4d6c558ca0b31095421999b324a8436779dcd7863e35868d3f654a95bf25f4f9"
+text = "把右侧下标放入不交并。"
+
+[[entry]]
+kind = "fn"
+name = "finite.concat"
+based_on = "v1:sha256:7e0140b99fb74b60b28cce996668e5452dae77e1ba1cbe00f843140258c1992e"
+text = "把取值类型相同的两个族接成一个族，保留两侧各自的下标。"
+
+[[entry]]
+kind = "fn"
+name = "finite.either"
+based_on = "v1:sha256:be2f587341ea79c9890aae389bf767ca23300412a4d82bb070b002eba745b900"
+text = "先枚举所有左侧下标，再枚举所有右侧下标，不需要相等判定。"
+
+[[entry]]
+kind = "fn"
+name = "finite.either_size"
+based_on = "v1:sha256:9015ce17c7e65b4aadedee97eb14c1863dc2e18259b407a329744dfa6287f399"
+text = "不交并的长度等于右侧长度加左侧长度，这个次序与自然数加法的递归方向一致。"
+
+[[entry]]
+kind = "fn"
 name = "finite.product_size"
 based_on = "v1:sha256:d48a8654d7070199addbd7b76cc75c165032d194aa4f054dfc6cfe5c974f5afb"
 text = "积枚举共有 `size(ys.rows) * size(xs.rows)` 项，其中一个列表为空时也成立。"
@@ -257,11 +287,29 @@ text = "证明前缀、选中的项和后缀依次拼接后就是原列表。"
 [[entry]]
 kind = "fn"
 name = "finite.here"
-based_on = "v1:sha256:4c2f93997d0f540689ef57de15a63795bffcbb3ccdb7a18a44d13bc287e6533e"
+based_on = "v1:sha256:26d3cfdb37e18699bae443c99f9a54b1b702a5f9d9d154769bffc0b0602e44d8"
 text = "给出非空列表的首项属于该列表的见证。"
 
 [[entry]]
 kind = "fn"
 name = "finite.later"
-based_on = "v1:sha256:ed8afea9492c8a885b184af58e8589c0e7fe3ac4144a8664079c31897fb7ab2b"
+based_on = "v1:sha256:5dc608fb34423c7142fb1c39af604c35dd3c734195fd568f113bfb3dfc4f37f0"
 text = "在列表前添加一项后，将原成员见证移到相应的新位置。"
+
+[[entry]]
+kind = "fn"
+name = "finite.erase"
+based_on = "v1:sha256:33ea625579283c8e38e04653d6eb3f3ae521a76db3e6c23638add181bd293ed2"
+text = "只删除成员见证指定的那一次出现，其他位置的相等元素不受影响。"
+
+[[entry]]
+kind = "fn"
+name = "finite.size_erase"
+based_on = "v1:sha256:341105e491f2c8cac651ceef884250463977a9df0fedab56114cec40973d097c"
+text = "删去见证所在的一项后，清单长度恰好减一。"
+
+[[entry]]
+kind = "fn"
+name = "finite.not_mem_empty"
+based_on = "v1:sha256:5691809e4c997360e5aef7f2de52fe8a2350475a941db9ff49032caa47a6aff0"
+text = "空清单没有任何成员，无需判定元素是否相等。"

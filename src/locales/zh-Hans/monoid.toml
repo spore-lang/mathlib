@@ -83,7 +83,7 @@ text = "乘积的像等于各因子的像按原顺序相乘。"
 [[entry]]
 kind = "fn"
 name = "monoid.identity"
-based_on = "v1:sha256:4ba9291eab71826635ff74e6daca0e29b9dcc90781e1a610714e86dbfb686049"
+based_on = "v1:sha256:5e1ef32427075269e4bea2d164675fade3ffaf4f0e8e34c8d42b0da2f55142ed"
 text = "使 `m` 中每个元素保持不变的恒等同态。"
 
 [[entry]]
@@ -136,9 +136,63 @@ text = "证明 `x` 的任意右逆元 `y` 都等于为 `x` 指定的逆元。"
 
 [[entry]]
 kind = "fn"
+name = "monoid.inverse_unit"
+based_on = "v1:sha256:e42d118c4203c6302ee815e8ab8383658201a1437c24528d395bbd4a7edf2cc3"
+text = "群的单位元是自身的逆元。"
+
+[[entry]]
+kind = "fn"
 name = "monoid.inverse_inverse"
 based_on = "v1:sha256:50841358b4ad518978f6cba3035054ba1cbf2151bd4c37cd38cbd41306d56922"
 text = "连续两次取逆元得到原元素。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.inverse_product"
+based_on = "v1:sha256:c1e3a12b970665dd6d1b64028d37984efffd56554f622b7e18a99f7bf5157367"
+text = "对乘积取逆，需要将两个因子的逆元按相反的顺序相乘。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.comm_of_square"
+based_on = "v1:sha256:6449fb91a0d1967166b975c6cde1f99a43e56a69751973bbb44ea9a2df04931c"
+text = "若每个元素的平方都是单位元，则每个元素都是自身的逆元，幺半群也必定满足交换律。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.conjugate"
+based_on = "v1:sha256:a07cd1b73f7db1295067c3c09aaa1d21db74279777eb497933b4100b13990c68"
+text = "以 `x` 共轭，将 `y` 映到 `x * y * x⁻¹`，并保持有序积。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.commutator"
+based_on = "v1:sha256:0551919986d27ec843d3957343a9f024569d7ad1e80a36ddea82b0b18691850c"
+text = "交换子 `x * y * x⁻¹ * y⁻¹`，两个逆元的顺序按此约定。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.div_mul"
+based_on = "v1:sha256:b009b473323d3dd7b17d57a7aaad10af8ee9a339096d6ed54bd0f33d8159be72"
+text = "将 `x * y⁻¹` 右乘 `y` 就能还原 `x`，不需要交换因子。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.map_div_eq_unit"
+based_on = "v1:sha256:dfe2ea35b84bd1e8635174db89ff213c847fc545a1f880968bbe3d4bb1e259f8"
+text = "两个元素的像相等时，`x * y⁻¹` 映到单位元。只有源需要逆元。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.map_commutator"
+based_on = "v1:sha256:33896bf2651a0cd848ad7bd8483c930a0ec452e9db7f59dffd486306b8eaaa02"
+text = "若两个元素的像彼此可交换，则它们的交换子的像为单位元。目标只需是幺半群，不要求所有元素可逆或彼此可交换。"
+
+[[entry]]
+kind = "fn"
+name = "monoid.injective_of_kernel"
+based_on = "v1:sha256:5ab759b16151e267cc537bbc1cb84887cc34f0615ec7892983886efbf53b51cc"
+text = "若从群出发的同态只有单位元映到单位元，则该同态是单射。消去公共因子的步骤在源群中进行，所以目标可以是任意幺半群。"
 
 [[entry]]
 kind = "fn"

@@ -1,13 +1,20 @@
+import algebra;
+import decompositions;
+import dimensions;
 import equality;
 import finite;
 import fold;
+import generators;
 import halving;
 import int_add;
 import integer;
 import integer_order;
+import matrices;
 import matrix;
 import measure;
 import monoid;
+import nested;
+import operators;
 import reindex;
 import selection;
 import vector;
@@ -27,6 +34,14 @@ fn row(j: Bool) -> Int { entry((), j) }
 fn test_row_norm() -> Bool {
     let norm = matrix.frobenius_sq(finite.unit.rows, finite.bits.rows, entry);
     if Int.of_nat(norm) == 13 { vector.dot(finite.bits.rows, row, row) == 13 } else { false }
+}
+
+fn indicator_entries(p: (Bool, Bool) -> Bool) -> (
+    finite.image(finite.product(finite.bits, finite.bits).rows, k => matrix.indicator(p)(k.fst, k.snd)) ~=
+        [integer.bit(p(false, false)), integer.bit(p(false, true)), integer.bit(p(true, false)), integer.bit(p(true, true))]
+) {
+    let a = matrix.indicator(p);
+    refl([a(false, false), a(false, true), a(true, false), a(true, true)])
 }
 
 fn test_selected_square() -> Bool {
@@ -125,6 +140,13 @@ fn norm_order(m: (Unit, Bool) -> Int) -> (
         finite.unit, finite.bits, finite.unit, finite.bits, m)
 }
 
+fn second_occurrence[I: Type@<0>](x: I) -> (
+    fold.use_all((_: I) => Nat, fold.prove_all([x, x], _ => Nat, (_, h) => finite.size(h.before)),
+        finite.later(x, finite.here(x, List[I].Empty {}))) ~= finite.one
+) {
+    refl(finite.one)
+}
+
 fn reorder_repeats(v: Bool -> Int) -> (
     fold.product(int_add.addition, [true, false, true], v) ~= fold.product(int_add.addition, [true, true, false], v)
 ) {
@@ -142,7 +164,20 @@ fn test_relabel() -> Bool {
 }
 
 fn main() -> Bool {
-    if (test_row_norm(), test_selected_square(), test_low_bit(), test_halved_dot(), test_parity_sum(), test_squared_span()) {
-        test_relabel()
-    } else { false }
+    # A list keeps later tests out of the dependent branches of earlier ones.
+    let results = [
+        test_row_norm(), test_selected_square(), test_low_bit(), test_halved_dot(), test_parity_sum(), test_relabel(),
+        test_squared_span(),
+        nested.test_repeated_rows(), nested.test_row_order(), nested.test_combination_of_combinations(),
+        algebra.test_signs(), algebra.test_casts(), operators.test_shear(), operators.test_from_columns(),
+        operators.test_binary_plane(), matrices.test_composition_order(), matrices.test_basis_change(),
+        matrices.test_cube_trace(), matrices.test_trace(), matrices.test_characteristic_two(),
+        dimensions.test_binary_pivot(), dimensions.test_zero_divisor(), dimensions.test_annihilated(),
+        generators.test_diagonal(), generators.test_two_expressions(), generators.test_projection(), generators.test_doubled(),
+        generators.test_lifted_basis(), generators.test_two_preimages(), generators.test_restricted_basis(),
+        generators.test_linear_lift(), generators.test_complementary_projections(),
+        decompositions.test_two_splits(), decompositions.test_axis_basis(),
+        generators.test_even_strip(), generators.test_image_split(), generators.test_split_basis()
+    ];
+    List.fold_right[Bool, Bool]((ok, rest) => if ok { rest } else { false }, true, results)
 }

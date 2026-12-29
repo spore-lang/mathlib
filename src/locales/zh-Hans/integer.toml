@@ -47,7 +47,7 @@ text = "由 `odd` 给出的从整数加法到比特异或的同态。"
 [[entry]]
 kind = "static"
 name = "integer.xor_inverses"
-based_on = "v1:sha256:d0d2ddd2033c37c0207c3042178c83a0d8407cc8a123911a4bc010ac0edc3310"
+based_on = "v1:sha256:9dc0a14954921ea3eacf098f5706d899e47e580f5eac28a0ced2efcf43d46f94"
 text = "在异或运算下，每个比特都是自身的逆元。"
 
 [[entry]]
@@ -73,6 +73,12 @@ kind = "fn"
 name = "integer.period"
 based_on = "v1:sha256:8bc5c6e57d8cebd4d40e7430266aa7296abd584b69dbf461ee4c859e43cd73db"
 text = "自然数加二前后，转成整数所得的奇偶性相同。"
+
+[[entry]]
+kind = "fn"
+name = "integer.one_ne_zero"
+based_on = "v1:sha256:43437700819074582a1e3f056fa6bb49f5008c3762a06454e8d19329973fa8e2"
+text = "整数一不等于零。比较整数环上两组基的长度时，可用这条定理满足非平凡性前提。"
 
 [[entry]]
 kind = "fn"

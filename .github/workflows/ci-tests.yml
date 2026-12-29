@@ -18,9 +18,14 @@ concurrency:
 
 jobs:
   test:
-    name: Spore module tests
+    name: Spore ${{ matrix.task }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # A single alpha.3 consumer check can exceed 15 minutes on hosted runners.
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        task: ["test:modules", "test:consumer", "test:interpret", "test:native"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,7 +33,9 @@ jobs:
       - uses: ./.github/actions/setup-tools
         with:
           install_args: github:spore-lang/spore
-      - run: mise run test
+      - run: mise run "$TASK"
+        env:
+          TASK: ${{ matrix.task }}
 
   required:
     name: All Required Checks Passed (Tests)

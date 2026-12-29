@@ -53,7 +53,7 @@ text = "列数不超过零列数加上矩阵平方和，因为每个非零整数
 [[entry]]
 kind = "fn"
 name = "matrix.indicator"
-based_on = "v1:sha256:d9f69568d5a94ea0cc3b1fd1fd7d7f3c51d6fba0d8d8df8614e872a0d0cea295"
+based_on = "v1:sha256:3fc1f8a636cfea0d6facab7edba457180ff2555f25666a5c5d4758b9e340031d"
 text = "构造整数矩阵：满足 `p` 的位置填一，其余位置填零。"
 
 [[entry]]

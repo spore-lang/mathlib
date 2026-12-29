@@ -1,0 +1,153 @@
+@doc.module("Constructing a basis from kernel and image bases, and the finite rank–nullity formula.")
+
+import coordinates;
+import dimension;
+import direct_sum;
+import equality;
+import finite;
+import linear_map;
+import monoid;
+import projection;
+import ring;
+import semimodule;
+import semiring;
+import span;
+import submodule;
+
+infixr:30 ">>" = Id.compose;
+
+fn independent[I: Type@<0>, J: Type@<0>, R: Type@<0>](
+    r: ring.Ring[R], m: semimodule.Left[R, r.base], n: semimodule.Left[R, r.base],
+    f: linear_map.Map[R, r.base, m, n], p: submodule.Submodule[R, r.base, m],
+    b: span.BasisOf[I, R, r.base, m, submodule.inter(p, submodule.kernel(f))],
+    c: span.BasisOf[J, R, r.base, n, submodule.image(f, p)]
+) -> span.Independent(m, finite.either(b.indices, c.indices), finite.concat(b.vector, projection.preimages(f, p, c))) {
+    let s = r.base;
+    let v = projection.preimages(f, p, c);
+    let xs = b.indices;
+    let ys = c.indices;
+    span.independent_of_zero(r, m, finite.either(xs, ys), finite.concat(b.vector, v), (a, zero, index) => {
+        let l = (i: I) => a(finite.left[I, J](i));
+        let d = (j: J) => a(finite.right[I, J](j));
+        let x = semimodule.combine(m, xs.rows, l, b.vector);
+        let y = semimodule.combine(m, ys.rows, d, v);
+        let sum = Id.reverse(semimodule.combine_either(m, xs, ys, b.vector, v, a)) >> zero;
+        let killed = submodule.combine(submodule.kernel(f), xs.rows, l, b.vector, (i, _) => b.member(i).snd);
+        let vanishes = Id.reverse(projection.map_preimages(f, p, c, d)) >> Id.reverse(n.add.left(f.apply(y))) >>
+            Id.map(t => n.add.join(t, f.apply(y)), Id.reverse(killed)) >>
+            Id.reverse(f.laws.add(x, y)) >> Id.map(f.apply, sum) >> f.laws.zero;
+        # The image detects the right coefficients; only then is the relation entirely in the kernel.
+        let right = (j: J) => span.coeff_zero(n, ys, c.vector, c.independent, d, vanishes, j);
+        let drop = semimodule.combine_coeff_congr(m, ys.rows, d, _ => s.add.unit, v, right) >>
+            semimodule.combine_zero(m, ys.rows, v);
+        let left = Id.reverse(m.add.right(x)) >> Id.map(t => m.add.join(x, t), Id.reverse(drop)) >> sum;
+        Either.induct[I, J](i => a(i) ~= s.add.unit,
+            i => span.coeff_zero(m, xs, b.vector, b.independent, l, left, i), right, index)
+    })
+}
+
+## Combines a basis of the kernel inside `p` with lifts of a basis of its image to form a basis of `p`.
+## Each lift comes from its image witness. No linear section or commutative multiplication is needed.
+pub open fn restricted_basis[I: Type@<0>, J: Type@<0>, R: Type@<0>](
+    r: ring.Ring[R], m: semimodule.Left[R, r.base], n: semimodule.Left[R, r.base],
+    f: linear_map.Map[R, r.base, m, n], p: submodule.Submodule[R, r.base, m],
+    b: span.BasisOf[I, R, r.base, m, submodule.inter(p, submodule.kernel(f))],
+    c: span.BasisOf[J, R, r.base, n, submodule.image(f, p)]
+) -> span.BasisOf[Either[I, J], R, r.base, m, p] {
+    let split = direct_sum.restricted_split(r, m, n, f, p, c);
+    let v = finite.concat(b.vector, projection.preimages(f, p, c));
+    span.BasisOf[Either[I, J], R, r.base, m, p] {
+        indices: finite.either(b.indices, c.indices), equal: equality.either(b.equal, c.equal),
+        vector: v,
+        member: k => Either.induct[I, J](i => p.contains(v(i)), i => b.member(i).fst, j => c.member(j).inside, k),
+        express: (x, h) => {
+            let a = split(x)(h);
+            span.concat(b.express(a.left, a.in_left), a.in_right, a.total)
+        },
+        independent: independent(r, m, n, f, p, b, c)
+    }
+}
+
+fn on_whole[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]
+](
+    f: linear_map.Map[R, s, m, n], b: span.BasisOf[I, R, s, m, submodule.kernel(f)]
+) -> span.BasisOf[I, R, s, m, submodule.inter(submodule.whole(m), submodule.kernel(f))] {
+    let p = submodule.whole(m);
+    let k = submodule.kernel(f);
+    let inside = submodule.le_inter(k, p, k, _ => _ => (), _ => h => h);
+    span.transfer(b, submodule.inter(p, k), inside, _ => h => h.snd)
+}
+
+## For the entire source, additive inverses of vectors suffice to combine kernel and image bases.
+## Neither a ring of scalars nor additive inverses in the target are required.
+pub open fn basis_of_inverses[
+    I: Type@<0>, J: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]
+](
+    f: linear_map.Map[R, s, m, n], b: span.BasisOf[I, R, s, m, submodule.kernel(f)],
+    c: span.BasisOf[J, R, s, n, submodule.range(f)], g: monoid.Inverses[m.V, m.add]
+) -> coordinates.Basis[Either[I, J], R, s, m] {
+    let d = direct_sum.of_image_basis(f, c, g);
+    let a = projection.preimages_basis(f, submodule.whole(m), c);
+    direct_sum.basis(d, b, a)
+}
+
+## Gives a basis of the source over any ring from finite bases of the kernel and the range.
+## Left indices label kernel vectors and right indices label the chosen preimages.
+pub open fn basis[I: Type@<0>, J: Type@<0>, R: Type@<0>](
+    r: ring.Ring[R], m: semimodule.Left[R, r.base], n: semimodule.Left[R, r.base],
+    f: linear_map.Map[R, r.base, m, n],
+    b: span.BasisOf[I, R, r.base, m, submodule.kernel(f)], c: span.BasisOf[J, R, r.base, n, submodule.range(f)]
+) -> coordinates.Basis[Either[I, J], R, r.base, m] {
+    basis_of_inverses(f, b, c, semimodule.negatives(r, m))
+}
+
+## On `p`, the basis lengths of the image and the restricted kernel add up to the basis length of `p`.
+## Only these three submodules need supplied bases, not their ambient modules.
+pub fn restricted_formula[I: Type@<0>, J: Type@<0>, K: Type@<0>, R: Type@<0>](
+    r: ring.Ring[R], comm: monoid.Commutative(r.base.mul), distinct: (r.base.mul.unit ~= r.base.add.unit) -> Empty,
+    m: semimodule.Left[R, r.base], n: semimodule.Left[R, r.base],
+    f: linear_map.Map[R, r.base, m, n], p: submodule.Submodule[R, r.base, m],
+    b: span.BasisOf[I, R, r.base, m, submodule.inter(p, submodule.kernel(f))],
+    c: span.BasisOf[J, R, r.base, n, submodule.image(f, p)], source: span.BasisOf[K, R, r.base, m, p]
+) -> (finite.size(c.indices.rows) + finite.size(b.indices.rows) ~= finite.size(source.indices.rows)) {
+    Id.reverse(finite.either_size(b.indices, c.indices)) >>
+        dimension.submodule_size_eq(r, comm, distinct, m, p, restricted_basis(r, m, n, f, p, b, c), source)
+}
+
+## Rank plus nullity equals the source dimension over a nontrivial commutative ring.
+## Finite bases of the kernel and range are hypotheses, not consequences of a finite source basis.
+pub fn formula[I: Type@<0>, J: Type@<0>, K: Type@<0>, R: Type@<0>](
+    r: ring.Ring[R], comm: monoid.Commutative(r.base.mul), distinct: (r.base.mul.unit ~= r.base.add.unit) -> Empty,
+    m: semimodule.Left[R, r.base], n: semimodule.Left[R, r.base], f: linear_map.Map[R, r.base, m, n],
+    b: span.BasisOf[I, R, r.base, m, submodule.kernel(f)], c: span.BasisOf[J, R, r.base, n, submodule.range(f)],
+    source: coordinates.Basis[K, R, r.base, m]
+) -> (finite.size(c.indices.rows) + finite.size(b.indices.rows) ~= finite.size(source.dual.indices.rows)) {
+    restricted_formula(r, comm, distinct, m, n, f, submodule.whole(m), on_whole(f, b), c, span.whole_basis(source))
+}
+
+fn test_identity() -> Bool {
+    let r = ring.integers;
+    let m = semimodule.regular(r.base);
+    let f = linear_map.identity(m);
+    let b = span.transfer(span.zero_basis(m), submodule.kernel(f), _ => h => h, _ => h => h);
+    let c = span.image_basis(f, (_, _, eq) => eq, span.whole_basis(coordinates.regular(r.base)));
+    let d = basis(r, m, m, f, b, c).dual;
+    let j = finite.right[Empty, Unit](());
+    if finite.size(d.indices.rows) == finite.one { d.coord(j).apply(-7) == -7 } else { false }
+}
+
+fn test_zero_map() -> Bool {
+    let r = ring.integers;
+    let m = semimodule.regular(r.base);
+    let f = linear_map.zero(m, m);
+    let b = span.transfer(span.whole_basis(coordinates.regular(r.base)), submodule.kernel(f),
+        _ => _ => refl(0), _ => _ => ());
+    let c = span.transfer(span.zero_basis(m), submodule.range(f),
+        y => h => submodule.Hit[Int, r.base, m, m, f, submodule.whole(m), y] {
+            input: 0, inside: (), reaches: Id.reverse(h)
+        }, _ => h => Id.reverse(h.reaches));
+    let d = basis(r, m, m, f, b, c).dual;
+    let i = finite.left[Unit, Empty](());
+    if finite.size(d.indices.rows) == finite.one { d.coord(i).apply(-7) == -7 } else { false }
+}

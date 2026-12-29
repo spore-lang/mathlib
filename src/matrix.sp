@@ -85,7 +85,7 @@ pub fn column_bound[A: Type@<0>, B: Type@<0>](rows: List[A], cols: List[B], matr
 }
 
 ## Builds an integer matrix with entry one where `p` holds and zero elsewhere.
-pub fn indicator[A: Type@<0>, B: Type@<0>](p: (A, B) -> Bool) -> (A, B) -> Int {
+pub open fn indicator[A: Type@<0>, B: Type@<0>](p: (A, B) -> Bool) -> (A, B) -> Int {
     (i, j) => integer.bit(p(i, j))
 }
 

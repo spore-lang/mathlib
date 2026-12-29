@@ -109,6 +109,17 @@ pub fn below_zero(n: Nat, h: at_most(n, zero)) -> (n ~= zero) {
     match n { Nat.Zero {} => refl(zero), Nat.Succ { ... } => impossible(h) }
 }
 
+## Two opposite bounds on natural numbers give equality.
+pub fn antisymm(a: Nat, b: Nat, forward: at_most(a, b), backward: at_most(b, a)) -> (a ~= b) {
+    match a {
+        Nat.Zero {} => Id.reverse(below_zero(b, backward)),
+        Nat.Succ { previous: let x } => match b {
+            Nat.Zero {} => impossible(forward),
+            Nat.Succ { previous: let y } => Id.map(next, antisymm(x, y, forward, backward))
+        }
+    }
+}
+
 ## Tests whether a natural number is zero.
 pub open fn is_zero(n: Nat) -> Bool { n <= zero }
 
