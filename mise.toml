@@ -32,9 +32,8 @@ depends = ["test:modules", "test:consumer", "test:interpret", "test:native"]
 
 [tasks."test:modules"]
 run = '''
-jobs=${MISE_JOBS:-2}
-if [ "$jobs" -lt 1 ]; then jobs=1; fi
-if [ "$jobs" -gt 4 ]; then jobs=4; fi
+jobs=2
+if [ "${MISE_JOBS:-}" = 1 ]; then jobs=1; fi
 printf '%s\0' src/*.sp | xargs -0 -n 1 -P "$jobs" bash -o pipefail -c '
   spore test "$1" 2>&1 | while IFS= read -r line || [ -n "$line" ]; do
     printf "%s: %s\n" "$1" "$line"

@@ -14,7 +14,7 @@ mise run test
 
 - `setup` 仅为当前仓库注册 `pre-commit` 和 `commit-msg` 钩子。
 - `check` 校验工具锁、配置、文档和工作流，用 Spore 检查格式和证明，不修改源码。
-- `test` 并行运行四项任务：各模块测试、[独立应用](tests/consumer/spore.toml)测试，以及应用的解释执行和原生执行。`test:modules` 在独立进程中测试每个文件。本地默认同时运行两个模块，可用 `MISE_JOBS` 调整并发数，上限为四个。CI 在独立的模块测试任务中使用四个进程。内存有限时用 `MISE_JOBS=1 mise run test` 让任务和模块都串行运行。
+- `test` 并行运行四项任务：各模块测试、[独立应用](tests/consumer/spore.toml)测试，以及应用的解释执行和原生执行。`test:modules` 每次独立测试一个文件，最多同时运行两个。内存有限时用 `MISE_JOBS=1 mise run test` 让任务和模块都串行运行。
 - `mise run format` 会改写 Spore 源码。升级工具时运行 `mise lock --platform linux-x64,macos-arm64`，一并审阅版本和校验值。
 
 根目录的 `spore.toml` 是包清单，不能当成应用入口。用 `mise run proofs` 检查源码格式及完整依赖图；单独测试一个模块时使用 `mise exec -- spore test src/finite.sp`。
