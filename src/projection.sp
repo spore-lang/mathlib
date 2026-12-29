@@ -35,6 +35,18 @@ pub fn map_preimages[
             semimodule.combine_congr(n, c.indices.rows, d, j => f.apply(v(j)), c.vector, j => c.member(j).reaches)
     }
 
+## The preimages selected by an image basis form a basis of their own span.
+## Applying `f` detects all coefficients even if `f` is not injective on the source.
+pub fn preimages_basis[
+    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]
+](
+    f: linear_map.Map[R, s, m, n], p: submodule.Submodule[R, s, m], c: span.BasisOf[I, R, s, n, submodule.image(f, p)]
+) -> span.BasisOf[I, R, s, m, span.generated(m, c.indices, preimages(f, p, c))] {
+    span.generated_basis(m, c.indices, c.equal, preimages(f, p, c),
+        (a, b, same, i) => c.independent(a, b, Id.reverse(map_preimages(f, p, c, a)) >>
+            Id.map(f.apply, same) >> map_preimages(f, p, c, b), i))
+}
+
 ## Lifts `g` through `f` with values in `p`. The supplied preimages of individual outputs need not be linear.
 ## The lift combines the fixed preimages of the image basis vectors instead.
 pub fn lift[

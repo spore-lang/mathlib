@@ -50,17 +50,18 @@ fn test_row_norm() -> Bool {
 | [selection](src/selection.sp) | 按布尔谓词累加系数 | `read_count` 允许重复；`read_back` 要求目标恰好命中一次 |
 | [integer](src/integer.sp) | 有符号整数的奇偶性、绝对值、平方 | `add`、`product` 证明奇偶运算律，`square_zero` 从平方为零推出原数为零 |
 | [halving](src/halving.sp) | 整数加倍、向零取整的减半 | `restore` 还原偶数，`descend` 证明能反复精确减半的整数只能为零 |
-| [semimodule](src/semimodule.sp) | 左半模、积半模、有限线性组合 | `combine_zero_of_mem`、`combine_cons`、`combine_congr`、`combine_coeff_congr`、`combine_single`、`combine_add`、`scale_combine`；在环上由负一的作用构造向量的加法逆元 |
+| [semimodule](src/semimodule.sp) | 左半模、积半模、有限线性组合 | `combine_zero_of_mem`、`combine_either`、`combine_cons`、`combine_congr`、`combine_coeff_congr`、`combine_single`、`combine_add`、`scale_combine`；在环上由负一的作用构造向量的加法逆元 |
 | [linear_map](src/linear_map.sp) | 线性映射的复合、逐点运算与投影 | `map_combine`、`unique`；`scale` 只要求给定标量与其他标量可交换 |
-| [submodule](src/submodule.sp) | 子半模、交、核、带原像见证的像 | `le_inter`、`image_le`、`le_preimage`、`range_le_kernel`、`injective_of_kernel` |
-| [span](src/span.sp) | 张成子模、展开系数、子模的有限基 `BasisOf` | `le`、`ext`、`map_spans`、`map_independent`、`independent_of_zero`、`basis`、`pull_coord`、`transfer`、`transfer_member`、`image_basis` |
+| [submodule](src/submodule.sp) | 子半模、交、和、核、带原像见证的像 | `le_inter`、`sum_le`、`sum_mono`、`image_le`、`le_preimage`、`range_le_kernel`、`injective_of_kernel` |
+| [span](src/span.sp) | 张成子模、展开系数、子模的有限基 `BasisOf` | `le`、`concat`、`split`、`generated_basis`、`ext`、`map_spans`、`map_independent`、`independent_of_zero`、`basis`、`pull_coord`、`transfer`、`transfer_member`、`image_basis` |
 | [coordinates](src/coordinates.sp) | 对偶族、有限基、按基向量的像延拓线性映射 | `recover`、`independent`、`lift_dual`、`extend_at`、`extend_unique`、`ext` |
 | [bilinear](src/bilinear.sp) | 双线性映射、二元点积、二阶行列式 | `fix_left`、`fix_right` 给出线性映射；`alternate_self` 证明交替映射在对角线上为零 |
 | [matmul](src/matmul.sp) | 半环上矩形矩阵的加法、乘法、行向量右乘和迹 | `assoc`、`identity_mul`、`mul_identity`、`map_mul`、`TrivialLeftKernel`、`trace_mul` |
 | [representation](src/representation.sp) | 线性映射的矩阵表示、从矩阵重建映射、换基 | `matrix_realize`、`realize_matrix`、`compose`、`change_inverse`、`trace_eq`、`size_eq` |
 | [elimination](src/elimination.sp) | 不做除法的行消元 | `clear_at` 证明指定元素变为零，`clear_combine` 和 `clear_mul` 说明删去该位置后向量和矩阵乘积的变化 |
-| [dimension](src/dimension.sp) | 线性无关族与生成元数、矩阵分解、有限基等长 | `independent_le_generators`、`row_factor_bound`、`basis_size_eq`、`injective_bound`、`surjective_bound`、`submodule_le`、`submodule_size_eq` |
-| [projection](src/projection.sp) | 用像的有限基构造线性提升、代表投影和核投影 | `map_lift`、`lift_unique`、`lift_at`、`idempotent`、`in_kernel`、`kernel_fixes`、`decompose_unique` |
+| [dimension](src/dimension.sp) | 线性无关族与生成元数、矩阵分解、有限基等长 | `independent_le_generators`、`row_factor_bound`、`basis_size_eq`、`injective_bound`、`surjective_bound`、`submodule_le`、`submodule_size_eq`、`direct_sum_size` |
+| [projection](src/projection.sp) | 用像的有限基构造线性提升、代表投影和核投影 | `map_lift`、`lift_unique`、`lift_at`、`idempotent`、`in_kernel`、`kernel_fixes`、`decompose_unique`、`preimages_basis` |
+| [direct_sum](src/direct_sum.sp) | 子模的内直和、互补投影和直和基 | `disjoint`、`of_disjoint`、`project_unique`、`of_idempotent`、`of_image_basis`、`sum_basis` |
 | [rank_nullity](src/rank_nullity.sp) | 从核和像的基构造源模或子模的基 | `basis`、`restricted_basis` 构造基；`formula`、`restricted_formula` 证明秩–零化度公式 |
 | [vector](src/vector.sp) | 整数点积 | `parity` 给出点积最低位，`halve` 处理一侧系数全偶的情形 |
 | [matrix](src/matrix.sp) | 矩形整数矩阵的列平方和、总平方和及零列数 | `column_bound` 限制非零列数，`one_per_column` 计算每列恰有一个 1 的指示矩阵平方和 |
@@ -340,7 +341,7 @@ fn test_lift() -> Bool {
 
 [独立应用](tests/consumer/src/generators.sp)把映射改成 (x, y) ↦ 2x。像是偶数子模，基向量是 2。−6 可以由 (−3, 4) 或 (−3, 9) 得到，`test_two_preimages` 检查两份见证都给出坐标 −3。这个坐标读取函数无法线性延拓到所有整数，因而 `span.BasisOf` 只要求对**带成员见证的向量**给出展开。
 
-- **构造基**：在任意环上，给出核与像的有限基即可。若只考虑源模的子模 P，用 `restricted_basis`；此时的核是 P 与原核的交，`submodule.inter` 同时保留“属于 P”和“映到零”两份见证，像也只取 P 中向量的像。
+- **构造基**：给出核与像的有限基，`rank_nullity.basis_of_inverses` 只要求源向量有加法逆元。在环上，`rank_nullity.basis` 用负一数乘构造逆元。若只考虑源模的子模 P，用 `restricted_basis`；此时的核是 P 与原核的交，`submodule.inter` 同时保留“属于 P”和“映到零”两份见证，像也只取 P 中向量的像。
 - **比较长度**：在非平凡交换环上，`dimension.submodule_le` 证明包含关系给出基长度的上界，`submodule_size_eq` 因而能比较同一子模的两组基，无需环境模有基。将刚拼出的基和给定的源基比较，就得到**秩 + 零化度 = 源基长度**，即 `rank_nullity.formula`。限制到 P 时用 `rank_nullity.restricted_formula`。
 
 一般环上的子模未必有基，所以不能从源模有有限基直接推出核和像也有有限基。这两个公式都要求明确给出所用的三组基。
@@ -387,6 +388,46 @@ fn test_components() -> Bool {
 - 当 g 的值是像基向量时，`projection.lift_at` 保证取回基中选定的原像。若这组基由 `span.transfer` 搬运而来，`span.transfer_member` 还保证它正是正向包含关系给出的那一份见证中的原像。
 
 提升和取代表只要求半环。做减法才需要源向量有加法逆元，不要求目标也有逆元。
+
+## 交为零，分解就唯一吗？
+
+在整数平面中，把 (−2, 5) 写成一个水平向量和一个对角线向量的和。第二坐标只能来自对角线，所以对角线分量是 (5, 5)，剩下的水平分量是 (−7, 0)。这个算法就是先算 h(x, y) = (y, y)，再取原向量与 h 的差。
+
+```spore
+import direct_sum;
+import finite;
+import linear_map;
+import ring;
+import semimodule;
+
+fn test_diagonal_split() -> Bool {
+    let r = ring.integers;
+    let m = semimodule.regular(r.base);
+    let second = linear_map.second(m, m);
+    let h = linear_map.pair(second, second);
+    let g = semimodule.negatives(r, semimodule.plane(r.base));
+    let d = direct_sum.of_idempotent(h, g, x => refl(h.apply(x)));
+    let x = finite.pair(-2, 5);
+    let u = direct_sum.project(direct_sum.swap(d)).apply(x);
+    let v = direct_sum.project(d).apply(x);
+    if (u.fst == -7, u.snd == 0, v.fst == 5) { v.snd == 5 } else { false }
+}
+```
+
+这里 h 满足 h(h(x)) = h(x)。只要向量有加法逆元，`of_idempotent` 就能用这个等式把每个向量拆成核分量与像分量，不需要基。`project` 取右分量，交换两个子模后就能取左分量。
+
+更一般地，在环上，如果两份分解的和相等，那么两个左分量的差也等于两个右分量按相反顺序相减的差。这个差同时属于两个子模，若交为零，分量就相等。这是 `direct_sum.of_disjoint`。
+
+在自然数平面中，这个推理会卡在减法。令 C 为所有满足 y ≤ x 的点组成的子模，V 是竖直轴。它们的交只有原点，每个点也都能沿坐标轴分解。但 (1, 1) 自己就在 C 中，于是有两种分解：
+
+- (1, 0) + (0, 1)
+- (1, 1) + (0, 0)
+
+[反例的完整证明](tests/consumer/src/decompositions.sp)同时给出零交、处处可分解和分量不唯一的证据。库把这几个条件分开：
+
+- `submodule.sum` 的成员见证给出一份实际分解。`direct_sum.Direct` 只要求分量唯一，不要求所有向量都能分解。再给出每个向量的分解，才是 `Complementary`。
+- `span.concat` 和 `span.split` 在两份展开和拼接族的展开之间转换，即使两侧有相同的向量也能用。拼接族线性无关，等价于两侧各自线性无关，且两侧的张成子模构成直和。正向用 `span.independent_parts` 和 `direct_sum.of_independent`，反向用 `direct_sum.independent`。
+- `direct_sum.sum_basis` 给出两个子模之和的基。例如，[(2, 0) 和 (0, 1)](tests/consumer/src/generators.sp) 是 2ℤ × ℤ 的基，却不能表示 (1, 0)。两个子模互补时，用 `direct_sum.basis` 得到整个半模的基。这两个构造都适用于半环；用 `dimension.direct_sum_size` 与另一组基比较长度，才要求非平凡交换环。
 
 ## 什么时候能换顺序？
 

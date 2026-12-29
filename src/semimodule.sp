@@ -112,6 +112,16 @@ pub fn combine[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     List.induct[I](_ => m.V, m.add.unit, (i, _, t) => m.add.join(m.scale(coeff(i), v(i)), t), xs)
 }
 
+## A combination indexed by a disjoint union is the sum of the two combinations, left before right.
+pub fn combine_either[I: Type@<0>, J: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+    m: Left[R, s], xs: finite.Enumeration[I], ys: finite.Enumeration[J],
+    u: I -> m.V, v: J -> m.V, a: Either[I, J] -> R
+) -> (combine(m, finite.either(xs, ys).rows, a, finite.concat(u, v)) ~=
+    m.add.join(combine(m, xs.rows, i => a(finite.left[I, J](i)), u),
+        combine(m, ys.rows, j => a(finite.right[I, J](j)), v))) {
+            fold.either(m.add, xs, ys, i => m.scale(a(i), finite.concat(u, v)(i)))
+        }
+
 ## Pointwise equal families give the same combination with any coefficients, without function extensionality.
 pub fn combine_congr[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     m: Left[R, s], xs: List[I], c: I -> R, v: I -> m.V, w: I -> m.V, eq: (i: I) -> (v(i) ~= w(i))

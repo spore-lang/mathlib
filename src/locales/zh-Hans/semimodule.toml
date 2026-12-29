@@ -118,6 +118,12 @@ text = "按 `xs` 中的下标将数乘后的向量相加，重复下标按出现
 
 [[entry]]
 kind = "fn"
+name = "semimodule.combine_either"
+based_on = "v1:sha256:6cc519f69bce14243e51997bef7607ded5d3007ae94630dbc53ec64a1d3b25fe"
+text = "以不交并为下标的线性组合等于两侧线性组合之和，先左后右。"
+
+[[entry]]
+kind = "fn"
 name = "semimodule.combine_congr"
 based_on = "v1:sha256:90713253966b20462732a6c0da5686bf4a1671ea2dfcd6a1b94e3c90234c29ae"
 text = "逐项相等的向量族用相同的系数组合，结果相等。无需函数外延性。"

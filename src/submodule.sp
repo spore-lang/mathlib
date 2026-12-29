@@ -64,6 +64,94 @@ pub fn le_inter[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
     x => h => finite.pair(left(x)(h), right(x)(h))
 }
 
+## A decomposition of `x` into members of two submodules, not assumed unique.
+pub type Summands[
+    R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], p: Submodule[R, s, m], q: Submodule[R, s, m], x: m.V
+] {
+    ## The component in `p`.
+    pub field left: m.V;
+    ## The component in `q`.
+    pub field right: m.V;
+    ## Membership of the left component.
+    pub field in_left: p.contains(left);
+    ## Membership of the right component.
+    pub field in_right: q.contains(right);
+    ## Adding the two components recovers the specified vector.
+    pub field total: m.add.join(left, right) ~= x;
+}
+
+## The sum of two submodules. A membership witness supplies both components and their witnesses.
+pub fn sum[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+    p: Submodule[R, s, m], q: Submodule[R, s, m]
+) -> Submodule[R, s, m] {
+    let a = m.add;
+    Submodule[R, s, m] {
+        contains: x => Summands[R, s, m, p, q, x],
+        zero: Summands[R, s, m, p, q, a.unit] {
+            left: a.unit, right: a.unit, in_left: p.zero, in_right: q.zero, total: a.left(a.unit)
+        },
+        add: (x, y, h, k) => Summands[R, s, m, p, q, a.join(x, y)] {
+            left: a.join(h.left, k.left), right: a.join(h.right, k.right),
+            in_left: p.add(h.left, k.left, h.in_left, k.in_left),
+            in_right: q.add(h.right, k.right, h.in_right, k.in_right),
+            total: monoid.interchange(a, m.comm, h.left, k.left, h.right, k.right) >>
+                Id.map(t => a.join(t, a.join(k.left, k.right)), h.total) >> Id.map(t => a.join(x, t), k.total)
+        },
+        scale: (b, x, h) => Summands[R, s, m, p, q, m.scale(b, x)] {
+            left: m.scale(b, h.left), right: m.scale(b, h.right),
+            in_left: p.scale(b, h.left, h.in_left), in_right: q.scale(b, h.right, h.in_right),
+            total: Id.reverse(m.scale_add(b, h.left, h.right)) >> Id.map(t => m.scale(b, t), h.total)
+        }
+    }
+}
+
+## Includes `p` in the sum by taking zero on the right.
+pub fn le_sum_left[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+    p: Submodule[R, s, m], q: Submodule[R, s, m]
+) -> Included(p, sum(p, q)) {
+    x => h => Summands[R, s, m, p, q, x] {
+        left: x, right: m.add.unit, in_left: h, in_right: q.zero, total: m.add.right(x)
+    }
+}
+
+## Includes `q` in the sum by taking zero on the left.
+pub fn le_sum_right[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+    p: Submodule[R, s, m], q: Submodule[R, s, m]
+) -> Included(q, sum(p, q)) {
+    x => h => Summands[R, s, m, p, q, x] {
+        left: m.add.unit, right: x, in_left: p.zero, in_right: h, total: m.add.left(x)
+    }
+}
+
+## Every submodule containing both summands contains their sum.
+pub fn sum_le[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+    p: Submodule[R, s, m], q: Submodule[R, s, m], t: Submodule[R, s, m],
+    left: Included(p, t), right: Included(q, t)
+) -> Included(sum(p, q), t) {
+    x => h => Id.transport(t.contains, h.total, t.add(h.left, h.right, left(h.left)(h.in_left), right(h.right)(h.in_right)))
+}
+
+## Reverses the order of the two summands, keeping the original membership witnesses.
+pub fn swap_sum[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+    p: Submodule[R, s, m], q: Submodule[R, s, m]
+) -> Included(sum(p, q), sum(q, p)) {
+    x => h => Summands[R, s, m, q, p, x] {
+        left: h.right, right: h.left, in_left: h.in_right, in_right: h.in_left,
+        total: m.comm(h.right, h.left) >> h.total
+    }
+}
+
+## Enlarging either submodule preserves both component vectors in a given decomposition.
+pub fn sum_mono[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+    p: Submodule[R, s, m], q: Submodule[R, s, m], a: Submodule[R, s, m], b: Submodule[R, s, m],
+    left: Included(p, a), right: Included(q, b)
+) -> Included(sum(p, q), sum(a, b)) {
+    x => h => Summands[R, s, m, a, b, x] {
+        left: h.left, right: h.right, in_left: left(h.left)(h.in_left),
+        in_right: right(h.right)(h.in_right), total: h.total
+    }
+}
+
 ## A finite linear combination stays inside if each listed vector belongs.
 ## No condition is imposed on indices outside the list.
 pub fn combine[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](

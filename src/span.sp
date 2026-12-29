@@ -48,6 +48,42 @@ pub fn generated[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     }
 }
 
+## Joins two expressions for vectors whose sum is `x`. The families may overlap or have repeated vectors.
+pub fn concat[
+    I: Type@<0>, J: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s],
+    xs: finite.Enumeration[I], ys: finite.Enumeration[J], u: I -> m.V, v: J -> m.V, y: m.V, z: m.V, x: m.V
+](
+    a: Expression[I, R, s, m, xs, u, y], b: Expression[J, R, s, m, ys, v, z], total: m.add.join(y, z) ~= x
+) -> Expression[Either[I, J], R, s, m, finite.either(xs, ys), finite.concat(u, v), x] {
+    let c = finite.concat(a.coeff, b.coeff);
+    Expression[Either[I, J], R, s, m, finite.either(xs, ys), finite.concat(u, v), x] {
+        coeff: c,
+        expands: semimodule.combine_either(m, xs, ys, u, v, c) >>
+            Id.map(t => m.add.join(t, semimodule.combine(m, ys.rows, b.coeff, v)), a.expands) >>
+            Id.map(t => m.add.join(y, t), b.expands) >> total
+    }
+}
+
+## Splits an expression in the concatenated family into a sum of members of the two spans.
+## Each component retains its original coefficients. No equality test on the indices is needed.
+pub fn split[I: Type@<0>, J: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+    m: semimodule.Left[R, s], xs: finite.Enumeration[I], ys: finite.Enumeration[J], u: I -> m.V, v: J -> m.V
+) -> submodule.Included(generated(m, finite.either(xs, ys), finite.concat(u, v)),
+    submodule.sum(generated(m, xs, u), generated(m, ys, v))) {
+        x => h => {
+            let a = (i: I) => h.coeff(finite.left[I, J](i));
+            let b = (j: J) => h.coeff(finite.right[I, J](j));
+            let y = semimodule.combine(m, xs.rows, a, u);
+            let z = semimodule.combine(m, ys.rows, b, v);
+            submodule.Summands[R, s, m, generated(m, xs, u), generated(m, ys, v), x] {
+                left: y, right: z,
+                in_left: Expression[I, R, s, m, xs, u, y] { coeff: a, expands: refl(y) },
+                in_right: Expression[J, R, s, m, ys, v, z] { coeff: b, expands: refl(z) },
+                total: Id.reverse(semimodule.combine_either(m, xs, ys, u, v, h.coeff)) >> h.expands
+            }
+        }
+    }
+
 ## Each generator belongs to the span. Decidable equality is required only on indices.
 pub fn generator[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     m: semimodule.Left[R, s], xs: finite.Enumeration[I], d: equality.Decidable[I], v: I -> m.V, j: I
@@ -162,6 +198,26 @@ pub fn Independent[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
 ) -> Type {
     (a: I -> R, b: I -> R, same: semimodule.combine(m, xs.rows, a, v) ~= semimodule.combine(m, xs.rows, b, v), i: I) ->
         (a(i) ~= b(i))
+}
+
+## Independence of a concatenation implies independence on each side, even without decidable index equality.
+pub fn independent_parts[I: Type@<0>, J: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+    m: semimodule.Left[R, s], xs: finite.Enumeration[I], ys: finite.Enumeration[J], u: I -> m.V, v: J -> m.V,
+    unique: Independent(m, finite.either(xs, ys), finite.concat(u, v))
+) -> finite.Pair[Independent(m, xs, u), Independent(m, ys, v)] {
+    let l = (_: I) => s.add.unit;
+    let r = (_: J) => s.add.unit;
+    let x = semimodule.combine(m, xs.rows, l, u);
+    let y = semimodule.combine(m, ys.rows, r, v);
+    let split = (a: Either[I, J] -> R) => semimodule.combine_either(m, xs, ys, u, v, a);
+    finite.Pair[Independent(m, xs, u), Independent(m, ys, v)] {
+        fst: (a, b, same, i) => unique(finite.concat(a, r), finite.concat(b, r),
+            split(finite.concat(a, r)) >> Id.map(t => m.add.join(t, y), same) >>
+                Id.reverse(split(finite.concat(b, r))), finite.left[I, J](i)),
+        snd: (a, b, same, j) => unique(finite.concat(l, a), finite.concat(l, b),
+            split(finite.concat(l, a)) >> Id.map(t => m.add.join(x, t), same) >>
+                Id.reverse(split(finite.concat(l, b))), finite.right[I, J](j))
+    }
 }
 
 ## A basis gives an expression for each vector by reading its coordinates.
@@ -298,6 +354,17 @@ pub type BasisOf[
     pub field independent: Independent(m, indices, vector);
 }
 
+## An independent family is a basis of its own span. The membership witness already gives the coefficients.
+pub fn generated_basis[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+    m: semimodule.Left[R, s], xs: finite.Enumeration[I], d: equality.Decidable[I], v: I -> m.V,
+    unique: Independent(m, xs, v)
+) -> BasisOf[I, R, s, m, generated(m, xs, v)] {
+    BasisOf[I, R, s, m, generated(m, xs, v)] {
+        indices: xs, equal: d, vector: v, member: i => generator(m, xs, d, v, i),
+        express: (_, h) => h, independent: unique
+    }
+}
+
 ## Treats a basis of the ambient semimodule as a basis of its whole submodule.
 pub fn whole_basis[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
     b: coordinates.Basis[I, R, s, m]
@@ -406,4 +473,15 @@ fn test_preimage() -> Bool {
     let hit = le_image(f, finite.unit, v)(12)(h);
     let image = image_le(f, finite.unit, v)(12)(hit);
     if (hit.input == 4, hit.inside.coeff(()) == 2) { image.coeff(()) == 2 } else { false }
+}
+
+# Equal generators on opposite sides still have separate coefficients.
+fn test_overlapping_spans() -> Bool {
+    let m = semimodule.regular(ring.integers.base);
+    let v = (_: Unit) => 1;
+    let p = generated(m, finite.unit, v);
+    let one = generator(m, finite.unit, equality.unit, v, ());
+    let e = concat(p.scale(-2, 1, one), p.scale(7, 1, one), refl(5));
+    let h = split(m, finite.unit, finite.unit, v, v)(5)(e);
+    if (h.left == -2, h.right == 7, h.in_left.coeff(()) == -2) { h.in_right.coeff(()) == 7 } else { false }
 }

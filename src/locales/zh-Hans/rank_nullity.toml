@@ -16,6 +16,12 @@ text = "将 `p` 内的核的一组基与像的一组基的原像合在一起，�
 
 [[entry]]
 kind = "fn"
+name = "rank_nullity.basis_of_inverses"
+based_on = "v1:sha256:e81a0c240a0a6d7dc06c1f92339dd0ba07c951e04646bc546e2171d2062c73f3"
+text = "对整个源半模，只要源向量具有加法逆元，就能拼接核基与像基的原像。不要求标量构成环，也不要求目标向量有加法逆元。"
+
+[[entry]]
+kind = "fn"
 name = "rank_nullity.basis"
 based_on = "v1:sha256:6705504756f8831b9a8a9fc8460db19385b86e58629850a609233495d7e2a6aa"
 text = "在任意环上，由核与值域的有限基构造源模的基。左侧下标标记核中的向量，右侧下标标记选定的原像。"

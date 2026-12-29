@@ -1,5 +1,6 @@
 import coordinates;
 import dimension;
+import direct_sum;
 import equality;
 import fields;
 import finite;
@@ -273,16 +274,20 @@ fn vertical() -> span.BasisOf[Unit, Int, ring.integers.base, plane, submodule.ke
 }
 
 # The even integers have a basis (2), but its coordinate reader cannot extend to all integers.
-fn evens() -> span.BasisOf[Unit, Int, ring.integers.base, integers, submodule.range(read_first)] {
+fn evens_with(height: Int) -> span.BasisOf[Unit, Int, ring.integers.base, integers, submodule.range(read_first)] {
     let s = ring.integers.base;
     let b = span.image_basis(twice, injective, span.whole_basis(coordinates.regular(s)));
     span.transfer(b, submodule.range(read_first), y => h =>
         submodule.Hit[Int, s, plane, integers, read_first, submodule.whole(plane), y] {
-            input: finite.pair(h.input, 3), inside: (), reaches: h.reaches
+            input: finite.pair(h.input, height), inside: (), reaches: h.reaches
         }, y => h =>
             submodule.Hit[Int, s, integers, integers, twice, submodule.whole(integers), y] {
                 input: h.input.fst, inside: (), reaches: h.reaches
     })
+}
+
+fn evens() -> span.BasisOf[Unit, Int, ring.integers.base, integers, submodule.range(read_first)] {
+    evens_with(3)
 }
 
 fn check_lift(b: coordinates.Basis[Either[Unit, Unit], Int, ring.integers.base, plane]) -> Bool {
@@ -344,7 +349,7 @@ pub fn test_restricted_basis() -> Bool {
     let b = rank_nullity.restricted_basis(ring.integers, integers, integers, twice, p, trivial_kernel(p), image);
     let h = submodule.hit(read_first, submodule.whole(plane), finite.pair(-3, 4), ());
     let i = finite.right[Empty, Unit](());
-    if (image.vector(()) == 4, b.vector(i) == 2) { b.express(-6, h).coeff(i) == -3 } else { false }
+    if (image.vector(()) == 4, b.vector(i) == 2, b.member(i).input.snd == 3) { b.express(-6, h).coeff(i) == -3 } else { false }
 }
 
 # For a basis moved into an image, recover the input chosen by the inclusion, not just its image.
@@ -390,4 +395,44 @@ pub fn test_complementary_projections() -> Bool {
     let y = h.apply(x);
     let z = k.apply(x);
     if (y.fst == -2, y.snd == -6, z.fst == 0, z.snd == 11) { k.apply(y).snd == 0 } else { false }
+}
+
+# A direct sum need not be the ambient plane: the first coordinate here must be even.
+pub fn test_even_strip() -> Bool {
+    let r = ring.integers;
+    let axis = linear_map.pair(id_map, linear_map.zero(integers, integers));
+    let line = submodule.range(read_first);
+    let p = submodule.image(axis, line);
+    let q = submodule.kernel(read_first);
+    let a = span.image_basis(axis, (x, y, h) => Id.map(v => v.fst, h), evens());
+    let unique = direct_sum.of_disjoint(r, plane, p, q, (x: finite.Pair[Int, Int]) => h =>
+        finite.pair_equal(x, plane.add.unit, injective(x.fst, 0, h.snd),
+            Id.map(v => v.snd, Id.reverse(h.fst.reaches))));
+    let b = direct_sum.sum_basis(a, vertical(), unique);
+    let u = finite.pair(-6, 0);
+    let v = finite.pair(0, 5);
+    let left = submodule.hit(axis, line, -6, submodule.hit(read_first, submodule.whole(plane), finite.pair(-3, 9), ()));
+    let h = submodule.sum(p, q).add(u, v, submodule.le_sum_left(p, q)(u)(left),
+        submodule.le_sum_right(p, q)(v)(refl(0)));
+    let e = b.express(finite.pair(-6, 5), h);
+    if e.coeff(finite.left[Unit, Unit](())) == -3 { e.coeff(finite.right[Unit, Unit](())) == 5 } else { false }
+}
+
+pub fn test_image_split() -> Bool {
+    let c = evens();
+    let d = direct_sum.of_image_basis(read_first, c, semimodule.negatives(ring.integers, plane));
+    let x = finite.pair(-2, 5);
+    let a = d.split(x);
+    let b = projection.preimages_basis(read_first, submodule.whole(plane), c);
+    let e = b.express(a.right, a.in_right);
+    if (a.left.snd == 11, e.coeff(()) == -2, b.vector(()).snd == 3) { direct_sum.project(d).apply(x).snd == -6 } else { false }
+}
+
+pub fn test_split_basis() -> Bool {
+    let g = semimodule.negatives(ring.integers, plane);
+    let d = rank_nullity.basis_of_inverses(read_first, vertical(), evens_with(-2), g).dual;
+    let x = finite.pair(-2, 5);
+    let u = d.coord(finite.left[Unit, Unit](())).apply(x);
+    let v = d.coord(finite.right[Unit, Unit](())).apply(x);
+    if u == 1 { v == -2 } else { false }
 }

@@ -1,6 +1,7 @@
 @doc.module("Size bounds for independent families, matrix factorizations and finite bases over nontrivial commutative rings.")
 
 import coordinates;
+import direct_sum;
 import dual_number;
 import elimination;
 import equality;
@@ -358,6 +359,18 @@ pub fn submodule_size_eq[I: Type@<0>, J: Type@<0>, R: Type@<0>](
     measure.antisymm(finite.size(b.indices.rows), finite.size(c.indices.rows),
         submodule_le(r, comm, distinct, m, p, p, b, c, _ => h => h),
         submodule_le(r, comm, distinct, m, p, p, c, b, _ => h => h))
+}
+
+## For a direct sum, the basis lengths add. The sum need not be the whole module.
+## Only the comparison with another basis requires nontrivial commutative scalars.
+pub fn direct_sum_size[I: Type@<0>, J: Type@<0>, K: Type@<0>, R: Type@<0>](
+    r: ring.Ring[R], comm: monoid.Commutative(r.base.mul), distinct: (r.base.mul.unit ~= r.base.add.unit) -> Empty,
+    m: semimodule.Left[R, r.base], p: submodule.Submodule[R, r.base, m], q: submodule.Submodule[R, r.base, m],
+    b: span.BasisOf[I, R, r.base, m, p], c: span.BasisOf[J, R, r.base, m, q], unique: direct_sum.Direct(p, q),
+    total: span.BasisOf[K, R, r.base, m, submodule.sum(p, q)]
+) -> (finite.size(c.indices.rows) + finite.size(b.indices.rows) ~= finite.size(total.indices.rows)) {
+    Id.reverse(finite.either_size(b.indices, c.indices)) >>
+        submodule_size_eq(r, comm, distinct, m, submodule.sum(p, q), direct_sum.sum_basis(b, c, unique), total)
 }
 
 ## A list spanning the vectors of `d` has at least as many positions as this dual family.
