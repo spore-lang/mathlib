@@ -75,6 +75,14 @@ hooks = [
     pass_filenames = false,
   },
   {
+    id = "mathlib-docs",
+    name = "Check English and Simplified Chinese API docs",
+    entry = "mise exec -- spore doc --stdlib src --check --strict -l zh-Hans",
+    language = "system",
+    files = '^(src/.*\.(sp|toml)|mise\.toml|mise\.lock|prek\.toml)$',
+    pass_filenames = false,
+  },
+  {
     id = "lychee",
     name = "Local documentation links",
     entry = "mise exec -- lychee --offline --scheme file --no-progress",

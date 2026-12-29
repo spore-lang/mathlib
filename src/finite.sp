@@ -1,49 +1,100 @@
-# 每个能且只能认出 j 的测试，在清单中恰好成功一次。
+@doc.module("Finite enumerations, membership witnesses, and natural-number sums over lists.")
+
 infixr:30 ">>" = Id.compose;
 
+## An ordered pair whose components may have different types.
 pub type Pair[A: Type@<0>, B: Type@<0>] {
+    ## The first component.
     pub field fst: A;
+    ## The second component.
     pub field snd: B;
 }
 
-pub fn pair[A: Type@<0>, B: Type@<0>](x: A, y: B) -> Pair[A, B] {
+## Constructs the pair with first component `x` and second component `y`.
+pub open fn pair[A: Type@<0>, B: Type@<0>](x: A, y: B) -> Pair[A, B] {
     Pair[A, B] { fst: x, snd: y }
 }
 
+## Proves two pairs equal from equalities of their corresponding components.
 pub fn pair_equal[A: Type@<0>, B: Type@<0>](
     x: Pair[A, B], y: Pair[A, B], first: x.fst ~= y.fst, second: x.snd ~= y.snd
 ) -> (x ~= y) {
     Id.map(a => pair(a, x.snd), first) >> Id.map(b => pair(y.fst, b), second)
 }
 
+## A bijection between `A` and `B`, with explicit maps and proofs of both round trips.
 pub type Iso[A: Type@<0>, B: Type@<0>] {
+    ## Maps a value from `A` to `B`.
     pub field pack: A -> B;
+    ## Maps a value from `B` back to `A`.
     pub field open: B -> A;
+    ## Opening a packed value recovers the original input in `A`.
     pub field restore: (a: A) -> (open(pack(a)) ~= a);
+    ## Packing an opened value recovers the original input in `B`.
     pub field total: (b: B) -> (pack(open(b)) ~= b);
 }
 
+## The isomorphism that leaves each value unchanged in both directions.
+pub fn identity[A: Type@<0>]() -> Iso[A, A] {
+    Iso[A, A] { pack: x => x, open: x => x, restore: x => refl(x), total: x => refl(x) }
+}
+
+## Reverses an isomorphism by exchanging its two maps and their round-trip proofs.
+pub fn inverse[A: Type@<0>, B: Type@<0>](e: Iso[A, B]) -> Iso[B, A] {
+    Iso[B, A] { pack: e.open, open: e.pack, restore: e.total, total: e.restore }
+}
+
+## Applies `f` first and `g` second. The inverse applies their inverses in reverse order.
+pub fn compose[A: Type@<0>, B: Type@<0>, C: Type@<0>](g: Iso[B, C], f: Iso[A, B]) -> Iso[A, C] {
+    Iso[A, C] {
+        pack: x => g.pack(f.pack(x)),
+        open: z => f.open(g.open(z)),
+        restore: x => Id.map(f.open, g.restore(f.pack(x))) >> f.restore(x),
+        total: z => Id.map(g.pack, f.total(g.open(z))) >> g.total(z)
+    }
+}
+
+## Exchanges the components of a pair. Swapping again is the inverse.
+pub fn swap[A: Type@<0>, B: Type@<0>]() -> Iso[Pair[A, B], Pair[B, A]] {
+    Iso[Pair[A, B], Pair[B, A]] {
+        pack: p => pair(p.snd, p.fst), open: p => pair(p.snd, p.fst),
+        restore: p => refl(p), total: p => refl(p)
+    }
+}
+
+## The natural number zero, used for empty counts and sums.
 pub open static zero: Nat = Nat.Zero {};
+
+## Returns the successor of `n`.
 pub open fn next(n: Nat) -> Nat { Nat.Succ { previous: n } }
+
+## The natural number one, used to express a unique match.
 pub open static one = next(zero);
 
+## Counts the occurrences in `xs` that satisfy `p`. Repeated matches count separately.
 pub open fn count[A: Type@<0>](xs: List[A], p: A -> Bool) -> Nat {
     List.induct[A](_ => Nat, zero, (x, _, n) => if p(x) { next(n) } else { n }, xs)
 }
 
+## Every test that singles out a value must succeed exactly once on this list.
+## No equality test is required. If one is available, see `reindex.enumerate`.
 pub type Enumeration[A: Type@<0>] {
+    ## The entries in enumeration order.
     pub field rows: List[A];
+    ## If `p` accepts `j` and every accepted value equals `j`, then exactly one list entry passes.
     pub field once: (
         j: A, p: A -> Bool, hit: p(j) ~= true, only: (i: A) -> (p(i) ~= true) -> (i ~= j)
     ) -> (count(rows, p) ~= one);
 }
 
+## Enumerates `Empty` with the empty list.
 pub static empty = Enumeration[Empty] {
     rows: [],
     once: (j, _, _, _) => match j {}
 };
 
-pub static unit = Enumeration[Unit] {
+## Enumerates `Unit` by listing `()` once.
+pub open static unit = Enumeration[Unit] {
     rows: [()],
     once: (j, p, hit, _) => {
         let same = Unit.induct(x => () ~= x, refl(()), j);
@@ -62,6 +113,7 @@ fn off(p: Bool, impossible: (p ~= true) -> (false ~= true)) -> (p ~= false) {
     }
 }
 
+## Enumerates the Boolean values in the order `[false, true]`.
 pub static bits = Enumeration[Bool] {
     rows: [false, true],
     once: (j, p, hit, only) => {
@@ -82,7 +134,8 @@ pub static bits = Enumeration[Bool] {
     }
 };
 
-pub fn image[A: Type@<0>, B: Type@<0>](xs: List[A], f: A -> B) -> List[B] {
+## Applies `f` to each list entry in order. Equal images are not merged.
+pub open fn image[A: Type@<0>, B: Type@<0>](xs: List[A], f: A -> B) -> List[B] {
     List.induct[A](_ => List[B], [], (x, _, tail) => List[B].Item { value: f(x), rest: tail }, xs)
 }
 
@@ -93,8 +146,9 @@ fn count_image[A: Type@<0>, B: Type@<0>](
         (x, _, ih) => Id.map(n => if p(f(x)) { next(n) } else { n }, ih), xs)
 }
 
-# 把 B 的清单沿同构搬回 A。只用 open 会得到清单，两个往返定律才保证它正确。
-pub fn pull[A: Type@<0>, B: Type@<0>](e: Iso[A, B], ys: Enumeration[B]) -> Enumeration[A] {
+## Applies `e.open` to each entry of an enumeration of `B` to enumerate `A` in the same order.
+## Both inverse laws ensure that each identifying test still succeeds exactly once.
+pub open fn pull[A: Type@<0>, B: Type@<0>](e: Iso[A, B], ys: Enumeration[B]) -> Enumeration[A] {
     Enumeration[A] {
         rows: image(ys.rows, e.open),
         once: (j, p, hit, only) => {
@@ -108,10 +162,12 @@ pub fn pull[A: Type@<0>, B: Type@<0>](e: Iso[A, B], ys: Enumeration[B]) -> Enume
 }
 
 # Nat.plus 对右参数递归。把当前项放在右边，便能直接化简“加零”和“加一”。
+## Sums the natural-number weights `f(x)` over all occurrences of `x` in the list. The empty sum is zero.
 pub open fn sum[A: Type@<0>](xs: List[A], f: A -> Nat) -> Nat {
     List.induct[A](_ => Nat, zero, (x, _, tail) => tail + f(x), xs)
 }
 
+## Pointwise equal weights have equal sums over the same list.
 pub fn same_sum[A: Type@<0>](
     xs: List[A], f: A -> Nat, g: A -> Nat, same: (x: A) -> (f(x) ~= g(x))
 ) -> (sum(xs, f) ~= sum(xs, g)) {
@@ -124,9 +180,19 @@ fn add_bit(n: Nat, b: Bool) -> (n + indicator(b) ~= (if b { next(n) } else { n }
     match b { Bool.True {} => refl(next(n)), Bool.False {} => refl(n) }
 }
 
+## Summing one for a match and zero for a miss gives the number of matches.
 pub fn sum_indicator[A: Type@<0>](xs: List[A], p: A -> Bool) -> (sum(xs, x => indicator(p(x))) ~= count(xs, p)) {
     List.induct[A](ys => sum(ys, x => indicator(p(x))) ~= count(ys, p), refl(zero),
         (x, tail, ih) => Id.map(n => n + indicator(p(x)), ih) >> add_bit(count(tail, p), p(x)), xs)
+}
+
+## Tests that agree on every input give the same count on the list.
+pub fn same_count[A: Type@<0>](
+    xs: List[A], p: A -> Bool, q: A -> Bool, same: (x: A) -> (p(x) ~= q(x))
+) -> (count(xs, p) ~= count(xs, q)) {
+    Id.reverse(sum_indicator(xs, p)) >>
+        same_sum(xs, x => indicator(p(x)), x => indicator(q(x)), x => Id.map(indicator, same(x))) >>
+        sum_indicator(xs, q)
 }
 
 fn take(b: Bool, n: Nat) -> Nat { if b { next(n) } else { n } }
@@ -187,6 +253,7 @@ fn row_count[A: Type@<0>, B: Type@<0>](
     }
 }
 
+## Enumerates all ordered pairs, traversing `ys` once for each entry of `xs`.
 pub fn product[A: Type@<0>, B: Type@<0>](
     xs: Enumeration[A], ys: Enumeration[B]
 ) -> Enumeration[Pair[A, B]] {
@@ -204,14 +271,17 @@ pub fn product[A: Type@<0>, B: Type@<0>](
     }
 }
 
+## Counts all entries of a list, including duplicates.
 pub open fn size[A: Type@<0>](xs: List[A]) -> Nat { count(xs, _ => true) }
 
+## Pulling an enumeration back along an isomorphism preserves its length.
 pub fn pull_size[A: Type@<0>, B: Type@<0>](
     e: Iso[A, B], ys: Enumeration[B]
 ) -> (size(pull(e, ys).rows) ~= size(ys.rows)) {
     count_image(ys.rows, e.open, _ => true)
 }
 
+## Sums weights on a mapped list by applying the map inside the weight function instead.
 pub fn sum_image[A: Type@<0>, B: Type@<0>](
     xs: List[A], f: A -> B, weight: B -> Nat
 ) -> (sum(image(xs, f), weight) ~= sum(xs, x => weight(f(x)))) {
@@ -219,35 +289,44 @@ pub fn sum_image[A: Type@<0>, B: Type@<0>](
         (x, _, ih) => Id.map(n => n + weight(f(x)), ih), xs)
 }
 
+## Rewrites a sum over the pulled-back enumeration as a sum over the original one using `e.open`.
 pub fn sum_pull[A: Type@<0>, B: Type@<0>](
     e: Iso[A, B], ys: Enumeration[B], weight: A -> Nat
 ) -> (sum(pull(e, ys).rows, weight) ~= sum(ys.rows, y => weight(e.open(y)))) {
     sum_image(ys.rows, e.open, weight)
 }
 
+## A constant weight `n` contributes `n * size(xs)` over the whole list.
 pub fn constant_sum[A: Type@<0>](xs: List[A], n: Nat) -> (sum(xs, _ => n) ~= n * size(xs)) {
     List.induct[A](ys => sum(ys, _ => n) ~= n * size(ys), refl(zero),
         (_, _, ih) => Id.map(k => k + n, ih), xs)
 }
 
+## The product enumeration has `size(ys.rows) * size(xs.rows)` entries, even if one list is empty.
 pub fn product_size[A: Type@<0>, B: Type@<0>](
     xs: Enumeration[A], ys: Enumeration[B]
 ) -> (size(product(xs, ys).rows) ~= size(ys.rows) * size(xs.rows)) {
     count_pairs(xs.rows, ys.rows, _ => true) >> constant_sum(xs.rows, size(ys.rows))
 }
 
-# 用前后两段定位一次出现，不需要可判定相等，也不假设元素只出现一次。
+## Locates one occurrence of `item` in `xs` by its prefix and suffix.
+## This needs neither decidable equality nor a proof that the occurrence is unique.
 pub type Member[A: Type@<0>, xs: List[A], item: A] {
+    ## The prefix before the chosen occurrence.
     pub field before: List[A];
+    ## The suffix after the chosen occurrence.
     pub field after: List[A];
+    ## Reconstructs the original list from the prefix, the chosen entry, and the suffix.
     pub field split: xs ~= List.append(before, List[A].Item { value: item, rest: after });
 }
 
+## Witnesses membership of the head of a nonempty list.
 pub fn here[A: Type@<0>](x: A, tail: List[A]) -> Member[A, List[A].Item { value: x, rest: tail }, x] {
     let xs = List[A].Item { value: x, rest: tail };
     Member[A, xs, x] { before: [], after: tail, split: refl(xs) }
 }
 
+## Preserves a membership witness when a new entry is prepended to the list.
 pub fn later[A: Type@<0>, tail: List[A], x: A](
     y: A, h: Member[A, tail, x]
 ) -> Member[A, List[A].Item { value: y, rest: tail }, x] {
@@ -275,6 +354,13 @@ fn test_count_product() -> Bool {
 fn test_image_preserves_multiplicity() -> Bool {
     let xs = image(bits.rows, _ => one);
     sum(xs, n => n) == next(one)
+}
+
+fn test_compose_inverse() -> Bool {
+    let e = swap[Bool, Unit]();
+    let round = compose(inverse(e), e);
+    let x = pair(true, ());
+    if e.pack(x).snd { round.open(x).fst } else { false }
 }
 
 fn test_pull_swaps_labels() -> Bool {

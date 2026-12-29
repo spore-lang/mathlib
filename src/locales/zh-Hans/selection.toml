@@ -1,0 +1,81 @@
+format = 1
+language = "zh-Hans"
+module = "selection"
+
+[[entry]]
+kind = "module"
+name = "selection"
+based_on = "v1:sha256:f1ee883eb9d2b0654f1f40dd3253c2d16b7ce3639a1c8de45cb614b7f7d69a28"
+text = "按布尔条件依次累加，并从结果中读回单个系数。"
+
+[[entry]]
+kind = "type"
+name = "selection.Scalars"
+based_on = "v1:sha256:f0bb408fe8b75142eddbbdbcf49083c40967005e16e89247b23e963ff3f62d4f"
+text = "带右单位元的运算。只有 `read_back` 用到右单位律，不要求结合律或交换律。"
+
+[[entry]]
+kind = "field"
+name = "selection.Scalars.K"
+based_on = "v1:sha256:02630bfa9bcae345613b91cce35d54f05c6a450e859537032f0535cc2e6ab6d4"
+text = "系数和累加结果所属的类型。"
+
+[[entry]]
+kind = "field"
+name = "selection.Scalars.zero"
+based_on = "v1:sha256:314c122ce921e7e22c6d65cbf1b1dd973a20d9f4e2dc33d4063ad9c88a6afafb"
+text = "没有选中任何项时的结果。"
+
+[[entry]]
+kind = "field"
+name = "selection.Scalars.add"
+based_on = "v1:sha256:e06f19302f8f48417f5d974c889cc8bfbca7dff012488a9c729eed5245aca6e4"
+text = "将当前系数放在左侧、其余项的累加结果放在右侧进行合并。"
+
+[[entry]]
+kind = "field"
+name = "selection.Scalars.right_zero"
+based_on = "v1:sha256:862684a800a4e78d69d2d530c5d7fe01c335e6cbf3a4b0bbdd48be22004cfb11"
+text = "系数与右侧的 `zero` 合并后仍是原系数。"
+
+[[entry]]
+kind = "fn"
+name = "selection.from_monoid"
+based_on = "v1:sha256:f4ff8b8edefc3425b644b61192347bebef60cffe9c6d28a760fd2517f5dcac9d"
+text = "取出幺半群的运算、单位元和右单位律，供 `mix` 使用。"
+
+[[entry]]
+kind = "static"
+name = "selection.numbers"
+based_on = "v1:sha256:edd1c6333b1e6b65e2019bc0d352507371498857c55ccf76026f8880612c85eb"
+text = "以零为初值，用加法累加自然数。"
+
+[[entry]]
+kind = "fn"
+name = "selection.copies"
+based_on = "v1:sha256:34d9ba33814d1c74f3014d7b82a2c9b9c5afcc3e49ebdc3d3a8c7ebc3abd73cf"
+text = "将 `x` 重复 `n` 次，向右结合，末尾接 `k.zero`。"
+
+[[entry]]
+kind = "fn"
+name = "selection.mix"
+based_on = "v1:sha256:eb9371749d7a45f925a9b7525cd35e2cb63f9788f99a31320af7cab375776283"
+text = "按列表顺序累加满足 `lit(x)` 的每一项对应的 `v(x)`，重复出现就重复计入。"
+
+[[entry]]
+kind = "fn"
+name = "selection.same_mix"
+based_on = "v1:sha256:6ebb7dc8368df828cd0f4a64bef4839c5d7f3ea3e1fc8055646a3308e988e147"
+text = "在同一列表上，逐点相等的筛选条件得到相同的累加结果。"
+
+[[entry]]
+kind = "fn"
+name = "selection.read_count"
+based_on = "v1:sha256:84d424e4c9c606d01be53d3c3c12eb95da913dd550f5865a9c974dbd6876077c"
+text = "若只有 `j` 可能命中，则每次命中贡献一份 `v(j)`。允许零次或多次命中。"
+
+[[entry]]
+kind = "fn"
+name = "selection.read_back"
+based_on = "v1:sha256:8adec753242e14951a76a92615f672ba0ceacc634d621b3489f75a0f7ee745cb"
+text = "若恰好命中一次，且命中的下标只能是 `j`，则累加结果就是 `v(j)`。"
