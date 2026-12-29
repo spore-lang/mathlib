@@ -5,6 +5,7 @@ import fold;
 import halving;
 import int_add;
 import integer;
+import matrices;
 import matrix;
 import measure;
 import monoid;
@@ -114,9 +115,12 @@ fn test_relabel() -> Bool {
 }
 
 fn main() -> Bool {
-    if (test_row_norm(), test_low_bit(), test_halved_dot(), test_parity_sum(), test_relabel()) {
-        if (algebra.test_signs(), algebra.test_casts(), operators.test_shear(), operators.test_from_columns()) {
-            operators.test_binary_plane()
-        } else { false }
-    } else { false }
+    # Nested conditions cause alpha.2 to normalize entire matrix computations during type checking.
+    let results = [
+        test_row_norm(), test_low_bit(), test_halved_dot(), test_parity_sum(), test_relabel(),
+        algebra.test_signs(), algebra.test_casts(), operators.test_shear(), operators.test_from_columns(),
+        operators.test_binary_plane(), matrices.test_composition_order(), matrices.test_basis_change(),
+        matrices.test_cube_trace(), matrices.test_trace(), matrices.test_characteristic_two()
+    ];
+    List.fold_right[Bool, Bool]((ok, rest) => if ok { rest } else { false }, true, results)
 }

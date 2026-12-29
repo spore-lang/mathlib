@@ -53,6 +53,8 @@ fn test_row_norm() -> Bool {
 | [submodule](src/submodule.sp) | 子半模、核、带原像见证的像 | `image_le`、`le_preimage`、`range_le_kernel`、`injective_of_kernel` |
 | [coordinates](src/coordinates.sp) | 对偶族、有限基、按基向量的像延拓线性映射 | `recover`、`independent`、`extend_at`、`extend_unique`、`ext` |
 | [bilinear](src/bilinear.sp) | 双线性映射、二元点积、二阶行列式 | `fix_left`、`fix_right` 给出线性映射；`alternate_self` 证明交替映射在对角线上为零 |
+| [matmul](src/matmul.sp) | 半环上矩形矩阵的加法、乘法、行向量右乘和迹 | `assoc`、`identity_mul`、`mul_identity`、`map_mul`、`trace_mul` |
+| [representation](src/representation.sp) | 线性映射的矩阵表示、从矩阵重建映射、换基 | `matrix_realize`、`realize_matrix`、`compose`、`change_inverse`、`trace_eq`、`size_eq` |
 | [vector](src/vector.sp) | 整数点积 | `parity` 给出点积最低位，`halve` 处理一侧系数全偶的情形 |
 | [matrix](src/matrix.sp) | 矩形整数矩阵的列平方和、总平方和及零列数 | `column_bound` 限制非零列数，`one_per_column` 计算每列恰有一个 1 的指示矩阵平方和 |
 
@@ -125,6 +127,35 @@ fn test_from_columns() -> Bool {
 [独立应用](tests/consumer/src/operators.sp)将同一个剪切映射写成投影与乘法的组合。`shear_from_columns` 证明两种写法对任意半环、任意参数和输入都一致；在不要求交换律的半环中，第二个坐标在**右侧**乘参数。`shear_kernel` 证明核只有零向量，`shear_injective` 在环上用核判据推出单射。
 
 同一应用还对照上面的 Algebra 示例，检查线性映射复合、算子相减、双线性展开和剪切矩阵的二阶行列式。这里没有假设所有半模都有基，也没有定义一般维数或任意阶行列式。
+
+## 换一组基，矩阵里的哪些数会变？
+
+沿用上面的剪切，把平面的基换成 (1, 0) 和 (3, 1)。同一个向量 (2, −3) 在新基下的坐标是 (11, −3)，因为 11 × (1, 0) − 3 × (3, 1) = (2, −3)。
+
+`representation.matrix` 把每个源基向量的像写成**一行**，输入坐标从左边乘矩阵。上面的剪切矩阵因此是两行 (1, 0)、(3, 1)。即使标量乘法不交换，先做 `f` 再做 `g`，也能按这个顺序把两个矩阵相乘。换基只是在两组坐标下表示恒等映射。
+
+再看映射 (x, y) ↦ (2x, x)。在标准基下，两个基向量的像是 (2, 1) 和 (0, 0)。在新基下，第一个像的坐标是 (−1, 1)，第二个像 (6, 3) 的坐标是 (−3, 3)。对角元从 2、0 变成 −1、3，和却同为 2。这个和叫作**迹**。
+
+为什么迹不变？如果矩形矩阵 A 和 B 正反都能相乘，A·B 和 B·A 的迹就分别是所有 Aᵢⱼ Bⱼᵢ 和 Bⱼᵢ Aᵢⱼ 的和。只要每对相乘的元素能交换，这两个和就相等，哪怕两个方阵大小不同：
+
+```spore
+import finite;
+import matmul;
+import ring;
+
+fn test_rectangular_trace() -> Bool {
+    let s = ring.integers.base;
+    let a = (_: Unit, j: Bool) => if j { -3 } else { 2 };
+    let b = (i: Bool, _: Unit) => if i { 5 } else { -4 };
+    let small = matmul.mul(s, finite.bits.rows, a, b);
+    let large = matmul.mul(s, finite.unit.rows, b, a);
+    if small((), ()) == -23 { matmul.trace(s, finite.bits.rows, large) == -23 } else { false }
+}
+```
+
+让 A 把旧坐标换成新坐标，让 B 接受新坐标，做完线性映射后输出旧坐标。A·B 和 B·A 就分别是同一映射在旧基和新基下的矩阵。`representation.trace_eq` 用这个办法证明了交换半环上的换基不变性，不必先假设两组基一样大。
+
+对恒等映射，迹是把每个基向量贡献的一相加。[独立应用](tests/consumer/src/matrices.sp)中的 `plane_size` 因而能证明整数平面的任意有限基都恰有两个向量。这里用到了自然数到整数的映射是单射。在二元域中，二和零的像相同：`test_characteristic_two` 检查二维平面的恒等映射的迹是零。此时单靠迹不能确定基的大小。
 
 ## 什么时候能换顺序？
 

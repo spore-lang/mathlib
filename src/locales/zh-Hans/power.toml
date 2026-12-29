@@ -52,6 +52,12 @@ text = "与 `y` 可交换的元素，也与 `y` 的任意自然数次幂可交�
 
 [[entry]]
 kind = "fn"
+name = "power.constant_product"
+based_on = "v1:sha256:aeff7aea6a0522423daf140984ea7c786e55777cbd86a660ee4ebfe0d9df57a8"
+text = "对清单的每一项都乘同一个元素，结果是该元素的清单长度次幂。元素与它自身的各次幂总能交换，不要求整个幺半群可交换。"
+
+[[entry]]
+kind = "fn"
 name = "power.product"
 based_on = "v1:sha256:3c54e1b82ffd814fe0338ab9bf55db973345aded165bf77cb5c5146854eb73a8"
 text = "只要两个因子彼此可交换，就能将乘积的幂拆成幂的乘积，不要求整个幺半群可交换。"

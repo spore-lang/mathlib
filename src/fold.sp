@@ -100,9 +100,10 @@ pub fn pointwise[A: Type@<0>, M: Type@<0>](
             Id.map(t => m.join(m.join(f(x), g(x)), t), ih), xs)
 }
 
-# alpha.2 会把两层 product 的回调混为递归。fold_right 展开后与 product 相同。
+# Keep this induction separate from product and List.append's fold_right.
+# On alpha.2 their callbacks can otherwise form a false cycle through finite.product.
 fn inner[A: Type@<0>, M: Type@<0>](m: monoid.Monoid[M], xs: List[A], f: A -> M) -> M {
-    List.fold_right[A, M]((x, rest) => m.join(f(x), rest), m.unit, xs)
+    List.induct[A](_ => M, m.unit, (x, _, rest) => m.join(f(x), rest), xs)
 }
 
 ## Takes each row product over `ys`, then combines the rows in `xs` order.
@@ -133,7 +134,10 @@ pub fn rows[A: Type@<0>, B: Type@<0>, M: Type@<0>](
     m: monoid.Monoid[M], xs: List[A], ys: List[B], f: (A, B) -> M, g: A -> M,
     same: (x: A) -> (product(m, ys, y => f(x, y)) ~= g(x))
 ) -> (rectangle(m, xs, ys, f) ~= product(m, xs, g)) {
-    congr(m, xs, x => inner(m, ys, y => f(x, y)), g, same)
+    # A row proof can itself use congr. Calling it again here creates a false cycle on alpha.2.
+    List.induct[A](zs => rectangle(m, zs, ys, f) ~= product(m, zs, g), refl(m.unit),
+        (x, tail, ih) => Id.map(t => m.join(inner(m, ys, y => f(x, y)), t), ih) >>
+            Id.map(v => m.join(v, product(m, tail, g)), same(x)), xs)
 }
 
 fn skip[M: Type@<0>](m: monoid.Monoid[M], hit: Bool, x: M, t: M) -> (

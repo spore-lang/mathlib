@@ -2,6 +2,7 @@
 
 import equality;
 import finite;
+import fold;
 import int_add;
 import monoid;
 
@@ -60,6 +61,16 @@ pub fn commute[A: Type@<0>](
             Id.reverse(m.assoc(x, p, y)) >> Id.map(t => m.join(t, y), ih) >>
                 m.assoc(p, x, y) >> Id.map(t => m.join(p, t), swap) >> Id.reverse(m.assoc(p, y, x))
         }, n)
+}
+
+## Multiplying a fixed element once per list entry raises it to the length of the list.
+## The monoid need not be commutative, since the element commutes with its own powers.
+pub fn constant_product[I: Type@<0>, A: Type@<0>](m: monoid.Monoid[A], xs: List[I], x: A) -> (
+    fold.product(m, xs, _ => x) ~= pow(m, x, finite.size(xs))
+) {
+    List.induct[I](ys => fold.product(m, ys, _ => x) ~= pow(m, x, finite.size(ys)), refl(m.unit),
+        (_, tail, ih) => Id.map(t => m.join(x, t), ih) >>
+            commute(m, x, x, refl(m.join(x, x)), finite.size(tail)), xs)
 }
 
 ## Splits a power of a product when the two factors commute, even in a noncommutative monoid.

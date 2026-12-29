@@ -97,11 +97,19 @@ pub fn plane[R: Type@<0>](s: semiring.Semiring[R]) -> Left[R, s] {
     product(regular(s), regular(s))
 }
 
+## A Boolean indicator acts by keeping a vector on a hit and returning zero on a miss.
+pub fn indicator_scale[R: Type@<0>, s: semiring.Semiring[R]](m: Left[R, s], hit: Bool, v: m.V) -> (
+    m.scale(if hit { s.mul.unit } else { s.add.unit }, v) ~= (if hit { v } else { m.add.unit })
+) {
+    match hit { Bool.True {} => m.one(v), Bool.False {} => m.zero_scale(v) }
+}
+
 ## Adds the scaled vectors for the indices in `xs`, counting repetitions. The empty combination is zero.
 pub fn combine[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
     m: Left[R, s], xs: List[I], coeff: I -> R, v: I -> m.V
 ) -> m.V {
-    fold.product(m.add, xs, i => m.scale(coeff(i), v(i)))
+    # A combination can be a summand in linear_map.sum. Keep its induction separate on alpha.2.
+    List.induct[I](_ => m.V, m.add.unit, (i, _, t) => m.add.join(m.scale(coeff(i), v(i)), t), xs)
 }
 
 ## Adding coefficient functions adds their linear combinations of the same family.

@@ -106,6 +106,12 @@ text = "`s` 上的坐标平面：由两个标量组成的有序对，向量运�
 
 [[entry]]
 kind = "fn"
+name = "semimodule.indicator_scale"
+based_on = "v1:sha256:ef0fe3cec1cfd3027deca9be8ebdbde9f9cac5faf39b4c16bf4b17a36a4f1b88"
+text = "用布尔指示值数乘向量，条件满足时保留向量，否则得到零向量。"
+
+[[entry]]
+kind = "fn"
 name = "semimodule.combine"
 based_on = "v1:sha256:b6bf43ca13468355999e2e9adf2169c291865e92d7850ec150a850061bc201a8"
 text = "按 `xs` 中的下标将数乘后的向量相加，重复下标按出现次数计入，空组合为零向量。"
