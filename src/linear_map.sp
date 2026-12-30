@@ -232,6 +232,85 @@ pub open fn pair[
     }
 }
 
+## Embeds `x` as `(x, 0)` on the first coordinate axis.
+pub open fn inl[R: Type@<0>, s: semiring.Semiring[R]](
+    m: semimodule.Left[R, s], n: semimodule.Left[R, s]
+) -> Map[R, s, m, semimodule.product(m, n)] {
+    pair(identity(m), zero(m, n))
+}
+
+## Embeds `y` as `(0, y)` on the second coordinate axis.
+pub open fn inr[R: Type@<0>, s: semiring.Semiring[R]](
+    m: semimodule.Left[R, s], n: semimodule.Left[R, s]
+) -> Map[R, s, n, semimodule.product(m, n)] {
+    pair(zero(n, m), identity(n))
+}
+
+## Every pair is the sum of its two axis components, even without additive cancellation.
+pub fn inl_add_inr[R: Type@<0>, s: semiring.Semiring[R]](
+    m: semimodule.Left[R, s], n: semimodule.Left[R, s], x: finite.Pair[m.V, n.V]
+) -> (semimodule.product(m, n).add.join(inl(m, n).apply(x.fst), inr(m, n).apply(x.snd)) ~= x) {
+    let t = semimodule.product(m, n);
+    finite.pair_equal(t.add.join(inl(m, n).apply(x.fst), inr(m, n).apply(x.snd)), x,
+        m.add.right(x.fst), n.add.left(x.snd))
+}
+
+## Combines maps to the same target by sending `(x, y)` to `f(x) + g(y)`.
+pub open fn copair[
+    R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s], p: semimodule.Left[R, s]
+](f: Map[R, s, m, p], g: Map[R, s, n, p]) -> Map[R, s, semimodule.product(m, n), p] {
+    add(compose(f, first(m, n)), compose(g, second(m, n)))
+}
+
+## Restricting `copair(f, g)` to the first axis recovers `f`.
+pub fn copair_inl[
+    R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s], p: semimodule.Left[R, s]
+](f: Map[R, s, m, p], g: Map[R, s, n, p], x: m.V) -> (copair(f, g).apply(inl(m, n).apply(x)) ~= f.apply(x)) {
+    Id.map(t => p.add.join(f.apply(x), t), g.laws.zero) >> p.add.right(f.apply(x))
+}
+
+## Restricting `copair(f, g)` to the second axis recovers `g`.
+pub fn copair_inr[
+    R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s], p: semimodule.Left[R, s]
+](f: Map[R, s, m, p], g: Map[R, s, n, p], y: n.V) -> (copair(f, g).apply(inr(m, n).apply(y)) ~= g.apply(y)) {
+    Id.map(t => p.add.join(t, g.apply(y)), f.laws.zero) >> p.add.left(g.apply(y))
+}
+
+## A linear map out of a product is determined pointwise by its restrictions to the two axes.
+pub fn copair_unique[
+    R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s], p: semimodule.Left[R, s]
+](
+    f: Map[R, s, m, p], g: Map[R, s, n, p], h: Map[R, s, semimodule.product(m, n), p],
+    left: (x: m.V) -> (h.apply(inl(m, n).apply(x)) ~= f.apply(x)),
+    right: (y: n.V) -> (h.apply(inr(m, n).apply(y)) ~= g.apply(y)), v: finite.Pair[m.V, n.V]
+) -> (h.apply(v) ~= copair(f, g).apply(v)) {
+    let x = inl(m, n).apply(v.fst);
+    let y = inr(m, n).apply(v.snd);
+    Id.map(h.apply, Id.reverse(inl_add_inr(m, n, v))) >> h.laws.add(x, y) >>
+        Id.map(t => p.add.join(t, h.apply(y)), left(v.fst)) >> Id.map(t => p.add.join(f.apply(v.fst), t), right(v.snd))
+}
+
+## The linear map from a semimodule times itself that adds the two entries.
+pub open fn addition[R: Type@<0>, s: semiring.Semiring[R]](
+    m: semimodule.Left[R, s]
+) -> Map[R, s, semimodule.product(m, m), m] {
+    copair(identity(m), identity(m))
+}
+
+## Embeds `x` as `(x, -x)`. Only the vectors need additive inverses.
+pub open fn antidiagonal[R: Type@<0>, s: semiring.Semiring[R]](
+    m: semimodule.Left[R, s], g: monoid.Inverses[m.V, m.add]
+) -> Map[R, s, m, semimodule.product(m, m)] {
+    pair(identity(m), negate(m, g))
+}
+
+fn test_copair() -> Bool {
+    let m = semimodule.regular(ring.integers.base);
+    let h = copair(extend(m, 3), extend(m, -2));
+    let v = finite.pair(-4, 7);
+    if (h.apply(inl(m, m).apply(-4)) == -12, h.apply(inr(m, m).apply(7)) == -14) { h.apply(v) == -26 } else { false }
+}
+
 fn test_endomorphism() -> Bool {
     let r = ring.integers;
     let m = semimodule.regular(r.base);
