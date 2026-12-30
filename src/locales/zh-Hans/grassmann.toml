@@ -23,14 +23,14 @@ text = "限制核中的向量对形如 `(x, -x)`，其中 `x` 属于交子模。
 [[entry]]
 kind = "fn"
 name = "grassmann.kernel_basis"
-based_on = "v1:sha256:64792bcce4c633a642c9a3e5218098365744e8eb31bbaef74b0a915d04d79b08"
-text = "用反对角线映射把交子模的基变成限制核的基。投影到第一坐标即可证明单射性。不要求标量有加法逆元。"
+based_on = "v1:sha256:ad24b082061de29b204c8ab7e10270c1247ed42d17bbea2166da07d713803e25"
+text = "用反对角线映射把交子模的基变成限制核的基。保留 `b` 的下标，把每个基向量与其相反向量配成一对。不要求标量有加法逆元。"
 
 [[entry]]
 kind = "fn"
 name = "grassmann.image_basis"
-based_on = "v1:sha256:8f3ba5c888db8f9af0085e375b88576b392ed4348c72d788fd746455c585c4e8"
-text = "把和子模的基看成加法映射限制在直积上的像的基。每个基向量都自带一份分解，无须另选截面。"
+based_on = "v1:sha256:6ea3d2f52557a31d2721de35c004c2d43f69265c73c2979d06c246cf6aa0ecb7"
+text = "把和子模的基看成加法映射限制在直积上的像的基。保留 `b` 的下标和基向量，用它保存的分解给出原像。"
 
 [[entry]]
 kind = "fn"
@@ -41,8 +41,8 @@ text = "像基在 `j` 处存储的见证恰好由给定的那份分解得到。�
 [[entry]]
 kind = "fn"
 name = "grassmann.adapted_basis"
-based_on = "v1:sha256:237025456c4f807cd188c6f2792822ad7b0fead281b90e614bf241b400ff82f1"
-text = "只用交与和的基构造 `p × q` 的一组基。左标签对应反对角线向量，右标签对应和基保存的分解。不要求乘法交换，也不必给出两个因子的基。"
+based_on = "v1:sha256:035dde614e7e4d1f64b1756155639fa9ac24ac9d86fdabc07d5b48bc6a5d3933"
+text = "只用交与和的基构造 `p × q` 的一组基。下标枚举为 `finite.either(meet.indices, total.indices)`。左标签对应反对角线向量，右标签对应和子模的基保存的分解。不要求乘法交换，也不必给出两个因子的基。"
 
 [[entry]]
 kind = "fn"
@@ -55,6 +55,12 @@ kind = "fn"
 name = "grassmann.adapted_right"
 based_on = "v1:sha256:e766911da8bde14acea45c216a5542f25121998c3924cffd66ef66519667b974"
 text = "即使分解不唯一，右标签在 `j` 处对应的向量也恰好是和子模的基选定的那一对分量。"
+
+[[entry]]
+kind = "fn"
+name = "grassmann.independent_le_sum"
+based_on = "v1:sha256:4c48bef06b31b7ba4b410f423c84290ac8cf78e663041f8c8cdb23ecf03e87c7"
+text = "在非平凡交换环上，两个张成子模的和中，线性无关族的长度不超过两个生成族的长度之和。无需给出任何基。只需能判定线性无关族的下标是否相等。"
 
 [[entry]]
 kind = "fn"

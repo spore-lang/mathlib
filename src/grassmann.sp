@@ -1,9 +1,13 @@
 @doc.module("Bases for the kernel and image of addition on a product of submodules, and Grassmann’s dimension formula.")
 
 import coordinates;
+import dimension;
 import direct_sum;
+import equality;
 import finite;
+import fold;
 import linear_map;
+import measure;
 import monoid;
 import rank_nullity;
 import ring;
@@ -47,8 +51,8 @@ pub fn kernel_le_antidiagonal[R: Type@<0>, s: semiring.Semiring[R], m: semimodul
     }
 
 ## Maps a basis of the intersection to a basis of the restricted kernel by the antidiagonal.
-## Projection onto the first axis proves injectivity. No scalar negatives are needed.
-pub fn kernel_basis[K: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+## It keeps the indices of `b` and pairs each vector with its negative. No scalar negatives are needed.
+pub open fn kernel_basis[K: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
     p: submodule.Submodule[R, s, m], q: submodule.Submodule[R, s, m],
     g: monoid.Inverses[m.V, m.add], closed: (x: m.V) -> q.contains(x) -> q.contains(g.inv(x)),
     b: span.BasisOf[K, R, s, m, submodule.inter(p, q)]
@@ -61,8 +65,8 @@ pub fn kernel_basis[K: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimo
     }
 
 ## Views a basis of the sum as a basis of the image of addition on the product.
-## Each basis vector comes with a decomposition, so no choice of a section is required.
-pub fn image_basis[L: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+## The indices and vectors of `b` stay unchanged. Its decompositions supply the preimages.
+pub open fn image_basis[L: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
     p: submodule.Submodule[R, s, m], q: submodule.Submodule[R, s, m],
     b: span.BasisOf[L, R, s, m, submodule.sum(p, q)]
 ) -> span.BasisOf[L, R, s, m, submodule.image(linear_map.addition(m), submodule.product(p, q))] {
@@ -81,9 +85,10 @@ pub fn image_basis_member[L: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: 
 }
 
 ## Constructs a basis of `p × q` from bases of the intersection and the sum alone.
-## Left tags give antidiagonal vectors. Right tags give the decompositions stored in the sum basis.
+## The indices are `finite.either(meet.indices, total.indices)`. Left tags give antidiagonal vectors.
+## Right tags give the decompositions stored in the sum basis.
 ## Multiplication need not commute, and neither factor needs a supplied basis.
-pub fn adapted_basis[K: Type@<0>, L: Type@<0>, R: Type@<0>](
+pub open fn adapted_basis[K: Type@<0>, L: Type@<0>, R: Type@<0>](
     r: ring.Ring[R], m: semimodule.Left[R, r.base],
     p: submodule.Submodule[R, r.base, m], q: submodule.Submodule[R, r.base, m],
     meet: span.BasisOf[K, R, r.base, m, submodule.inter(p, q)],
@@ -116,6 +121,27 @@ pub fn adapted_right[K: Type@<0>, L: Type@<0>, R: Type@<0>](
         Id.map(t => t.input, image_basis_member(p, q, total, j))
     }
 
+## Over a nontrivial commutative ring, an independent family in the sum of two spans
+## has at most as many vectors as the two generating families together.
+## No bases are needed. Only the independent family needs decidable index equality.
+pub fn independent_le_sum[I: Type@<0>, J: Type@<0>, K: Type@<0>, R: Type@<0>](
+    r: ring.Ring[R], comm: monoid.Commutative(r.base.mul), distinct: (r.base.mul.unit ~= r.base.add.unit) -> Empty,
+    m: semimodule.Left[R, r.base], xs: finite.Enumeration[I], ys: finite.Enumeration[J], u: I -> m.V, v: J -> m.V,
+    d: equality.Decidable[K], zs: finite.Enumeration[K], w: K -> m.V, independent: span.Independent(m, zs, w),
+    inside: (k: K) -> submodule.sum(span.generated(m, xs, u), span.generated(m, ys, v)).contains(w(k))
+) -> measure.at_most(finite.size(zs.rows), finite.size(ys.rows) + finite.size(xs.rows)) {
+    let indices = finite.either(xs, ys);
+    let vectors = finite.concat(u, v);
+    # As in dimension.submodule_le, give elimination a fixed table of expansions.
+    let expand = fold.tabulate(zs, d, k => span.Expression[Either[I, J], R, r.base, m, indices, vectors, w(k)], k => {
+        let h = inside(k);
+        span.concat(h.in_left, h.in_right, h.total)
+    });
+    Id.map(n => finite.size(zs.rows) <= n, Id.reverse(finite.either_size(xs, ys))) >>
+        dimension.independent_le_generators(r, comm, distinct, m, d, zs, w, independent,
+            indices.rows, vectors, (k, i) => expand(k).coeff(i), k => expand(k).expands)
+}
+
 ## Grassmann’s formula gives `dim(p + q) + dim(p ∩ q) = dim(q) + dim(p)` for the supplied basis sizes.
 ## Supply all four finite bases over a nontrivial commutative ring. Neither a direct sum nor an ambient basis is required.
 pub fn formula[I: Type@<0>, J: Type@<0>, K: Type@<0>, L: Type@<0>, R: Type@<0>](
@@ -127,11 +153,10 @@ pub fn formula[I: Type@<0>, J: Type@<0>, K: Type@<0>, L: Type@<0>, R: Type@<0>](
     total: span.BasisOf[L, R, r.base, m, submodule.sum(p, q)]
 ) -> (finite.size(total.indices.rows) + finite.size(meet.indices.rows) ~=
     finite.size(c.indices.rows) + finite.size(b.indices.rows)) {
-        rank_nullity.restricted_formula(r, comm, distinct, semimodule.product(m, m), m,
-            linear_map.addition(m), submodule.product(p, q),
-            kernel_basis(p, q, semimodule.negatives(r, m),
-                x => h => q.scale(r.negatives.inv(r.base.mul.unit), x, h), meet),
-            image_basis(p, q, total), direct_sum.product_basis(b, c)) >> finite.either_size(b.indices, c.indices)
+        Id.reverse(finite.either_size(meet.indices, total.indices)) >>
+            dimension.submodule_size_eq(r, comm, distinct, semimodule.product(m, m), submodule.product(p, q),
+                adapted_basis(r, m, p, q, meet, total), direct_sum.product_basis(b, c)) >>
+            finite.either_size(b.indices, c.indices)
     }
 
 fn test_adapted_basis() -> Bool {

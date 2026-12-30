@@ -14,20 +14,45 @@ import submodule;
 
 infixr:30 ">>" = Id.compose;
 
-# The bound still applies when the intersection is nonzero.
-fn sum_bound[I: Type@<0>, J: Type@<0>, K: Type@<0>, L: Type@<0>, R: Type@<0>](
+# Bounding the size of the sum does not require a basis of the intersection.
+fn sum_bound[I: Type@<0>, J: Type@<0>, L: Type@<0>, R: Type@<0>](
     r: ring.Ring[R], comm: monoid.Commutative(r.base.mul), distinct: (r.base.mul.unit ~= r.base.add.unit) -> Empty,
     m: semimodule.Left[R, r.base],
     p: submodule.Submodule[R, r.base, m], q: submodule.Submodule[R, r.base, m],
     b: span.BasisOf[I, R, r.base, m, p], c: span.BasisOf[J, R, r.base, m, q],
-    meet: span.BasisOf[K, R, r.base, m, submodule.inter(p, q)],
     total: span.BasisOf[L, R, r.base, m, submodule.sum(p, q)]
 ) -> measure.at_most(finite.size(total.indices.rows), finite.size(c.indices.rows) + finite.size(b.indices.rows)) {
-    let n = finite.size(total.indices.rows);
-    let k = finite.size(meet.indices.rows);
-    let length = grassmann.formula(r, comm, distinct, m, p, q, b, c, meet, total);
-    Id.map(x => n <= x, Id.reverse(length)) >> measure.add_bound(n, n, finite.zero, k, measure.reflexive(n), refl(true))
+    let expand = submodule.sum_mono(p, q, span.generated(m, b.indices, b.vector), span.generated(m, c.indices, c.vector),
+        x => h => b.express(x, h), x => h => c.express(x, h));
+    grassmann.independent_le_sum(r, comm, distinct, m, b.indices, c.indices, b.vector, c.vector,
+        total.equal, total.indices, total.vector, total.independent, i => expand(total.vector(i))(total.member(i)))
 }
+
+# The kernel and image bases can be used separately over a semiring.
+fn kernel_vector[K: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+    p: submodule.Submodule[R, s, m], q: submodule.Submodule[R, s, m],
+    g: monoid.Inverses[m.V, m.add], closed: (x: m.V) -> q.contains(x) -> q.contains(g.inv(x)),
+    b: span.BasisOf[K, R, s, m, submodule.inter(p, q)], i: K
+) -> (grassmann.kernel_basis(p, q, g, closed, b).vector(i) ~= finite.pair(b.vector(i), g.inv(b.vector(i)))) {
+    refl(finite.pair(b.vector(i), g.inv(b.vector(i))))
+}
+
+fn image_preimage[L: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+    p: submodule.Submodule[R, s, m], q: submodule.Submodule[R, s, m],
+    b: span.BasisOf[L, R, s, m, submodule.sum(p, q)], j: L
+) -> (linear_map.addition(m).apply(grassmann.image_basis(p, q, b).member(j).input) ~= b.vector(j)) {
+    grassmann.image_basis(p, q, b).member(j).reaches
+}
+
+fn adapted_size[K: Type@<0>, L: Type@<0>, R: Type@<0>](
+    r: ring.Ring[R], m: semimodule.Left[R, r.base],
+    p: submodule.Submodule[R, r.base, m], q: submodule.Submodule[R, r.base, m],
+    meet: span.BasisOf[K, R, r.base, m, submodule.inter(p, q)],
+    total: span.BasisOf[L, R, r.base, m, submodule.sum(p, q)]
+) -> (finite.size(grassmann.adapted_basis(r, m, p, q, meet, total).indices.rows) ~=
+    finite.size(total.indices.rows) + finite.size(meet.indices.rows)) {
+        finite.either_size(meet.indices, total.indices)
+    }
 
 # A linear map out of a product can be recovered from its two restrictions.
 fn recover_map[R: Type@<0>, s: semiring.Semiring[R],
