@@ -1,0 +1,123 @@
+format = 1
+language = "zh-Hans"
+module = "representation"
+
+[[entry]]
+kind = "module"
+name = "representation"
+based_on = "v1:sha256:9aed5044a7b1a16ea7fa563ab60e0a1bb2104a2e88704ffba9bd1836db682864"
+text = "左半模之间线性映射的行坐标矩阵及从矩阵重建映射。"
+
+[[entry]]
+kind = "fn"
+name = "representation.matrix"
+based_on = "v1:sha256:e8c564fbfaab8f31988336676a72280d1fefadd60f3f42425487a1d607599630"
+text = "元素 `(i, j)` 是源向量 `i` 的像在目标坐标 `j` 上的值。每个源向量对应一行，坐标写成行向量，矩阵乘在右侧。"
+
+[[entry]]
+kind = "fn"
+name = "representation.realize"
+based_on = "v1:sha256:30f706dc1f7356e5451dec9343758e3a36511e15b5f6b2063749eff85ed60533"
+text = "先在目标半模中按各行系数合成向量，再从源向量族延拓出线性映射。"
+
+[[entry]]
+kind = "fn"
+name = "representation.matrix_realize"
+based_on = "v1:sha256:c44c0cc5ca8057deac301fdb1dffd6d802ed52308d034519d544e468742643f2"
+text = "由矩阵重建映射再读出矩阵时，只需对偶族，不要求它们张成整个半模。"
+
+[[entry]]
+kind = "fn"
+name = "representation.realize_matrix"
+based_on = "v1:sha256:9ea5325aa8f4f603d1df09c77594db54d683ba50cfbd12d3e483d8010b72a4e1"
+text = "源和目标都给出基时，从表示矩阵重建的映射与原映射在每个向量上取值相同。"
+
+[[entry]]
+kind = "fn"
+name = "representation.ext"
+based_on = "v1:sha256:81da4f758d797de91f307c600957cb27fb6155ddedea5dea1ca2290a0abc3475"
+text = "在源和目标都给出基时，矩阵各项分别相等的两个线性映射逐点相等。无需证明存放矩阵元素的两个函数本身相等。"
+
+[[entry]]
+kind = "fn"
+name = "representation.identity"
+based_on = "v1:sha256:34fa815c34faaac53f7e9042a6f22702a549f200cba51831dd0aecbf6ef6f3d1"
+text = "两端使用同一对偶族时，恒等映射的表示矩阵为单位矩阵。"
+
+[[entry]]
+kind = "fn"
+name = "representation.add"
+based_on = "v1:sha256:7beb5f8bcb2a242713cd37521c3dc8b95c70cbc38f8dd3571b093fcf4052d5e3"
+text = "线性映射逐点相加，对应于表示矩阵逐项相加。"
+
+[[entry]]
+kind = "fn"
+name = "representation.apply"
+based_on = "v1:sha256:44d89ac13ea0ada17b534ecfb0bd5adbf0bb02ad7e2a58ee5bb7924bda100b81"
+text = "由输入坐标行和表示矩阵算出一个输出坐标。只要求源向量族张成源半模。输入系数始终乘在左侧。"
+
+[[entry]]
+kind = "fn"
+name = "representation.compose"
+based_on = "v1:sha256:f9d2e43225d2e73daad3899d22facd0d22f7c5ea60cd8719baf4e7fbf8aa9d72"
+text = "先应用 `f` 再应用 `g` 时，复合映射的矩阵是 `f` 的矩阵乘以 `g` 的矩阵。只有中间的向量族必须是基。不要求标量乘法可交换。"
+
+[[entry]]
+kind = "fn"
+name = "representation.change"
+based_on = "v1:sha256:7c7bf2366e45361f6a81cac595ebe4a940ed30ba8e8ff0ad838b6a1a7ad63c34"
+text = "在源向量族 `d` 和目标坐标 `e` 下表示恒等映射的矩阵。两者都是基时，右乘这个矩阵把源坐标行换成目标坐标行。"
+
+[[entry]]
+kind = "fn"
+name = "representation.change_trans"
+based_on = "v1:sha256:1dc1ea4d1c5c6a72aeba7961c79d7ddc983aafb7e6599f30ed7ab75ef282aecd"
+text = "经由一组中间基换坐标，与直接换坐标的结果一致。"
+
+[[entry]]
+kind = "fn"
+name = "representation.change_inverse"
+based_on = "v1:sha256:f29383db9a579c14e117dc1eb07dec4d2b0e6d99b9968a5ee805f8edc3f81e66"
+text = "换到一组基的坐标再换回去，得到原系数行上的单位矩阵。只要求中间的向量族张成整个半模。"
+
+[[entry]]
+kind = "fn"
+name = "representation.trace"
+based_on = "v1:sha256:ca20d9458afef327afd037adadf64a477be066dc712b444cad4a5679eac06b2d"
+text = "用给定的基计算线性自映射的迹。"
+
+[[entry]]
+kind = "fn"
+name = "representation.trace_compose"
+based_on = "v1:sha256:e60ec188a2ae9909e1eb5d240096f35f58621d88c55c369cbb6510783311c72b"
+text = "交换半环上，两个方向相反的线性映射按两种顺序复合，所得的迹相同。两组基的下标类型之间无需给出双射。"
+
+[[entry]]
+kind = "fn"
+name = "representation.trace_eq"
+based_on = "v1:sha256:3641d210a0e387934964fd0f1de2164047dd6eefed59028b159d3fcdbe035249"
+text = "在交换半环上，线性自映射的迹与选取的基无关。"
+
+[[entry]]
+kind = "fn"
+name = "representation.trace_rank_one"
+based_on = "v1:sha256:517dfe97cc58e0a86b40931abfd48f2d052578eedc80549048606db14f90215c"
+text = "把每个向量 `x` 送到 `f(x) • v` 的线性自映射，迹为 `f(v)`。向量和线性泛函都允许为零。"
+
+[[entry]]
+kind = "fn"
+name = "representation.trace_identity"
+based_on = "v1:sha256:b2f4418255397abef17505b8ddd0415e14795625955469c944a730677fdf567d"
+text = "恒等映射的迹在标量半环中给出基向量的个数。"
+
+[[entry]]
+kind = "fn"
+name = "representation.cast_size_eq"
+based_on = "v1:sha256:a6258c4b26ae5a23c3c75e32a6f692263ec9a9396c683a49f45b0a710b0cf8f3"
+text = "在同一个半模中，各组有限基的大小映入交换标量半环后相等。在正特征下，单凭这个等式不一定能读回自然数。"
+
+[[entry]]
+kind = "fn"
+name = "representation.size_eq"
+based_on = "v1:sha256:f18b0be268722fa86920d21c84fa46eff4f9e0aff54aa8684ae2df0cc042419b"
+text = "当自然数到交换标量半环的映射是单射时，两组有限基的长度作为自然数相等。"

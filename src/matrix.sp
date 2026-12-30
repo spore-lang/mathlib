@@ -1,6 +1,10 @@
+@doc.module("Sums of squares and zero-column bounds for rectangular integer matrices.")
+
+import equality;
 import finite;
 import integer;
 import measure;
+import reindex;
 
 infixr:30 ">>" = Id.compose;
 
@@ -8,6 +12,7 @@ fn squared[A: Type@<0>, B: Type@<0>](matrix: (A, B) -> Int, j: B) -> A -> Nat {
     i => integer.square(matrix(i, j))
 }
 
+## Sums the squares in column `j` over the listed rows, counting repeated rows each time.
 pub fn column_sq[A: Type@<0>, B: Type@<0>](rows: List[A], matrix: (A, B) -> Int, j: B) -> Nat {
     finite.subtotal(rows, squared(matrix, j))
 }
@@ -16,33 +21,39 @@ fn weights[A: Type@<0>, B: Type@<0>](rows: List[A], matrix: (A, B) -> Int) -> B 
     j => column_sq(rows, matrix, j)
 }
 
-# 重复坐标按出现次数计入。直接折叠列，避免旧编译器在分块时混淆两层 sum。
+## Returns the sum of squared entries, not its square root. Row and column types may differ.
+## Repeated indices count once per occurrence.
 pub fn frobenius_sq[A: Type@<0>, B: Type@<0>](rows: List[A], cols: List[B], matrix: (A, B) -> Int) -> Nat {
-    List.induct[B](_ => Nat, finite.zero, (j, _, tail) => tail + column_sq(rows, matrix, j), cols)
+    finite.sum(cols, weights(rows, matrix))
 }
 
+## Expresses a column's sum of squares as a `finite.sum` over its row indices.
 pub fn column_formula[A: Type@<0>, B: Type@<0>](rows: List[A], matrix: (A, B) -> Int, j: B) -> (
     column_sq(rows, matrix, j) ~= finite.sum(rows, i => integer.square(matrix(i, j)))
 ) {
     refl(column_sq(rows, matrix, j))
 }
 
+## Expresses the squared Frobenius norm as the sum of the column sums of squares.
 pub fn frobenius_formula[A: Type@<0>, B: Type@<0>](rows: List[A], cols: List[B], matrix: (A, B) -> Int) -> (
     frobenius_sq(rows, cols, matrix) ~= finite.sum(cols, j => column_sq(rows, matrix, j))
 ) {
     refl(finite.sum(cols, weights(rows, matrix)))
 }
 
-pub fn transpose[A: Type@<0>, B: Type@<0>](matrix: (A, B) -> Int) -> (B, A) -> Int {
+## Swaps the row and column arguments of an integer matrix.
+pub open fn transpose[A: Type@<0>, B: Type@<0>](matrix: (A, B) -> Int) -> (B, A) -> Int {
     (j, i) => matrix(i, j)
 }
 
+## Transposing the matrix and swapping the index lists preserves the sum of squares.
 pub fn transpose_sq[A: Type@<0>, B: Type@<0>](rows: List[A], cols: List[B], matrix: (A, B) -> Int) -> (
     frobenius_sq(rows, cols, matrix) ~= frobenius_sq(cols, rows, transpose(matrix))
 ) {
     measure.exchange(cols, rows, (j, i) => integer.square(matrix(i, j)))
 }
 
+## Selecting columns by an embedding cannot increase the sum of squares. The row list may repeat.
 pub fn restrict_cols[A: Type@<0>, B: Type@<0>, C: Type@<0>](
     rows: List[A], ys: finite.Enumeration[B], cols: finite.Enumeration[C],
     select: finite.Embedding[B, C], matrix: (A, C) -> Int
@@ -52,6 +63,7 @@ pub fn restrict_cols[A: Type@<0>, B: Type@<0>, C: Type@<0>](
     measure.sum_injective(ys, cols, select, weights(rows, matrix))
 }
 
+## Selecting rows by an embedding cannot increase the sum of squares. The column list may repeat.
 pub fn restrict_rows[A: Type@<0>, B: Type@<0>, C: Type@<0>](
     xs: finite.Enumeration[A], rows: finite.Enumeration[B], cols: List[C],
     select: finite.Embedding[A, B], matrix: (B, C) -> Int
@@ -65,6 +77,7 @@ pub fn restrict_rows[A: Type@<0>, B: Type@<0>, C: Type@<0>](
         Id.map(n => sub_flip <= n, transpose_sq(rows.rows, cols, matrix)) >> bound
 }
 
+## Splits the sum of squares by column tag, counting one block per occurrence in `tags`.
 pub fn col_blocks[T: Type@<0>, A: Type@<0>, B: Type@<0>](
     tags: List[T], rows: List[A], cols: List[B], matrix: (A, finite.Pair[T, B]) -> Int
 ) -> (
@@ -74,6 +87,7 @@ pub fn col_blocks[T: Type@<0>, A: Type@<0>, B: Type@<0>](
     measure.sum_pairs(tags, cols, weights(rows, matrix))
 }
 
+## Splits the sum of squares by row tag, counting one block per occurrence in `tags`.
 pub fn row_blocks[T: Type@<0>, A: Type@<0>, B: Type@<0>](
     tags: List[T], rows: List[A], cols: List[B], matrix: (finite.Pair[T, A], B) -> Int
 ) -> (
@@ -94,7 +108,8 @@ fn masked_square(hit: Bool, z: Int) -> (
     match hit { Bool.True {} => refl(integer.square(z)), Bool.False {} => refl(finite.zero) }
 }
 
-# 每行配上所有副下标，恰好一个副下标保留原值，其余补零。
+## Replacing each row by copies indexed by `extra` preserves the sum of squares if `keep`
+## retains exactly one occurrence per row and the other copies are zero.
 pub fn pad_rows[A: Type@<0>, B: Type@<0>, C: Type@<0>](
     rows: List[A], extra: List[B], cols: List[C], keep: (A, B) -> Bool, matrix: (A, C) -> Int,
     once: (i: A) -> (finite.count(extra, k => keep(i, k)) ~= finite.one)
@@ -120,6 +135,8 @@ pub fn pad_rows[A: Type@<0>, B: Type@<0>, C: Type@<0>](
     })
 }
 
+## If a column has zero sum of squares, its entry in row `i` is zero.
+## The test must match exactly once and identify that row.
 pub fn zero_entry[A: Type@<0>, B: Type@<0>](
     rows: List[A], matrix: (A, B) -> Int, j: B, zero: measure.is_zero(column_sq(rows, matrix, j)) ~= true,
     i: A, p: A -> Bool, once: finite.count(rows, p) ~= finite.one, only: (x: A) -> (p(x) ~= true) -> (x ~= i)
@@ -132,10 +149,13 @@ pub fn zero_entry[A: Type@<0>, B: Type@<0>](
     integer.square_zero(matrix(i, j), measure.below_zero(weight(i), tiny))
 }
 
+## Counts columns that vanish on all listed rows. With no rows, every listed column counts.
 pub fn zero_columns[A: Type@<0>, B: Type@<0>](rows: List[A], cols: List[B], matrix: (A, B) -> Int) -> Nat {
     finite.count(cols, j => measure.is_zero(column_sq(rows, matrix, j)))
 }
 
+## The number of listed columns is at most the zero-column count plus the sum of squares, since each
+## nonzero integer column contributes at least one.
 pub fn column_bound[A: Type@<0>, B: Type@<0>](rows: List[A], cols: List[B], matrix: (A, B) -> Int) -> measure.at_most(
     finite.size(cols), zero_columns(rows, cols, matrix) + frobenius_sq(rows, cols, matrix)
 ) {
@@ -145,7 +165,8 @@ pub fn column_bound[A: Type@<0>, B: Type@<0>](rows: List[A], cols: List[B], matr
         Id.reverse(frobenius_formula(rows, cols, matrix)), measure.zero_budget(cols, weight))
 }
 
-pub fn indicator[A: Type@<0>, B: Type@<0>](p: (A, B) -> Bool) -> (A, B) -> Int {
+## Builds an integer matrix with entry one where `p` holds and zero elsewhere.
+pub open fn indicator[A: Type@<0>, B: Type@<0>](p: (A, B) -> Bool) -> (A, B) -> Int {
     (i, j) => integer.bit(p(i, j))
 }
 
@@ -159,7 +180,8 @@ fn indicator_column[A: Type@<0>, B: Type@<0>](rows: List[A], p: (A, B) -> Bool, 
         finite.sum_indicator(rows, i => p(i, j))
 }
 
-# 每列恰有一个 1 即可，不要求每行也恰有一个 1，矩阵也不必是方阵。
+## If each column has exactly one match over the listed rows, the indicator matrix has sum of squares
+## equal to the number of listed columns. No row condition is needed.
 pub fn one_per_column[A: Type@<0>, B: Type@<0>](
     rows: List[A], cols: List[B], p: (A, B) -> Bool,
     once: (j: B) -> (finite.count(rows, i => p(i, j)) ~= finite.one)
@@ -172,6 +194,37 @@ pub fn one_per_column[A: Type@<0>, B: Type@<0>](
                 Id.map(finite.next, one_per_column(rows, tail, p, once))
         }
     }
+}
+
+## Uses `row.pack` and `col.pack` to look up the original entry at each new pair of indices.
+pub fn relabel[A: Type@<0>, B: Type@<0>, C: Type@<0>, D: Type@<0>](
+    row: finite.Iso[A, C], col: finite.Iso[B, D], matrix: (C, D) -> Int
+) -> (A, B) -> Int {
+    (i, j) => matrix(row.pack(i), col.pack(j))
+}
+
+## Changing both axes by isomorphisms preserves the sum of squares. The four enumerations may be chosen
+## independently, with decidable equality on the new axes.
+pub fn reindex_sq[A: Type@<0>, B: Type@<0>, C: Type@<0>, D: Type@<0>](
+    da: equality.Decidable[A], db: equality.Decidable[B],
+    row: finite.Iso[A, C], col: finite.Iso[B, D],
+    xs: finite.Enumeration[A], ys: finite.Enumeration[B],
+    rows: finite.Enumeration[C], cols: finite.Enumeration[D], matrix: (C, D) -> Int
+) -> (
+    frobenius_sq(xs.rows, ys.rows, relabel(row, col, matrix)) ~=
+        frobenius_sq(rows.rows, cols.rows, matrix)
+) {
+    let renamed = relabel(row, col, matrix);
+    let column = (j: B) => {
+        let k = col.pack(j);
+        column_formula(xs.rows, renamed, j) >>
+            reindex.sum_iso(da, row, xs, rows, squared(matrix, k)) >>
+            Id.reverse(column_formula(rows.rows, matrix, k))
+    };
+    frobenius_formula(xs.rows, ys.rows, renamed) >>
+        finite.same_sum(ys.rows, weights(xs.rows, renamed), j => column_sq(rows.rows, matrix, col.pack(j)), column) >>
+        reindex.sum_iso(db, col, ys, cols, weights(rows.rows, matrix)) >>
+        Id.reverse(frobenius_formula(rows.rows, cols.rows, matrix))
 }
 
 fn test_signed_off_diagonal_energy() -> Bool {

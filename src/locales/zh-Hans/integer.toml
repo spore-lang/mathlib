@@ -1,0 +1,123 @@
+format = 1
+language = "zh-Hans"
+module = "integer"
+
+[[entry]]
+kind = "module"
+name = "integer"
+based_on = "v1:sha256:b2cb912aff605406fbd37f3fdaad9603c9aa588ff90f4be091b7bfa34a53f9c5"
+text = "有符号整数的奇偶性、模二的布尔运算与取自然数值的平方。"
+
+[[entry]]
+kind = "fn"
+name = "integer.xor"
+based_on = "v1:sha256:d24d67073b4416a35c415e471a1e7f964fcfee66fc36cec1c6c2aa4ac2682622"
+text = "两个比特不同时返回真，相同时返回假。这是模二加法。"
+
+[[entry]]
+kind = "fn"
+name = "integer.xor_comm"
+based_on = "v1:sha256:02ccde594cdf5875ff144d23b7e07df46901375f0481b3ce650dc0e629d30f6a"
+text = "交换 `xor` 的两个输入不改变结果。"
+
+[[entry]]
+kind = "static"
+name = "integer.xor_monoid"
+based_on = "v1:sha256:987d3611d24eee80ac906a8e768f3c2852f56e10a1c42bd3dbe2473e85d2a13b"
+text = "布尔值上的模二加法，以 `false` 为单位元。"
+
+[[entry]]
+kind = "fn"
+name = "integer.odd"
+based_on = "v1:sha256:90968b63e2e8a4bbda01107656fe28ee998f9102efdfc4ce11b000e58cb3a389"
+text = "判定整数是否为奇数。例如 `odd(-3)` 为真。"
+
+[[entry]]
+kind = "fn"
+name = "integer.add"
+based_on = "v1:sha256:b4db12d2ee6cdf7501e79ee05e0a5cac0682e1753dbed3a18ad98627bb2e3746"
+text = "整数和的奇偶位是两个加数奇偶位的异或结果。"
+
+[[entry]]
+kind = "static"
+name = "integer.parity"
+based_on = "v1:sha256:1c3153cc137a71ac970d44a1a524192cb04727deeb3c9ad899e87dd48d929ab0"
+text = "由 `odd` 给出的从整数加法到比特异或的同态。"
+
+[[entry]]
+kind = "static"
+name = "integer.xor_inverses"
+based_on = "v1:sha256:9dc0a14954921ea3eacf098f5706d899e47e580f5eac28a0ced2efcf43d46f94"
+text = "在异或运算下，每个比特都是自身的逆元。"
+
+[[entry]]
+kind = "fn"
+name = "integer.double"
+based_on = "v1:sha256:fa9677c36ff5ae73469faa251b380c954ff8fdf416d5e70c3be571bef3a43f39"
+text = "任意整数与自身相加都得到偶数。"
+
+[[entry]]
+kind = "fn"
+name = "integer.magnitude"
+based_on = "v1:sha256:64b85d2c1c5555ae0c9ca06921a9b13b38047e22a1afa52428456d287303b9a7"
+text = "用自然数表示整数的绝对值。`Int.neg_succ(k)` 的绝对值为 `k + 1`。"
+
+[[entry]]
+kind = "fn"
+name = "integer.square"
+based_on = "v1:sha256:1bce290998e973d5dc40d54cb61a0e4f138fc5010d922792baab8650c8f83fa6"
+text = "将整数的绝对值平方，结果为自然数。"
+
+[[entry]]
+kind = "fn"
+name = "integer.period"
+based_on = "v1:sha256:8bc5c6e57d8cebd4d40e7430266aa7296abd584b69dbf461ee4c859e43cd73db"
+text = "自然数加二前后，转成整数所得的奇偶性相同。"
+
+[[entry]]
+kind = "fn"
+name = "integer.one_ne_zero"
+based_on = "v1:sha256:43437700819074582a1e3f056fa6bb49f5008c3762a06454e8d19329973fa8e2"
+text = "整数一不等于零。比较整数环上两组基的长度时，可用这条定理满足非平凡性前提。"
+
+[[entry]]
+kind = "fn"
+name = "integer.square_zero"
+based_on = "v1:sha256:7be537c45bedb06784b4f9e69ba88dfc86a6394ea2392e58d1a5e97bda2bd486"
+text = "平方为零的整数只能是零。"
+
+[[entry]]
+kind = "fn"
+name = "integer.opposite"
+based_on = "v1:sha256:bcb3ba02b6cfad1340c5bce1bac89c368ba9814bc1469cc0581e3ef39f9b2aee"
+text = "整数与它的相反数奇偶性相同。"
+
+[[entry]]
+kind = "fn"
+name = "integer.product"
+based_on = "v1:sha256:8bf5d6c94e11ca2b1c910d19277499541d24d0d4688add8daea56531532c3cf9"
+text = "两个整数的积为奇数，当且仅当两个因子都是奇数。"
+
+[[entry]]
+kind = "fn"
+name = "integer.bit"
+based_on = "v1:sha256:9d175d0b0217f554224f58c45470db3497e9bcf9b978ba3d80a5b8e5516e417d"
+text = "将 `false` 编码为整数零，将 `true` 编码为整数一。"
+
+[[entry]]
+kind = "fn"
+name = "integer.odd_bit"
+based_on = "v1:sha256:280cde42ced5b544b5c9a1e3dc624a01e729eead0242e2980da209091b30db9c"
+text = "读取编码后整数的奇偶位，得到原来的比特。"
+
+[[entry]]
+kind = "fn"
+name = "integer.add_even"
+based_on = "v1:sha256:f053e47543bfc55a765cdd98c9b4a4dc3c003e85d7798e8cdce91bf65b2835fd"
+text = "加上一个偶数不改变另一个加数的奇偶性。"
+
+[[entry]]
+kind = "fn"
+name = "integer.square_bit"
+based_on = "v1:sha256:aaa033b7681bec2ab3d1571755309b9ada8f06cce17d354b1695a05b2a7f7dc6"
+text = "比特编码为整数再平方，得到对应的自然数指示值零或一。"

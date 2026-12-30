@@ -1,0 +1,147 @@
+format = 1
+language = "zh-Hans"
+module = "coordinates"
+
+[[entry]]
+kind = "module"
+name = "coordinates"
+based_on = "v1:sha256:a0c8bfc41f413821ba1e609b5d2f7fa1b4b68c54c31444dc36d0f426eba7f34e"
+text = "有限对偶族、系数恢复及在线性基上指定映射。"
+
+[[entry]]
+kind = "type"
+name = "coordinates.Dual"
+based_on = "v1:sha256:439ed6dd4523ce1c5d3bc4335bfe925100f8e7cbbd83cabd381f00e5afe8eb8a"
+text = "一族向量及能逐一识别它们的线性坐标映射。不要求这族向量张成整个半模。"
+
+[[entry]]
+kind = "field"
+name = "coordinates.Dual.indices"
+based_on = "v1:sha256:ce035ddd0c238740a5fdff57a9e4e8b0aed195b3c6ba7a79e63171bde905f2e1"
+text = "每个坐标下标恰好列出一次。"
+
+[[entry]]
+kind = "field"
+name = "coordinates.Dual.equal"
+based_on = "v1:sha256:bc3280954e58810f0bdec3de6d7e11baa8dccf9da7eeb0b5acc01e1a89841347"
+text = "判定坐标下标是否相等，不必判定向量或标量是否相等。"
+
+[[entry]]
+kind = "field"
+name = "coordinates.Dual.vector"
+based_on = "v1:sha256:672c0df4f7456f2c83909003a3c9c4efa6cc5816b668501c4f564de40517f535"
+text = "每个下标对应的向量。"
+
+[[entry]]
+kind = "field"
+name = "coordinates.Dual.coord"
+based_on = "v1:sha256:af6d146eb7cfb356b36f23ac434ee6a8b0318aa866902d250ca18aa155f0d3f9"
+text = "用线性映射读出一个标量坐标。"
+
+[[entry]]
+kind = "field"
+name = "coordinates.Dual.delta"
+based_on = "v1:sha256:8378e83b036e6894c60db54a965ded162feb684df547d7240e8d8e113eef4e4f"
+text = "坐标映射在自己对应的向量上取一，在族内其余向量上取零。"
+
+[[entry]]
+kind = "fn"
+name = "coordinates.synthesize"
+based_on = "v1:sha256:48ca7bb1b1ff6c587513e399e2347b7adf5f62779868418433c12b3eaf729cb0"
+text = "用列出的向量族将系数函数展开为向量。"
+
+[[entry]]
+kind = "fn"
+name = "coordinates.recover"
+based_on = "v1:sha256:98a04856112598c3c8eaea59508faba67d22389c3113d57845399faa3a3a605b"
+text = "从展开所得向量读取任意坐标，都会得到原系数。"
+
+[[entry]]
+kind = "fn"
+name = "coordinates.unique"
+based_on = "v1:sha256:9ff5d40c32ac95218c5e1c4b17898c2e6ce33f0696afb2a6ab89d0d02ca76659"
+text = "相等的两个线性组合有逐点相等的系数，不需要减法。"
+
+[[entry]]
+kind = "fn"
+name = "coordinates.independent"
+based_on = "v1:sha256:0361726e90016998233abf5a66432c76f80942b1724b2e7a2d84db61311baf51"
+text = "若线性组合为零，则每个系数都为零。不要求这族向量张成整个空间。"
+
+[[entry]]
+kind = "type"
+name = "coordinates.Basis"
+based_on = "v1:sha256:47e59c8dc426dbb569fe998a5e44f0b4c04fac92510e6371918511cc70741569"
+text = "能用坐标重建任意向量的有限对偶族。"
+
+[[entry]]
+kind = "field"
+name = "coordinates.Basis.dual"
+based_on = "v1:sha256:2bfa5e026778a3e58d222879524faa760ab57ffeaf11bd147ff22401be5a96d6"
+text = "基向量及相应的坐标映射。"
+
+[[entry]]
+kind = "field"
+name = "coordinates.Basis.expand"
+based_on = "v1:sha256:721bf3e3fc61b5d42b81d7b6ea9c767e19f8fdae64362180daf487f874c85305"
+text = "把任意向量的坐标重新组合，得到原向量。"
+
+[[entry]]
+kind = "fn"
+name = "coordinates.eq_of_coord"
+based_on = "v1:sha256:168656a0b5f7464a4194347166d77733652c2997cd2eee2813acee58097a3691"
+text = "相对于一组基的坐标可以区分任意两个不同向量。只需对每个下标分别证明坐标相等。"
+
+[[entry]]
+kind = "fn"
+name = "coordinates.extend"
+based_on = "v1:sha256:6affadfa76089af4fb4ef46e3eb7830ed91b1a29d33f725defb851fad18de68a"
+text = "构造线性映射，将列出的向量分别送到给定目标。存在性只需对偶族；要保证在整个源半模上唯一，还需要张成性。"
+
+[[entry]]
+kind = "fn"
+name = "coordinates.extend_at"
+based_on = "v1:sha256:b6350cad4ad1f63b2b646021d4b5bc2559486421bf43bf968c03877c4d3b2d0b"
+text = "延拓映射将每个给定向量送到相应的目标向量。"
+
+[[entry]]
+kind = "fn"
+name = "coordinates.extend_unique"
+based_on = "v1:sha256:516cf35cb1a0887dee5df3e8a3ed659b72777341bca4da194c129c9f91b2582d"
+text = "若线性映射在基向量上具有指定的像，它在每个向量上都与延拓映射相等。"
+
+[[entry]]
+kind = "fn"
+name = "coordinates.ext"
+based_on = "v1:sha256:a752727b275be81c691e80f13380df0c00c65e85859c03a1fa07615d70231333"
+text = "两个线性映射若在所有基向量上相同，则逐点相等。不需要函数外延性。"
+
+[[entry]]
+kind = "fn"
+name = "coordinates.lift_dual"
+based_on = "v1:sha256:be7037faefa21b0dd74989949cc497945c2486cb2dedba4f1c356a9712ef1873"
+text = "对偶族中的每个向量各选一个原像，就在源半模里得到一个对偶族。将 `f` 与坐标读取映射复合即可，无需线性截面，也无需给出其他向量的原像。"
+
+[[entry]]
+kind = "fn"
+name = "coordinates.map_dual"
+based_on = "v1:sha256:512b5d1322f44677e28bebaad8b49b5f5f3ed97323c9cf8b0b464bac15b47f01"
+text = "用带有线性左逆的线性映射搬运对偶族。读取目标向量的坐标时先应用 `g`，无需右逆。"
+
+[[entry]]
+kind = "fn"
+name = "coordinates.map_basis"
+based_on = "v1:sha256:48d5cb2e01fe3a24032479ae594448e8816b2c8a1ce1fb774dc0273669d46ca2"
+text = "用互逆的两个线性映射把一组基搬到目标半模中。右逆律保证搬运后的向量张成整个目标半模。"
+
+[[entry]]
+kind = "fn"
+name = "coordinates.regular"
+based_on = "v1:sha256:efc411d1a24bbded47871ed34a9ab2c51db6907411a2296d8a5482f78d07a021"
+text = "标量半模以乘法单位元为一组基，坐标映射为恒等映射。"
+
+[[entry]]
+kind = "fn"
+name = "coordinates.plane"
+based_on = "v1:sha256:92f9c6ee278aa2f64a8f15c7fc52572c5b71034d4e9613aa438aee2389fd8b37"
+text = "对任意半环，两条坐标轴上的单位向量与两个投影给出平面的一组基。第一坐标的下标为 `false`，第二坐标的下标为 `true`。"

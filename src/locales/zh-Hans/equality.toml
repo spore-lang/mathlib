@@ -1,0 +1,111 @@
+format = 1
+language = "zh-Hans"
+module = "equality"
+
+[[entry]]
+kind = "module"
+name = "equality"
+based_on = "v1:sha256:14e3a6a1c6f7de23b51c5140a93dad8b7aefcd9e8ecc7148c24a3410296d7af0"
+text = "基本类型、二元组和列表的可判定相等性，以及沿同构搬运相等判定的方法。"
+
+[[entry]]
+kind = "type"
+name = "equality.Decidable"
+based_on = "v1:sha256:14cafeb7909662a37c2b205b9f2399edd2dfdc4abb8cc11bd4a999f4ab14c57f"
+text = "`A` 上带证明的布尔相等测试。相等的输入必定命中，每次命中也都能得到等式。"
+
+[[entry]]
+kind = "field"
+name = "equality.Decidable.same"
+based_on = "v1:sha256:f5b7fe60d646e478f79612f3dee39a4a2a683eb40b6956b9f824ad9677d2d78e"
+text = "判定两个值是否相等。"
+
+[[entry]]
+kind = "field"
+name = "equality.Decidable.diagonal"
+based_on = "v1:sha256:0bfa33b955ba5fb94e8f1e751d0c7cf6fac625b9e9d825688752ae03db7da196"
+text = "每个值都与自身匹配。"
+
+[[entry]]
+kind = "field"
+name = "equality.Decidable.reflects"
+based_on = "v1:sha256:d4060eda7cc71ca60eb040d3948eede0c90aebed8a3d35a439a3ebb87c886166"
+text = "将一次成功的判定转化为 `x ~= y` 的证明。"
+
+[[entry]]
+kind = "fn"
+name = "equality.of_equal"
+based_on = "v1:sha256:d083b0aca5e05e20f85734661445d9816384233eea6fa2ea56f4a0f16d9dc41d"
+text = "由 `x ~= y` 推出测试命中，方向与 `Decidable.reflects` 相反。"
+
+[[entry]]
+kind = "fn"
+name = "equality.symmetric"
+based_on = "v1:sha256:aba3c28710b5097d99345d6151271719fa8be9cadca350dde7f551d02a046bfd"
+text = "交换两个输入不会改变相等判定的结果。"
+
+[[entry]]
+kind = "static"
+name = "equality.empty"
+based_on = "v1:sha256:5b0ab5a9b58480ed73e05cdbbad38280483444a516e1f328f4dff528f505408f"
+text = "`Empty` 上的相等判定。该类型没有可供比较的值。"
+
+[[entry]]
+kind = "static"
+name = "equality.unit"
+based_on = "v1:sha256:a027ebb78c519b1266dc978de1db40f71ed74e0d5f606dcd5b01df910dd11e49"
+text = "`Unit` 上的相等判定。任意两个输入都相等。"
+
+[[entry]]
+kind = "static"
+name = "equality.bits"
+based_on = "v1:sha256:8f80679f04ec542668bc91b3c2bec12f83e94bbac88690a7429e686d221ddced"
+text = "判断两个比特是否同为真或同为假。"
+
+[[entry]]
+kind = "fn"
+name = "equality.by_cases"
+based_on = "v1:sha256:5eeb64438270ac3260b4c3ae198c10357b716f6c94cce5bb27c7347d4d8ae859"
+text = "按相等判定分情况。命中时给出等式，未命中时给出由该等式推出矛盾的证明。"
+
+[[entry]]
+kind = "static"
+name = "equality.naturals"
+based_on = "v1:sha256:f6a62cd4384288ac17511636c651615794e2fcadd91a2eea103ba84568e55c8f"
+text = "用 `Nat.same` 判定两个自然数是否相等。"
+
+[[entry]]
+kind = "static"
+name = "equality.integers"
+based_on = "v1:sha256:86215b32dc88ff674aeb269fa66129fb4e24d6548e3ed7733ff42bbc47d53a9d"
+text = "用 `Int.same` 判定整数相等性。负数与非负数不会匹配。"
+
+[[entry]]
+kind = "fn"
+name = "equality.pull"
+based_on = "v1:sha256:1b6e8279f8e995482a3d123430fd34122ad873190f679fe010936601abc78659"
+text = "用同构 `e` 将 `A` 中的值映到 `B`，再比较它们的像。"
+
+[[entry]]
+kind = "fn"
+name = "equality.product"
+based_on = "v1:sha256:94e5f240ce480c13752b4c64c343f5939f0788c5ba3fd6d47b46df7af6c4cc5d"
+text = "两个二元组相等，当且仅当第一分量和第二分量分别相等。"
+
+[[entry]]
+kind = "fn"
+name = "equality.either"
+based_on = "v1:sha256:09164cbcae8a011278e6bedf39104d8b9e7c2d22d06d5323883a006aa61135b8"
+text = "不交并中的下标只在各自一侧作比较，来自不同侧的下标一定不相等。"
+
+[[entry]]
+kind = "fn"
+name = "equality.member"
+based_on = "v1:sha256:35233904787438cebccd29a47e2523f4fe6e03ab045e4fe92d5db1a549621f86"
+text = "逐项判等，找出指定下标在完整枚举中的位置。"
+
+[[entry]]
+kind = "fn"
+name = "equality.lists"
+based_on = "v1:sha256:a36721b73b6e76c03c13a56ae7211b463c34f947e8fb38c071bb6227d54e684a"
+text = "逐项比较列表。长度和顺序都必须相同，重复项也参与比较。"

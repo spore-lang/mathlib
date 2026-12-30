@@ -1,5 +1,9 @@
 [default]
 extend-ignore-re = ["re-actors/alls-green"]
 
+[default.extend-identifiers]
+# Hom denotes a homomorphism, not “Home”.
+Hom = "Hom"
+
 [default.extend-words]
 arbitre = "arbitre"

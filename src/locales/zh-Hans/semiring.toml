@@ -1,0 +1,183 @@
+format = 1
+language = "zh-Hans"
+module = "semiring"
+
+[[entry]]
+kind = "module"
+name = "semiring"
+based_on = "v1:sha256:60442e2d45ad68030e32d69a436c756575227b92ecdcd7b4b4bdc1a744b15fb7"
+text = "带乘法单位元的半环、半环同态与自然数到半环的映射。"
+
+[[entry]]
+kind = "type"
+name = "semiring.Semiring"
+based_on = "v1:sha256:cbf51b9f9887f0efcb4024f83fcbf02625edb0e38a789ddab94200bfeebd3a3b"
+text = "加法构成交换幺半群，乘法构成幺半群，乘法对加法满足分配律，零是乘法吸收元。不要求乘法满足交换律，也不要求零和一不同。"
+
+[[entry]]
+kind = "field"
+name = "semiring.Semiring.add"
+based_on = "v1:sha256:6599b0ca53734402a743fcf918b370b89b40d5f207e64d8678f596fe4c8607a5"
+text = "加法，以零为单位元。"
+
+[[entry]]
+kind = "field"
+name = "semiring.Semiring.comm"
+based_on = "v1:sha256:f742f7a78107a27329b6e35ed8dea7074dd7fd8f10dadba707c1a4f76803d7b4"
+text = "加法满足交换律，允许有限和换序。"
+
+[[entry]]
+kind = "field"
+name = "semiring.Semiring.mul"
+based_on = "v1:sha256:c66e87892b1cfb1723f0f9fcf4ee682a65802318ea4c7ca58faa1b8b74f7aea0"
+text = "乘法，以一为单位元。"
+
+[[entry]]
+kind = "field"
+name = "semiring.Semiring.zero_mul"
+based_on = "v1:sha256:b92d2fbade0cb98f17088bc532d933b42da755c17a9524aabda66c70fb0ef5ac"
+text = "左乘零得到零。"
+
+[[entry]]
+kind = "field"
+name = "semiring.Semiring.mul_zero"
+based_on = "v1:sha256:b02fe45ad8cea02bc56a7c00811719422055f2cd751c8f3c700fe1ecb46f7613"
+text = "右乘零得到零。"
+
+[[entry]]
+kind = "field"
+name = "semiring.Semiring.mul_add"
+based_on = "v1:sha256:6375f981f52bc90b741b64d23aeb06fe78ecac0166d010ac6a13271e53622cbd"
+text = "左乘对加法满足分配律。"
+
+[[entry]]
+kind = "field"
+name = "semiring.Semiring.add_mul"
+based_on = "v1:sha256:4b1283f7f025a377e482e487a65865b92907049ca284496db9167613e059d18d"
+text = "右乘对加法满足分配律。"
+
+[[entry]]
+kind = "fn"
+name = "semiring.from_commutative"
+based_on = "v1:sha256:e95c4dd9b352743656f5dba3a574965e1e27357b97aff60e7280c7c7201ec2e8"
+text = "若乘法可交换，只需给出零右乘任意元素的结果和右乘分配律，即可补齐另一侧的定律。"
+
+[[entry]]
+kind = "fn"
+name = "semiring.left"
+based_on = "v1:sha256:2f86993826b57405b66a2af161b02565f4cbbe8f0cb0a52d7d9c69c452eecc47"
+text = "左乘 `x` 是加法同态，可用 `fold.map` 将左乘分配到有限和的各项。"
+
+[[entry]]
+kind = "fn"
+name = "semiring.right"
+based_on = "v1:sha256:9db1475cc2a29de96d18f23bfd74b51ef3d24db7d2d3d9200b87839d5034dcba"
+text = "右乘 `x` 给出的加法同态，无需交换因子。"
+
+[[entry]]
+kind = "fn"
+name = "semiring.mul_indicator"
+based_on = "v1:sha256:1e7b3d224d0bc9eec487620c89695b8928687d17ddf3acf001cce682df6a2084"
+text = "在标量右侧乘布尔指示值。条件满足时保留该标量，否则得到零。"
+
+[[entry]]
+kind = "fn"
+name = "semiring.two"
+based_on = "v1:sha256:3b661713609a59f35c6f92d6dabeeff1691d800c8454ed7e4f34326d356352fd"
+text = "两个一的和。在二元域等半环中，这个值可以等于零。"
+
+[[entry]]
+kind = "fn"
+name = "semiring.two_mul"
+based_on = "v1:sha256:a46a5167fe0b815df5329744684955382298aafa4f8c3739185f60ccfed0d30e"
+text = "左乘二等于把输入与自身相加。"
+
+[[entry]]
+kind = "fn"
+name = "semiring.square_add"
+based_on = "v1:sha256:ec6b41c9ac04f2612dbeeb804f775fa97f0d4d6f1d84e4678e135652ebb90127"
+text = "将和的平方展开为 `x² + 2xy + y²`。只要求这两个加数彼此可交换。"
+
+[[entry]]
+kind = "type"
+name = "semiring.Hom"
+based_on = "v1:sha256:359e761314d234774cf7b60f92cbb76f5f66973468d1599bcd8fc95ab0de376c"
+text = "同时保持加法和乘法两种幺半群结构的映射，包括保持两个单位元。"
+
+[[entry]]
+kind = "field"
+name = "semiring.Hom.apply"
+based_on = "v1:sha256:22210437fd46b3aaf495c614dc990a840f067ba262c399388894a03a68f9672f"
+text = "将源半环中的标量映入目标半环。"
+
+[[entry]]
+kind = "field"
+name = "semiring.Hom.zero"
+based_on = "v1:sha256:dd7780d8e998c2d9aab9e7434735bbc5a0088a3183cb2e02a10ceb7cc1bb4d70"
+text = "保持空和，也就是零。"
+
+[[entry]]
+kind = "field"
+name = "semiring.Hom.add"
+based_on = "v1:sha256:bf0f27c9ec3b8157ed690a27da57e27c18bfe310af2e62211b3fd18ee1aef54f"
+text = "保持加法。"
+
+[[entry]]
+kind = "field"
+name = "semiring.Hom.one"
+based_on = "v1:sha256:7d27061bdef68d7ea7b847393faa1ba7d97368ebe4cca1734c907d20fd316983"
+text = "保持空积，也就是一。"
+
+[[entry]]
+kind = "field"
+name = "semiring.Hom.mul"
+based_on = "v1:sha256:9a05118c7686d97c44ff63973d7419f15dda746b9ccfa359baed4e7e1595b2ac"
+text = "保持乘法和因子顺序。"
+
+[[entry]]
+kind = "fn"
+name = "semiring.additive"
+based_on = "v1:sha256:294dc42ad07c90ca642a5efb8a60fd0763cf61c9cb33e12bcbc2bb5396be9355"
+text = "只取半环同态的加法部分，用于有限求和。"
+
+[[entry]]
+kind = "fn"
+name = "semiring.multiplicative"
+based_on = "v1:sha256:8f065bb65f548a38e2a8d04670ccfa6110d5c674089f66c544b7004214c9f11d"
+text = "只取半环同态的乘法部分，用于幂和有序积。"
+
+[[entry]]
+kind = "fn"
+name = "semiring.identity"
+based_on = "v1:sha256:0a7692728259b363e800d8ce49ce348feb946bd3eea02aba2c8c4ac0526e2728"
+text = "半环的恒等同态。"
+
+[[entry]]
+kind = "fn"
+name = "semiring.compose"
+based_on = "v1:sha256:ae54f3ed251e89ad85facd76d8ccf330382bef962ac82aece2de9c7caa1d0d11"
+text = "复合半环同态，先应用 `f`，再应用 `g`。"
+
+[[entry]]
+kind = "fn"
+name = "semiring.nat_comm"
+based_on = "v1:sha256:6213e271c61acd1c08ca9f5380ab829d2d950890d336f4e7ca24f06cf19322c9"
+text = "交换自然数乘法的两个因子不改变乘积。"
+
+[[entry]]
+kind = "static"
+name = "semiring.naturals"
+based_on = "v1:sha256:888715506a5eb02c9c39299d9ed709acdf37ac78cc5aa90cebe0056227f5d395"
+text = "自然数加法和乘法构成半环，其中乘法是重复加法。"
+
+[[entry]]
+kind = "fn"
+name = "semiring.cast"
+based_on = "v1:sha256:b8bf027cece69a71fe66fccddea9ee445536d5d9d63909162a29b6d0a17698d7"
+text = "将自然数映到半环 `s` 中相应多个一的和。"
+
+[[entry]]
+kind = "fn"
+name = "semiring.cast_unique"
+based_on = "v1:sha256:d565ce8a5e0efadc5dc9360b49975d91fcb77f6c3ff7de52b9ab28626eb0f966"
+text = "从自然数出发的保幺半环同态都与 `cast` 逐点相等。"

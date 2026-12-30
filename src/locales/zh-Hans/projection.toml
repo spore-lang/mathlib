@@ -1,0 +1,159 @@
+format = 1
+language = "zh-Hans"
+module = "projection"
+
+[[entry]]
+kind = "module"
+name = "projection"
+based_on = "v1:sha256:79011fee55d006a644e45ae03104787f403de23da21d72bbf634a6247d7cd881"
+text = "利用像的有限基提升线性映射，并构造源上的互补投影。"
+
+[[entry]]
+kind = "fn"
+name = "projection.preimages"
+based_on = "v1:sha256:a5a1223fda948716ea3b13f5671c91dcff751b583bd855232bb6f171076888f6"
+text = "从像基向量的成员见证中，逐个取出属于 `p` 的原像。"
+
+[[entry]]
+kind = "fn"
+name = "projection.map_preimages"
+based_on = "v1:sha256:87c2e10454eb4a962764c5cd7cdddb85edf6520499f010d036d78af23d262f84"
+text = "对选定原像的线性组合施加 `f`，得到像基下系数相同的组合。"
+
+[[entry]]
+kind = "fn"
+name = "projection.preimages_basis"
+based_on = "v1:sha256:3cc9dc057285b747cde67acf5c3412e8ed55dbe9c4d82ea027b353233d62b14b"
+text = "由像基选定的原像构成其张成子模的一组基。施加 `f` 即能区分所有系数，即使 `f` 在源上不是单射。"
+
+[[entry]]
+kind = "fn"
+name = "projection.lift"
+based_on = "v1:sha256:6bb699883d448ff40274da1fa8c635c14bc9e9b2f957d0cfd9cf597b4813328a"
+text = "将 `g` 沿 `f` 提升为取值于 `p` 的线性映射。为各个输出提供的原像无需随输入线性变化。提升时只线性组合像基向量选定的原像。"
+
+[[entry]]
+kind = "fn"
+name = "projection.lift_inside"
+based_on = "v1:sha256:9e83bcd8ed95da99838f7f87ac4b61a2403502e7bd55b67e6bd9c79ef0dbd454"
+text = "提升所得的向量属于指定的源子模。"
+
+[[entry]]
+kind = "fn"
+name = "projection.map_lift"
+based_on = "v1:sha256:54e044efa3420a7a1bebdff9efa6c3770d1d182d83073880364240ee322bfc02"
+text = "先提升再施加 `f`，在每个输入上都恢复 `g` 的值。"
+
+[[entry]]
+kind = "fn"
+name = "projection.lift_span"
+based_on = "v1:sha256:4f91d28557b1a3de060ceb71d321125365ce844b1dce6949e2f382618f2282d2"
+text = "即使像基为空，`lift` 的值也属于选定原像的张成子模。"
+
+[[entry]]
+kind = "fn"
+name = "projection.lift_unique"
+based_on = "v1:sha256:6411f9c1d6d37e937421ae1441cdb79ef3dada7db9f520c22d2497452cc0346e"
+text = "在选定原像的张成子模中，提升给出的原像唯一；在整个 `p` 中则未必唯一。"
+
+[[entry]]
+kind = "fn"
+name = "projection.lift_eq"
+based_on = "v1:sha256:93388d8cbdca8e0da53e9fa084e32ea3eaac17b445f0c2751d864a7ee30182ca"
+text = "固定像的基及其原像后，相同的输出提升到同一个向量。输入和逐点给出的成员见证都可以不同。"
+
+[[entry]]
+kind = "fn"
+name = "projection.lift_at"
+based_on = "v1:sha256:bd7fb14024ce7a467ebd9f5a24b60f654c8ffbed77caecb5aa1f933aa7f722d3"
+text = "输出为像基向量时，提升取基中选定的原像，而不是逐点提供的原像。"
+
+[[entry]]
+kind = "fn"
+name = "projection.representative"
+based_on = "v1:sha256:b698836ec42389e58591fb814bf4067ca08761a5954f18063cad36657bc7d347"
+text = "为 `f` 的每个非空原像集线性地选取一个代表。只需给出像的基。选取结果取决于像基中保存的原像。"
+
+[[entry]]
+kind = "fn"
+name = "projection.map_representative"
+based_on = "v1:sha256:a382273a32d7c62e17edfdaa09d1c8030ae8a27a699ec93408f82a29a1894e61"
+text = "代表向量与原向量的像相同。"
+
+[[entry]]
+kind = "fn"
+name = "projection.representative_span"
+based_on = "v1:sha256:4a222cdad12d0c741d87d9c9497a2281ba2b5154ba204316ce4fb8c5254f726c"
+text = "代表向量属于选定原像的张成子模，给出 `decompose_unique` 中的第二个分量。"
+
+[[entry]]
+kind = "fn"
+name = "projection.fixes_span"
+based_on = "v1:sha256:7ffcf331f2d9726b50d8123262a40770e08b7d95bf7f7bd0929e307f52323fe2"
+text = "选定原像的任意线性组合都是它自己的代表。"
+
+[[entry]]
+kind = "fn"
+name = "projection.idempotent"
+based_on = "v1:sha256:8beddc2988a73dea31de50fdbc289b48776e298854907f9bb752335d3e84b596"
+text = "再取一次代表不会改变结果。此结论无需加法逆元。"
+
+[[entry]]
+kind = "fn"
+name = "projection.kills_kernel"
+based_on = "v1:sha256:554251658c38bc0b11add5284321d1cebcb875fe51ce31fbe23355e52e1a46b9"
+text = "核中向量的代表都是零向量。"
+
+[[entry]]
+kind = "fn"
+name = "projection.complement"
+based_on = "v1:sha256:7cc721a99ef4c24cafffdff4a53a877c61171d97323846a121a2d1ef6e4cabd1"
+text = "从恒等映射减去一个自同态。若原映射幂等，所得互补映射也幂等。"
+
+[[entry]]
+kind = "fn"
+name = "projection.decompose"
+based_on = "v1:sha256:a8c3be6d24ed626601a5ec48a45e9ac4cb9d6bac45409459cd57039c6a75036b"
+text = "互补映射与原映射之和是恒等映射，此处不要求幂等。"
+
+[[entry]]
+kind = "fn"
+name = "projection.complement_fixes"
+based_on = "v1:sha256:627014b0ceb33cb531774f87df98ae9445e993cb61c5ca55f30d6dcb054cad27"
+text = "互补映射固定原映射送到零的每个向量。"
+
+[[entry]]
+kind = "fn"
+name = "projection.complement_in_kernel"
+based_on = "v1:sha256:193851dc7c5f7b40524801ef70aa8a8f712cc82ccb55aa0e818485f7bf6507b6"
+text = "若在 `x` 处施加两次 `h` 与施加一次相同，则互补分量属于它的核。"
+
+[[entry]]
+kind = "fn"
+name = "projection.complement_idempotent"
+based_on = "v1:sha256:8e16ca5b3752c7f0fd86704e77580a0838b35f4b056c143e6932b2aa4f1ec5f4"
+text = "若 `h` 在 `x` 处幂等，则互补映射在该点也幂等。"
+
+[[entry]]
+kind = "fn"
+name = "projection.kernel"
+based_on = "v1:sha256:91d07f60ba6a6976cdcf3f88137f77e0f072d56fdc07d179e2d5de2d78e1af7f"
+text = "减去代表向量就得到核上的投影。只有源向量需要加法逆元。"
+
+[[entry]]
+kind = "fn"
+name = "projection.in_kernel"
+based_on = "v1:sha256:1e783bdcabca603d6b040155e2b54b196d913ade295fd2260d6f4ed5b741dc7f"
+text = "原向量与选定代表之差属于核。"
+
+[[entry]]
+kind = "fn"
+name = "projection.kernel_fixes"
+based_on = "v1:sha256:a8a1a7ab5244f11854c3cf9f0204ce7020df75fe23332f4ec80e4b3c689f101f"
+text = "核投影固定每个核向量；结合 `in_kernel` 即得幂等性。"
+
+[[entry]]
+kind = "fn"
+name = "projection.decompose_unique"
+based_on = "v1:sha256:1a4c3bf68df0bcd7260869978952ef7f81e1a357c9910624601f8196453f1fe9"
+text = "若将 `x` 写成核向量与选定原像的线性组合之和，则两个分量都唯一。"

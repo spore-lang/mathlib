@@ -1,0 +1,99 @@
+format = 1
+language = "zh-Hans"
+module = "ring"
+
+[[entry]]
+kind = "module"
+name = "ring"
+based_on = "v1:sha256:206e7acb0488eb2289fc24d55222dcadf5f63921ad97640c2efa0a0df8d7f765"
+text = "环与减法、整数环，以及从整数环出发的典范同态。"
+
+[[entry]]
+kind = "type"
+name = "ring.Ring"
+based_on = "v1:sha256:131a25c21ed6ee2d71bbb8636112d2f5009dff07e475514cd52ddfd4d80727bb"
+text = "具有加法逆元的半环，不要求乘法可交换。"
+
+[[entry]]
+kind = "field"
+name = "ring.Ring.base"
+based_on = "v1:sha256:43790a6ffeed2d0226a82ee97c9088d710a7bad84d98ba44364ff85c0d3a75e0"
+text = "加法和乘法的幺半群结构及两者间的定律，可直接用于半环上的构造。"
+
+[[entry]]
+kind = "field"
+name = "ring.Ring.negatives"
+based_on = "v1:sha256:bfab072a1939c426c00c2943946a691bcaa08fadfb8be684c83fe6684d030cb2"
+text = "各元素的加法逆元及其左逆元律。"
+
+[[entry]]
+kind = "fn"
+name = "ring.sub"
+based_on = "v1:sha256:09fb97fd3293d838a3105275fff51bd5cbf6e49dd6511cef3c470fa89658c85c"
+text = "减去 `y`，也就是在右侧加上它的相反数。"
+
+[[entry]]
+kind = "fn"
+name = "ring.sub_eq_zero"
+based_on = "v1:sha256:d51a4f2ff4f15bbd181a96e2e8a83cc0f892f12c46d61061db23dd6e5a583e7b"
+text = "若两数之差为零，则两数相等。"
+
+[[entry]]
+kind = "fn"
+name = "ring.neg_mul"
+based_on = "v1:sha256:b1c485e12e67151d680c1baf0135d664d4f8b0cbff0375b41184593f1c5d0994"
+text = "将左因子取负，得到原乘积的相反数。"
+
+[[entry]]
+kind = "fn"
+name = "ring.mul_neg"
+based_on = "v1:sha256:a4799283ff6f62be07dfbc4f3b4fed3cb30641a745e88bb8a27e30afd513a375"
+text = "将右因子取负，得到原乘积的相反数。"
+
+[[entry]]
+kind = "fn"
+name = "ring.neg_mul_neg"
+based_on = "v1:sha256:641a280de6c8fb7be3081c4eebfd6b8ce09163e2d6b5222b090fde8f148149d0"
+text = "在任意环中，同时将两个因子取负不改变乘积。"
+
+[[entry]]
+kind = "fn"
+name = "ring.map_sub"
+based_on = "v1:sha256:b151e64eca8dc08339b6ef1d96b3adc68ea7241503479526eec76a6644853b7f"
+text = "环之间的加法同态自动保持减法，无需保持乘法。"
+
+[[entry]]
+kind = "fn"
+name = "ring.int_comm"
+based_on = "v1:sha256:c29ad9d3343cfd96e4106b18aa1353b52ee3d7f5398d451acb00e4cd53238a7f"
+text = "左乘和右乘给出的加法同态在整数一上的取值相同，因此逐点相等。"
+
+[[entry]]
+kind = "static"
+name = "ring.integers"
+based_on = "v1:sha256:b28c215761c8ce4e32c621095732522cc1eb39223927bcf16f34de95bf4fc6eb"
+text = "由内置整数加法、取负和乘法构成的整数环。"
+
+[[entry]]
+kind = "static"
+name = "ring.of_nat"
+based_on = "v1:sha256:b708f70e1d6aea401f7c32c6eaffa0a71cefbe25e52654433d13c9e9695872e1"
+text = "用 `Int.of_nat` 将自然数嵌入整数，保持加法和乘法。"
+
+[[entry]]
+kind = "fn"
+name = "ring.nat_cast_injective"
+based_on = "v1:sha256:c653d3f6abeaf36e9690983ff81c4a33dde6bd1b07f61958b55e296751ba2fd8"
+text = "从自然数到整数环的映射是单射。对两边分别取绝对值即可恢复原来的自然数。"
+
+[[entry]]
+kind = "fn"
+name = "ring.cast"
+based_on = "v1:sha256:9274771e31d4259de9a6c7c55368d250d08dfcec7a455aa4788008ac93e2da9a"
+text = "用一的整数倍将整数映入任意环，负数对应相反数。"
+
+[[entry]]
+kind = "fn"
+name = "ring.cast_unique"
+based_on = "v1:sha256:dd4984e59a1269b8e32f0eb76949e40e1f0ef04d3fe91bbee08500f8c154a307"
+text = "从整数环出发的保幺环同态都与 `cast` 逐点相等。"

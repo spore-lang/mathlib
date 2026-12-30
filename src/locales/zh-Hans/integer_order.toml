@@ -1,0 +1,75 @@
+format = 1
+language = "zh-Hans"
+module = "integer_order"
+
+[[entry]]
+kind = "module"
+name = "integer_order"
+based_on = "v1:sha256:d039b2e28c97cae386efa3629ddd7bdbdd26264d4d76f1495463e7508ce60aab"
+text = "整数的大小关系，以及和、差与平方的界。"
+
+[[entry]]
+kind = "fn"
+name = "integer_order.reflexive"
+based_on = "v1:sha256:0b3c678c0cdde3ed759558ab2094701913c207f0097612d909acca4cdcd4b386"
+text = "任意整数都小于或等于自身。"
+
+[[entry]]
+kind = "fn"
+name = "integer_order.trans"
+based_on = "v1:sha256:5400b0380c943c61e9ad3eeb96026470717ca40d76243540da7b2565fd0d5d05"
+text = "由 `a <= b` 和 `b <= c`，根据传递性得到 `a <= c`。"
+
+[[entry]]
+kind = "fn"
+name = "integer_order.of_not_le"
+based_on = "v1:sha256:b4308f58dcb11824534b9e702752a1f025a6fd7922f16e01682d0f160bb4d268"
+text = "排除 `x <= y` 后，就能推出 `y <= x`。"
+
+[[entry]]
+kind = "fn"
+name = "integer_order.negate_bound"
+based_on = "v1:sha256:5dcf415aedba96b09945cda8b6dffdf18dad2e429c30bc4b46bffb4e89d8ac38"
+text = "将 `a <= b` 两边同时取相反数，不等号反向，得到 `-b <= -a`。"
+
+[[entry]]
+kind = "fn"
+name = "integer_order.subtract_self"
+based_on = "v1:sha256:0c953c9a1d7943d5695da12894ac7062f08cd2b0199983f735fcb2c9848a7c72"
+text = "任意整数减去自身都等于零。"
+
+[[entry]]
+kind = "fn"
+name = "integer_order.translate"
+based_on = "v1:sha256:74dc273bbe6e8f6a381039556a3e2d9a5f05824f86d50c6074760a6c55f0a5de"
+text = "不等式两边同加一个整数，方向不变。所加的整数可以是负数。"
+
+[[entry]]
+kind = "fn"
+name = "integer_order.add_bound"
+based_on = "v1:sha256:31d8a5af1f56df4334cfb048f630ffcb2167fea5411318f2391a8a3a39ee09fc"
+text = "把 `a <= b` 和 `c <= d` 的左右两边分别相加，得到 `a + c <= b + d`。"
+
+[[entry]]
+kind = "fn"
+name = "integer_order.subtract_bound"
+based_on = "v1:sha256:3327b9f1c4497ea45af951ce5ea381f573af690ac2315137a21cd7eb31149010"
+text = "用被减数的上界 `a <= b` 和减数的下界 `d <= c`，可得 `a - c <= b - d`。"
+
+[[entry]]
+kind = "fn"
+name = "integer_order.subtract_nonnegative"
+based_on = "v1:sha256:771ad63225bd498d1404e4e33228cf921ce1a9e9dea7e72798ceb9cf7dee42a5"
+text = "当 `b <= a` 时，差 `a - b` 不小于零。"
+
+[[entry]]
+kind = "fn"
+name = "integer_order.subtract_nonpositive"
+based_on = "v1:sha256:5eaf861c7383a6c79d55a257f512565832cfd0a5d8be6b40082dd7b2e21342d0"
+text = "当 `a <= b` 时，差 `a - b` 不大于零。"
+
+[[entry]]
+kind = "fn"
+name = "integer_order.square_bound"
+based_on = "v1:sha256:f43b8c4e7e6ebd49d141e948db208ebd3e887060898a7566f967c45fec23cf66"
+text = "已知 `a <= b`，若 `0 <= a`，两边平方后不等式仍成立。若去掉非负条件，`-2 <= -1` 两边平方后就成了 `4 > 1`。"

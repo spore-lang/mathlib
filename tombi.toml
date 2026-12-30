@@ -1,0 +1,4 @@
+# Spore names translations after modules; vector.toml is not a Vector configuration.
+[[schemas]]
+path = "schemas/spore-doc-locale.schema.json"
+include = ["src/locales/*/*.toml"]

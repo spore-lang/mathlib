@@ -1,0 +1,249 @@
+format = 1
+language = "zh-Hans"
+module = "span"
+
+[[entry]]
+kind = "module"
+name = "span"
+based_on = "v1:sha256:b94006e7f4dddb6272fbe4004055cabd76445e62a99486f3f04c83e8b1a24866"
+text = "带显式系数的有限张成子模、线性无关与基的判定。"
+
+[[entry]]
+kind = "type"
+name = "span.Expression"
+based_on = "v1:sha256:3d2cb01f2ee1de4deac22c0968d54b91f8a6a6f5eb9ef93ec81b34bdb78b570b"
+text = "用给定向量族表示 `x` 的一组系数和证明。不同下标可以指向同一个向量。"
+
+[[entry]]
+kind = "field"
+name = "span.Expression.coeff"
+based_on = "v1:sha256:5c8e754725bb91ef7df5d5a00fd2a1dc74d9f49db12fa7a65367afb71f25d859"
+text = "每个生成元的左系数，不要求唯一。"
+
+[[entry]]
+kind = "field"
+name = "span.Expression.expands"
+based_on = "v1:sha256:099a795983bfb67a4b17f6807ae90467a5feb56bddfa57f162faa47adbd6fc5d"
+text = "用这些系数对生成元作线性组合，可以得到指定向量。"
+
+[[entry]]
+kind = "fn"
+name = "span.generated"
+based_on = "v1:sha256:acaad8e590c5fb7d44fab7c453a18329837159321627b8727db16947f7aa0ef5"
+text = "能用向量族 `v` 表示的向量构成的子模。成员见证保留实际系数。枚举的是下标，而不是去重后的向量值。"
+
+[[entry]]
+kind = "fn"
+name = "span.concat"
+based_on = "v1:sha256:2e935184835604fdefa468e924c2e70c738a4390153e641d2b15070795bec6b2"
+text = "拼接两个向量的展开，得到它们的和 `x` 的展开。两个向量族可以重叠，也可以有重复向量。"
+
+[[entry]]
+kind = "fn"
+name = "span.split"
+based_on = "v1:sha256:7fa774a7fec9c81d27e826dc0a63d672431baf3e5e169e64d14fb0e1f4a5be94"
+text = "将拼接族中的一个展开拆成两个张成子模中向量的和。每个分量保留原来的系数，无需判定下标是否相等。"
+
+[[entry]]
+kind = "fn"
+name = "span.generator"
+based_on = "v1:sha256:82952d67d7b7cc61a260129a78418e4e1bb9dceafe472fb834756dd8393e3e3e"
+text = "每个生成元都属于张成子模。只要求下标可判等。"
+
+[[entry]]
+kind = "fn"
+name = "span.le"
+based_on = "v1:sha256:beb34c5451e0eaf05da3d1334ec94caa6b3e1665e14880f74f42187863ff9cf4"
+text = "任何包含这些生成元的子模都包含它们张成的子模。这里不需要相等判定。"
+
+[[entry]]
+kind = "fn"
+name = "span.map"
+based_on = "v1:sha256:4d35bf43f28d5ca91b2e8f65b550bcc28fb7016f5e133e71df5ba60e3c645eb3"
+text = "线性映射把原向量的表示变成像向量族中的表示，系数不变。"
+
+[[entry]]
+kind = "fn"
+name = "span.ext"
+based_on = "v1:sha256:13f415c7629d8676bcdfd17b73809b6a1f026d72de5978cda489bb7736474382"
+text = "两个线性映射若在生成元上相同，就在所有能用它们表示的向量上相同。不要求生成元线性无关，也不要求它们张成整个半模。"
+
+[[entry]]
+kind = "fn"
+name = "span.image_le"
+based_on = "v1:sha256:fa8275166f5cc1bef01e554d0745499cb420dbbf67bb026fc068f4ddf2660a59"
+text = "张成子模的像包含在生成元的像所张成的子模中。"
+
+[[entry]]
+kind = "fn"
+name = "span.le_image"
+based_on = "v1:sha256:6e5f898450e89f57dfe30cd7ab2c087b25c681de11c26d92df77ef4f14926663"
+text = "反过来，用生成元的像表示一个向量，就能在原张成子模里构造出它的原像。不要求映射是单射，也无需指定逆映射。"
+
+[[entry]]
+kind = "fn"
+name = "span.Spans"
+based_on = "v1:sha256:1e27358c39168cae2e7b240fc8b7d10ab6a8625a96c000a5fc3442bfe042de8f"
+text = "张成族为每个向量提供一组展开系数。选取系数的过程不必是线性映射。"
+
+[[entry]]
+kind = "fn"
+name = "span.map_spans"
+based_on = "v1:sha256:672f7b002d9a946528a5d46acdc8d4fadfb4ab986ef44d02db88ac2779048297"
+text = "满射线性映射把张成族送到张成族。每个目标向量的原像可以独立选取。"
+
+[[entry]]
+kind = "fn"
+name = "span.surjective_of_spans"
+based_on = "v1:sha256:87daba2ca52a5e1d900ab04857f7dd102274127753e55e8e07f0e6d87c4c9535"
+text = "若给定向量的像张成目标半模，线性映射就是满射。原向量族无需张成源半模。"
+
+[[entry]]
+kind = "fn"
+name = "span.Independent"
+based_on = "v1:sha256:fc6ba3a94886ed689229a4f2e98ad6ca9112ed0827da8e07b18d17cd2a4fdd39"
+text = "线性无关指相等线性组合的系数逐项相等。在半环上，只要求零向量的表示唯一可能更弱。"
+
+[[entry]]
+kind = "fn"
+name = "span.independent_parts"
+based_on = "v1:sha256:e6cb376c11ba084be3f9ee587d9ddc3ed67b447cc915b85237826cd32a543a09"
+text = "拼接后的向量族线性无关，则两侧各自线性无关。无需下标相等判定。"
+
+[[entry]]
+kind = "fn"
+name = "span.of_basis"
+based_on = "v1:sha256:c02a345ea0ce04cf88a263a72bf63e47f86381171d18d424c8a259caa6349a1f"
+text = "一组基通过读取坐标为每个向量提供展开式。"
+
+[[entry]]
+kind = "fn"
+name = "span.of_dual"
+based_on = "v1:sha256:0e4222ad89578269403c3e78b17c64659962e06f0ddf806f2ecd127c26be0e50"
+text = "对偶族即使不张成整个半模，也一定线性无关。"
+
+[[entry]]
+kind = "fn"
+name = "span.coeff_zero"
+based_on = "v1:sha256:432376979a4036a00ad719e6e6c53f15ff4eca937f4d6288bffb5695b2fca7e2"
+text = "线性无关族的线性组合等于零向量时，每个系数都为零。"
+
+[[entry]]
+kind = "fn"
+name = "span.independent_of_zero"
+based_on = "v1:sha256:bc090ce8c0cc940dc8341516902de811f73b0cc1f772470a91167e0cc0fff2c5"
+text = "在环上，只检查等于零向量的线性组合就足以证明线性无关。对两组系数逐项作差，无需交换标量乘法的顺序。"
+
+[[entry]]
+kind = "fn"
+name = "span.independent_of_map"
+based_on = "v1:sha256:7174942ab73f5917cdf5624797db6d65c6cecb84ae67b7a918e6d6e0243b6a9c"
+text = "像向量族线性无关，就能推出原向量族线性无关。映射的核在张成子模以外可以有非零向量。"
+
+[[entry]]
+kind = "fn"
+name = "span.map_independent"
+based_on = "v1:sha256:f25796ec2e83918dd53ff15ff1fa6c0eab93e4145195aea4f5761abfccab7f2e"
+text = "单射线性映射保持线性无关性，不需要线性左逆。"
+
+[[entry]]
+kind = "fn"
+name = "span.coeff_eq"
+based_on = "v1:sha256:e873db581ea574f8763b07c06a33a05a3d3fa8df2915899238760d86568813d8"
+text = "对相等向量的两份展开逐项比较系数。即使见证携带的数据不同，线性无关性也保证系数相同。"
+
+[[entry]]
+kind = "fn"
+name = "span.pull_coord"
+based_on = "v1:sha256:73f276209103bdd9b1587031f64fe1cadb11bfbbe989314e627988ec685d81a6"
+text = "线性映射的值 `f(x)` 在一个线性无关族中的各个坐标都随 `x` 线性变化。只需展开该映射的值，无需给出整个目标半模的基。"
+
+[[entry]]
+kind = "fn"
+name = "span.basis"
+based_on = "v1:sha256:350d90bfe5bc23b2b2ca859e226c24c7f1582babf6c8e7c69f06926c030d8eb2"
+text = "线性无关且张成整个半模的向量族构成基。坐标直接从给定的展开式读取，由系数唯一性证明这些读取映射是线性的，无需加法逆元。"
+
+[[entry]]
+kind = "type"
+name = "span.BasisOf"
+based_on = "v1:sha256:fc3f8ed82ce91b5b92c707b4a5d1a5a30fce4b596385fdbc7c30c399810fbc82"
+text = "子模 `p` 的一组有限基，只为子模中的向量提供坐标。环境半模不必是自由的，坐标也不必能延拓到整个环境半模。"
+
+[[entry]]
+kind = "field"
+name = "span.BasisOf.indices"
+based_on = "v1:sha256:03ee1bf4f4dd97f5dfd1a3eea5f51cdb11ce60bbd807de18396d4f10f50920ee"
+text = "枚举各基向量的下标。"
+
+[[entry]]
+kind = "field"
+name = "span.BasisOf.equal"
+based_on = "v1:sha256:eaa709a585f09ff9dbf4f84abc03fa5640d2d10c3e220f0a15c0a31365af66bc"
+text = "判定下标是否相等，无需比较向量或标量。"
+
+[[entry]]
+kind = "field"
+name = "span.BasisOf.vector"
+based_on = "v1:sha256:74823b620d5afeb3bba3bd5a581ce9d9cf1b1124b060a9bef2d1be3e5bf696ef"
+text = "给出每个下标对应的环境向量。"
+
+[[entry]]
+kind = "field"
+name = "span.BasisOf.member"
+based_on = "v1:sha256:04b4eed11d52b30d0958b49c792e4c1e342e7f24713bff030060129f79c6b419"
+text = "证明每个基向量都属于指定子模。"
+
+[[entry]]
+kind = "field"
+name = "span.BasisOf.express"
+based_on = "v1:sha256:5a98551e62e51e02d1223d9c26b0ddf84b301679cb02f93ba1a5587dd7035006"
+text = "根据成员见证给出向量的展开。"
+
+[[entry]]
+kind = "field"
+name = "span.BasisOf.independent"
+based_on = "v1:sha256:52a592eeb9f9160f897bfa09476955181efa8503f82cea4c0219e62b916a97a8"
+text = "即使成员见证不唯一，展开系数也唯一。"
+
+[[entry]]
+kind = "fn"
+name = "span.generated_basis"
+based_on = "v1:sha256:11a7867dc5dff5611939b5fe02bfeeb997896db73b51e55c4ef72cd5c50e16f0"
+text = "线性无关族是自身张成子模的一组基。成员见证已经给出了系数。"
+
+[[entry]]
+kind = "fn"
+name = "span.whole_basis"
+based_on = "v1:sha256:184abd582ae29dea121b2207bbd599e5f4c0f131bd2ca40a5902d244f4020177"
+text = "把环境半模的基视为全子模的基。"
+
+[[entry]]
+kind = "fn"
+name = "span.as_basis"
+based_on = "v1:sha256:5889abe202185b6a3dbcc14201d7e4b187b531c81461327bf97bfdec0b1db4f5"
+text = "从全子模的基构造能在整个半模上读取坐标的线性映射。"
+
+[[entry]]
+kind = "fn"
+name = "span.zero_basis"
+based_on = "v1:sha256:cb5663471d936c7bc7a0032a6a239bb38b835ce5450e6aa39d70597ce3a34e77"
+text = "即使半环平凡，空族也是零子模的一组基。"
+
+[[entry]]
+kind = "fn"
+name = "span.transfer"
+based_on = "v1:sha256:12c8d81c5103ba27cba5a8ad1dbc7e628e64bdf08c044d06a891b36ab88fd26b"
+text = "沿双向包含关系搬运基，保持各基向量不变。两种成员见证的类型不必相等或同构。"
+
+[[entry]]
+kind = "fn"
+name = "span.transfer_member"
+based_on = "v1:sha256:640c0cddc1b728a325c7ad4c650874c12d24e0727c2ca8c84ad85071babcbdab"
+text = "搬运基时保留 `forward` 给出的那份见证，包括其中选定的原像。"
+
+[[entry]]
+kind = "fn"
+name = "span.image_basis"
+based_on = "v1:sha256:289a85bbe609be6b18ba611fd3e6b38132aa4628b5e42eadb49d4aba151e7e66"
+text = "单射线性映射把一组子模基送到像子模的一组基。从像的成员见证取得原像，沿用它的坐标。"

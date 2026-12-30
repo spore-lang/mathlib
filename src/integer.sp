@@ -1,9 +1,15 @@
+@doc.module("Parity of signed integers, Boolean arithmetic modulo two, and squares as natural numbers.")
+
+import int_add;
+import monoid;
+
 # 取整数最低位。负数的构造参数 k 表示 -(k+1)。
 infixr:30 ">>" = Id.compose;
 
-fn flip(x: Bool) -> Bool { if x { false } else { true } }
+open fn flip(x: Bool) -> Bool { if x { false } else { true } }
 
-pub fn xor(a: Bool, b: Bool) -> Bool { if b { flip(a) } else { a } }
+## Returns true exactly when the two bits differ. This is addition modulo two.
+pub open fn xor(a: Bool, b: Bool) -> Bool { if b { flip(a) } else { a } }
 
 fn cancel(a: Bool) -> (flip(flip(a)) ~= a) {
     match a { Bool.True {} => refl(true), Bool.False {} => refl(false) }
@@ -17,15 +23,26 @@ fn flip_both(a: Bool, b: Bool) -> (xor(a, b) ~= xor(flip(a), flip(b))) {
     match b { Bool.True {} => refl(flip(a)), Bool.False {} => Id.reverse(cancel(a)) }
 }
 
-fn swap(a: Bool, b: Bool) -> (xor(a, b) ~= xor(b, a)) {
+## Exchanging the two inputs of `xor` preserves the result.
+pub fn xor_comm(a: Bool, b: Bool) -> (xor(a, b) ~= xor(b, a)) {
     match a {
         Bool.False {} => match b { Bool.False {} => refl(false), Bool.True {} => refl(true) },
         Bool.True {} => match b { Bool.False {} => refl(true), Bool.True {} => refl(false) }
     }
 }
 
+## Boolean addition modulo two, with `false` as identity.
+pub open static xor_monoid = monoid.Monoid[Bool] {
+    unit: false, join: xor, left: x => xor_comm(false, x), right: x => refl(x),
+    assoc: (x, y, z) => match z {
+        Bool.False {} => refl(xor(x, y)),
+        Bool.True {} => flip_right(x, y)
+    }
+};
+
 fn low(n: Nat) -> Bool { Nat.induct(_ => Bool, false, (_, b) => flip(b), n) }
 
+## Tests whether an integer is odd. For example, `odd(-3)` is true.
 pub fn odd(x: Int) -> Bool {
     Int.induct(_ => Bool, low, k => flip(low(k)), x)
 }
@@ -40,7 +57,7 @@ fn mixed(a: Nat, b: Nat) -> (
     odd(Int.of_nat(a) + Int.neg_succ(b)) ~= xor(low(a), flip(low(b)))
 ) {
     match a {
-        Nat.Zero {} => Id.reverse(swap(false, flip(low(b)))),
+        Nat.Zero {} => Id.reverse(xor_comm(false, flip(low(b)))),
         Nat.Succ { previous: let m } => match b {
             Nat.Zero {} => Id.reverse(cancel(low(m))),
             Nat.Succ { previous: let k } => mixed(m, k) >> flip_both(low(m), flip(low(k)))
@@ -54,26 +71,40 @@ fn negatives(a: Nat, b: Nat) -> (
     cancel(low(a + b)) >> sum(a, b) >> flip_both(low(a), low(b))
 }
 
+## The parity of an integer sum is the exclusive or of the two parities.
 pub fn add(x: Int, y: Int) -> (odd(x + y) ~= xor(odd(x), odd(y))) {
     Int.induct(a => odd(a + y) ~= xor(odd(a), odd(y)),
         a => Int.induct(b => odd(Int.of_nat(a) + b) ~= xor(low(a), odd(b)),
             b => sum(a, b), b => mixed(a, b), y),
         a => Int.induct(b => odd(Int.neg_succ(a) + b) ~= xor(flip(low(a)), odd(b)),
-            b => mixed(b, a) >> swap(low(b), flip(low(a))), b => negatives(a, b), y),
+            b => mixed(b, a) >> xor_comm(low(b), flip(low(a))), b => negatives(a, b), y),
         x)
 }
 
+## The additive homomorphism from integers to bits given by `odd`.
+pub open static parity = monoid.Hom[Int, Bool, int_add.addition, xor_monoid] {
+    apply: odd, unit: refl(false), join: add
+};
+
+## Every bit is its own inverse under exclusive or.
+pub open static xor_inverses = monoid.Inverses[Bool, xor_monoid] {
+    inv: b => b, left: b => Bool.induct(x => xor(x, x) ~= false, refl(false), refl(false), b)
+};
+
+## The sum of two copies of any integer is even.
 pub fn double(x: Int) -> (odd(x + x) ~= false) {
-    let same = (b: Bool) => Bool.induct(x => xor(x, x) ~= false, refl(false), refl(false), b);
-    add(x, x) >> same(odd(x))
+    add(x, x) >> xor_inverses.left(odd(x))
 }
 
-fn next(n: Nat) -> Nat { Nat.Succ { previous: n } }
+open fn next(n: Nat) -> Nat { Nat.Succ { previous: n } }
 
-pub fn magnitude(x: Int) -> Nat { Int.induct(_ => Nat, n => n, next, x) }
+## Returns the absolute value as a natural number. For `Int.neg_succ(k)` it is `k + 1`.
+pub open fn magnitude(x: Int) -> Nat { Int.induct(_ => Nat, n => n, next, x) }
 
-pub fn square(x: Int) -> Nat { magnitude(x) * magnitude(x) }
+## Squares the magnitude of an integer and returns a natural number.
+pub open fn square(x: Int) -> Nat { magnitude(x) * magnitude(x) }
 
+## Adding two to a natural number does not change its parity after conversion to an integer.
 pub fn period(n: Nat) -> (odd(Int.of_nat(next(next(n)))) ~= odd(Int.of_nat(n))) {
     cancel(low(n))
 }
@@ -83,6 +114,12 @@ fn nonzero[A: Type@<0>](n: Nat, h: next(n) ~= Nat.Zero {}) -> A {
         x => match x { Nat.Zero {} => A, Nat.Succ { ... } => Unit }, h, ())
 }
 
+## One is not zero in the integers. This supplies the nontriviality hypothesis for dimension bounds.
+pub fn one_ne_zero(h: 1 ~= 0) -> Empty {
+    nonzero(Nat.Zero {}, Id.map(magnitude, h))
+}
+
+## An integer whose square is zero must itself be zero.
 pub fn square_zero(x: Int, h: square(x) ~= Nat.Zero {}) -> (x ~= 0) {
     Int.induct(y => (square(y) ~= Nat.Zero {}) -> (y ~= 0),
         n => match n {
@@ -93,13 +130,9 @@ pub fn square_zero(x: Int, h: square(x) ~= Nat.Zero {}) -> (x ~= 0) {
         x)(h)
 }
 
-fn opposite(x: Int) -> (odd(Int.negate(x)) ~= odd(x)) {
-    Int.induct(y => odd(Int.negate(y)) ~= odd(y),
-        n => match n {
-            Nat.Zero {} => refl(false),
-            Nat.Succ { previous: let k } => refl(flip(low(k)))
-        },
-        k => refl(flip(low(k))), x)
+## An integer and its additive inverse have the same parity.
+pub fn opposite(x: Int) -> (odd(Int.negate(x)) ~= odd(x)) {
+    monoid.map_inverse(parity, int_add.opposites, xor_inverses, x)
 }
 
 fn toggle(a: Bool, b: Bool) -> (
@@ -119,22 +152,27 @@ fn positive_product(n: Nat, y: Int) -> (
             add(Int.of_nat(k) * y, y) >> Id.map(b => xor(b, odd(y)), ih) >> toggle(low(k), odd(y)), n)
 }
 
+## An integer product is odd exactly when both factors are odd.
 pub fn product(x: Int, y: Int) -> (odd(x * y) ~= (if odd(x) { odd(y) } else { false })) {
     Int.induct(z => odd(z * y) ~= (if odd(z) { odd(y) } else { false }),
         n => positive_product(n, y),
         k => opposite(Int.of_nat(next(k)) * y) >> positive_product(next(k), y), x)
 }
 
-pub fn bit(x: Bool) -> Int { if x { 1 } else { 0 } }
+## Encodes `false` as integer zero and `true` as integer one.
+pub open fn bit(x: Bool) -> Int { if x { 1 } else { 0 } }
 
+## Taking the parity of an encoded bit recovers the bit.
 pub fn odd_bit(x: Bool) -> (odd(bit(x)) ~= x) {
     match x { Bool.True {} => refl(true), Bool.False {} => refl(false) }
 }
 
+## Adding an even integer leaves the parity of the other summand unchanged.
 pub fn add_even(x: Int, y: Int, h: odd(y) ~= false) -> (odd(x + y) ~= odd(x)) {
     add(x, y) >> Id.map(b => xor(odd(x), b), h)
 }
 
+## The square of an encoded bit is its natural-number indicator, either zero or one.
 pub fn square_bit(b: Bool) -> (square(bit(b)) ~= (if b { next(Nat.Zero {}) } else { Nat.Zero {} })) {
     match b { Bool.False {} => refl(Nat.Zero {}), Bool.True {} => refl(next(Nat.Zero {})) }
 }

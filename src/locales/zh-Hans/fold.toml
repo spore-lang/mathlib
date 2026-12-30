@@ -1,0 +1,159 @@
+format = 1
+language = "zh-Hans"
+module = "fold"
+
+[[entry]]
+kind = "module"
+name = "fold"
+based_on = "v1:sha256:6076d692ab586955ecba502962d0c741bd4a2fff4b93e67420c460273579d3d3"
+text = "幺半群上的有序积。只有重排因子的定理需要交换律。"
+
+[[entry]]
+kind = "fn"
+name = "fold.product"
+based_on = "v1:sha256:a21b1d511682c56877de016831690c436a13d7f79e014cf9092428ba2371738f"
+text = "按列表顺序合并 `f` 的值，每次出现都计入。空积为 `m.unit`。"
+
+[[entry]]
+kind = "fn"
+name = "fold.All"
+based_on = "v1:sha256:e6389e7a3938e37b17c013c464533bbab9bca48d7501d8bd9a43ea2f6df591fa"
+text = "按清单顺序把 `xs` 中每个位置的见证保存为嵌套的有序对。空清单只需 `Unit`，相等的值在不同位置可以携带不同的见证。"
+
+[[entry]]
+kind = "fn"
+name = "fold.prove_all"
+based_on = "v1:sha256:60f92396d9ac74d8384b72bba63c1b0ba4f337e57739600287c79a7002737f98"
+text = "根据每次出现的见证，为整个清单构造证据。"
+
+[[entry]]
+kind = "fn"
+name = "fold.use_all"
+based_on = "v1:sha256:b540c220dcac9c329f99e11785e40fe748c42a21fdae92a547262ded7d50eea8"
+text = "取出 `h` 指定位置的见证，无需比较元素是否相等。"
+
+[[entry]]
+kind = "fn"
+name = "fold.tabulate"
+based_on = "v1:sha256:6bd06642bd0f96dfd2ee7cf11a9f4663659f091b3911a574f183a7806e4fd0cc"
+text = "按完整枚举的顺序，为每个下标保存一份见证。查找时逐项判等，取出对应的见证，不再调用 `choose`。"
+
+[[entry]]
+kind = "fn"
+name = "fold.tabulate_at"
+based_on = "v1:sha256:69a986ac5de265ef901265e1c7b9f6faabe2bbc686e722202c710ee4cf6b707e"
+text = "即使同一个下标有多份可选见证，查表得到的也正是建表时选定的那一份。"
+
+[[entry]]
+kind = "fn"
+name = "fold.closed"
+based_on = "v1:sha256:e1523da23d145819393275577b33b39c858ac230d1419c3075a994d0b26d31d0"
+text = "若一个条件在单位元上成立，且对乘法封闭，那么只要它在各个因子上成立，在整个乘积上也成立。只需为 `xs` 中实际出现的项提供证据。"
+
+[[entry]]
+kind = "fn"
+name = "fold.congr"
+based_on = "v1:sha256:f2878fd13221a40d4e462aa7e3107b0199fa29554f664416c2105d53bf3f71e1"
+text = "用逐点等式替换有序积中的各个因子。"
+
+[[entry]]
+kind = "fn"
+name = "fold.congr_off"
+based_on = "v1:sha256:1f7d17e7c6d3cda6616c7a0303f4be91b909c5ab4f50716ae36f46976c197754"
+text = "若清单里没有满足 `p` 的项，两组因子在满足它的下标上可以不同。"
+
+[[entry]]
+kind = "fn"
+name = "fold.unit"
+based_on = "v1:sha256:1bbceb32cc34b722c1d299f04563c7f4e0c4fe6420e25a954396d8655922b04e"
+text = "无论列表有多长，所有因子均为单位元时，乘积仍是单位元。"
+
+[[entry]]
+kind = "fn"
+name = "fold.append"
+based_on = "v1:sha256:66edaf4bb280ce6368ea6ed6de2561078809cecad240d4d8339df82cf15185ea"
+text = "将拼接列表上的积拆成前后两段的积，保持原顺序，不需要交换律。"
+
+[[entry]]
+kind = "fn"
+name = "fold.erase_unit"
+based_on = "v1:sha256:1ca3fd0a5c7a85d5f168bbb42c3f86da46d2336f17a95516b959c864c1fbb5ac"
+text = "若成员见证指定的那一项是单位元，就可以删去它，无需交换其他因子的次序。"
+
+[[entry]]
+kind = "fn"
+name = "fold.image"
+based_on = "v1:sha256:c65408d0855600fd8406f855ec3bf138e2cb819a7beb3647b0b403deb7ff5476"
+text = "在经 `f` 映射的列表上对 `g` 求积，等于在原列表上对 `g(f(x))` 求积。"
+
+[[entry]]
+kind = "fn"
+name = "fold.either"
+based_on = "v1:sha256:c18fd0e61ebb6df91bccc2159ee2dd990f4f6a69f6bdec567681047f06791852"
+text = "把不交并上的有序积拆成左侧的积再乘右侧的积。不要求交换律或下标的相等判定。"
+
+[[entry]]
+kind = "fn"
+name = "fold.map"
+based_on = "v1:sha256:1c7f9191b5993595bad52fd20743f685ececcb46b5319c7d4ba4b0ceffd97f62"
+text = "幺半群同态保持有序积，包括空积。"
+
+[[entry]]
+kind = "fn"
+name = "fold.extend"
+based_on = "v1:sha256:1d0b25c861b25e45947718c3800711d28ada8007d5eb20b44a56620a3be1e52d"
+text = "将各项的像依次相乘，把 `f` 延拓为从列表拼接幺半群到 `m` 的同态。"
+
+[[entry]]
+kind = "fn"
+name = "fold.extend_single"
+based_on = "v1:sha256:9810aec6248bb974f65800a3d7320e63fd533834ff839f967787e22be3812bca"
+text = "延拓后的同态将 `[x]` 映到 `f(x)`。"
+
+[[entry]]
+kind = "fn"
+name = "fold.unique"
+based_on = "v1:sha256:792707092245f21d156c1b3da8e2d420382435e52db2a3cd9cf99e2c85073949"
+text = "若同态在单元素列表上的取值与 `f` 一致，则它在每个列表上都与 `extend` 一致。这种逐点唯一性不需要函数外延性。"
+
+[[entry]]
+kind = "fn"
+name = "fold.pointwise"
+based_on = "v1:sha256:46fb087998d49fbcc5698f3d296ad7c84733817c539cad87d3658b909c7a0169"
+text = "在交换幺半群中，两个沿同一列表求得的积相乘，等于先将对应项相乘再求积。"
+
+[[entry]]
+kind = "fn"
+name = "fold.rectangle"
+based_on = "v1:sha256:03d0f94cb3601d71a1360b2bb338c89971c234620c61e59dff6d194936550d5b"
+text = "先沿 `ys` 逐行求积，再按 `xs` 的顺序合并各行。两个列表都允许为空或含有重复项。"
+
+[[entry]]
+kind = "fn"
+name = "fold.exchange"
+based_on = "v1:sha256:493022fe8ff336056edd44ad07887a959a22a9af51620770513fd0ab983811de"
+text = "在交换幺半群中，按行求积改为按列求积不改变结果。不需要判定下标相等。"
+
+[[entry]]
+kind = "fn"
+name = "fold.rows"
+based_on = "v1:sha256:abde6daf2c81522b7edc7a97cb59202f17c6772ad2b30c204db2715e2d667be2"
+text = "逐行证明第 `x` 行的积等于 `g(x)`，即可替换矩形中的各行。只需比较每行的结果，无需证明函数相等。"
+
+[[entry]]
+kind = "fn"
+name = "fold.select_eq"
+based_on = "v1:sha256:cc72ac5d6d9f548b604fbb055e3527a3ff639776575d34f8ee36308e536e7389"
+text = "若 `term` 在命中时等于选中值、未命中时等于单位元，就可将求积改写为 `selection.mix`。逐项证明即可，不要求原式写成条件表达式。"
+
+[[entry]]
+kind = "fn"
+name = "fold.select"
+based_on = "v1:sha256:45e2839b4ba971da000e036ad6947264062b9f5b552770b6e8ce832cf3c3057d"
+text = "将未选中的因子替换为单位元，等价于在 `selection.mix` 中跳过这些项。"
+
+[[entry]]
+kind = "fn"
+name = "fold.single"
+based_on = "v1:sha256:ecdf59355c79e85a36e120314e2307c3461c65f92d713fa941358dba2f517b52"
+text = "若 `p` 在枚举中只认出 `j`，将其他因子换成单位元后，乘积就是 `f(j)`。不要求任意两个下标都能判等。"

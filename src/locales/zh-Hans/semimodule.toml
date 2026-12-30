@@ -1,0 +1,171 @@
+format = 1
+language = "zh-Hans"
+module = "semimodule"
+
+[[entry]]
+kind = "module"
+name = "semimodule"
+based_on = "v1:sha256:de6d119e3e4a3e47e46afb2a9ff96c9311145f2d14d874215c3b41ef2e712ee3"
+text = "左半模、按分量运算的积与有限线性组合。"
+
+[[entry]]
+kind = "type"
+name = "semimodule.Left"
+based_on = "v1:sha256:e997ef8b8e04004fae492d8e80f74f3cd69f42c65749f3316213880c05d445dc"
+text = "半环在加法交换幺半群上的左作用，满足半模的各条定律。不要求加法逆元，也不要求标量的乘法可交换。"
+
+[[entry]]
+kind = "field"
+name = "semimodule.Left.V"
+based_on = "v1:sha256:e9d2fa453cf77ae49e1a00523f8cbcd435dba274c1c1f0f33994ba32f222c038"
+text = "向量的类型。"
+
+[[entry]]
+kind = "field"
+name = "semimodule.Left.add"
+based_on = "v1:sha256:68e17b2cfa7aa59a5737392acce4c0ea3fdcca730971238c9870ea2f330beea0"
+text = "向量加法及零向量。"
+
+[[entry]]
+kind = "field"
+name = "semimodule.Left.comm"
+based_on = "v1:sha256:b2129ae50ae52406edf2c0e526b311df036ac4e105c233543a2aae1975167bb3"
+text = "向量加法可交换。"
+
+[[entry]]
+kind = "field"
+name = "semimodule.Left.scale"
+based_on = "v1:sha256:457cedd4d6bf9c39a6cb133e7dff566da75a2a6af7e45178b84942c677fbbb72"
+text = "在向量左侧乘以一个标量。"
+
+[[entry]]
+kind = "field"
+name = "semimodule.Left.one"
+based_on = "v1:sha256:5b8d6f4b9377b87c7233cad54a6a84c2b4e4d7a0d4f02ded54588d52e8dca9f9"
+text = "用一数乘不改变向量。"
+
+[[entry]]
+kind = "field"
+name = "semimodule.Left.mul"
+based_on = "v1:sha256:0938cb35ac13e29266522b76e03c4d7dc2b4b604e1afd18de70f8aa80bb586f2"
+text = "用 `a * b` 数乘，等于先用 `b` 再用 `a` 数乘。"
+
+[[entry]]
+kind = "field"
+name = "semimodule.Left.zero_scale"
+based_on = "v1:sha256:2135b67d8703ae3db05add359f30eb278853b2080605e4d04d359a95d86df5dd"
+text = "用零数乘得到零向量。"
+
+[[entry]]
+kind = "field"
+name = "semimodule.Left.scale_zero"
+based_on = "v1:sha256:2dc13e25ac9804f97719869ffa702b2a97960310bafb531b85b5a953fdaedace"
+text = "对零向量数乘仍得零向量。"
+
+[[entry]]
+kind = "field"
+name = "semimodule.Left.add_scale"
+based_on = "v1:sha256:cb0e9c22f0bd8f71bee42c66cfcd708c54d21d2864da9583206962ed6d90bc22"
+text = "用两个标量的和数乘，等于将它们各自数乘的结果相加。"
+
+[[entry]]
+kind = "field"
+name = "semimodule.Left.scale_add"
+based_on = "v1:sha256:994f38a1d138f4375c543831bef340c81807871dae43857f9f98137aff6f1f19"
+text = "对向量和数乘，等于分别数乘后再相加。"
+
+[[entry]]
+kind = "fn"
+name = "semimodule.regular"
+based_on = "v1:sha256:ed1829cf894123c84b2f1090e4ffeea4a03751904eccb3dbfc0bf73d2cedb58f"
+text = "半环通过左乘作用在自身上。"
+
+[[entry]]
+kind = "fn"
+name = "semimodule.action"
+based_on = "v1:sha256:6c95cb00cba9ed4af510af06939fe9b1dcc91ff3087fcaa8aecd4d951dc17f53"
+text = "固定标量的数乘保持向量加法和零向量，即使标量乘法不可交换也是如此。"
+
+[[entry]]
+kind = "fn"
+name = "semimodule.negatives"
+based_on = "v1:sha256:d7b92bf3d3da7951756aefdb5f8d5f3f44ad3220f6abbdbf82eb4d4d785af0be"
+text = "在环上，用负一数乘就给出每个向量的相反向量，不用另给加法群结构。"
+
+[[entry]]
+kind = "fn"
+name = "semimodule.product"
+based_on = "v1:sha256:9d4e5a412f8c53fe9b2b06d89b35b01e0dc43aeeb52e3e1bfb68aab7ba384167"
+text = "同一半环上的两个向量组成有序对，加法与数乘均按分量进行。"
+
+[[entry]]
+kind = "fn"
+name = "semimodule.plane"
+based_on = "v1:sha256:a6371418f51bc36e8bdf6bbb3921db5606727c95a8f4da9d834579365881b924"
+text = "`s` 上的坐标平面：由两个标量组成的有序对，向量运算按分量进行。"
+
+[[entry]]
+kind = "fn"
+name = "semimodule.indicator_scale"
+based_on = "v1:sha256:ef0fe3cec1cfd3027deca9be8ebdbde9f9cac5faf39b4c16bf4b17a36a4f1b88"
+text = "用布尔指示值数乘向量，条件满足时保留向量，否则得到零向量。"
+
+[[entry]]
+kind = "fn"
+name = "semimodule.combine"
+based_on = "v1:sha256:b82e88d2c4ca34154969c08202a3838f86a3b4f468c3e66072d7cee421ce5cbd"
+text = "按 `xs` 中的下标将数乘后的向量相加，重复下标按出现次数计入，空组合为零向量。"
+
+[[entry]]
+kind = "fn"
+name = "semimodule.combine_either"
+based_on = "v1:sha256:6cc519f69bce14243e51997bef7607ded5d3007ae94630dbc53ec64a1d3b25fe"
+text = "以不交并为下标的线性组合等于两侧线性组合之和，先左后右。"
+
+[[entry]]
+kind = "fn"
+name = "semimodule.combine_congr"
+based_on = "v1:sha256:90713253966b20462732a6c0da5686bf4a1671ea2dfcd6a1b94e3c90234c29ae"
+text = "逐项相等的向量族用相同的系数组合，结果相等。无需函数外延性。"
+
+[[entry]]
+kind = "fn"
+name = "semimodule.combine_coeff_congr"
+based_on = "v1:sha256:a247c27f9e3a1ae9c4af3719c2c593771d18e8d2e0a5e75ae5f219f20c8dd7f0"
+text = "只要对应的系数相等，线性组合就相等，无需证明两个函数本身相等。"
+
+[[entry]]
+kind = "fn"
+name = "semimodule.combine_cons"
+based_on = "v1:sha256:fc46eab422e76a982d4ad332b71207c0e43c091e391ced82d95b77c99bd4df4b"
+text = "若首项的下标不在 `tail` 中，把该位置的系数设为 `a` 就只给原组合加上一项。判定 `p` 只需将首项与尾部各位置区分开。"
+
+[[entry]]
+kind = "fn"
+name = "semimodule.combine_zero_of_mem"
+based_on = "v1:sha256:00b6ac9f114375636941e0190d712a8abf91ca3a15e71c9175ede833735e388d"
+text = "只要清单中各位置的系数为零，组合就为零，无需约束表外的系数。"
+
+[[entry]]
+kind = "fn"
+name = "semimodule.combine_zero"
+based_on = "v1:sha256:ce5f6cb7f0a73c764a6109a8685618d63acff9528e9db5c8c5c4145852085776"
+text = "系数全为零时，线性组合是零向量；清单可以为空或有重复下标。"
+
+[[entry]]
+kind = "fn"
+name = "semimodule.combine_single"
+based_on = "v1:sha256:f28dfa90a0d5b1e0696b735faf6b332096d31e20ff64b7c3f9277e2903f484df"
+text = "只在 `j` 处取一、其余位置取零的系数给出该下标对应的向量。判定只需识别这个下标，向量本身可以相同。"
+
+[[entry]]
+kind = "fn"
+name = "semimodule.combine_add"
+based_on = "v1:sha256:1ef755a3caa1c6a224e5540b5aecf96ef2f7272b0e489a413210655239273ca3"
+text = "对同一族向量，系数逐项相加所得的线性组合等于两个原组合的和。"
+
+[[entry]]
+kind = "fn"
+name = "semimodule.scale_combine"
+based_on = "v1:sha256:ec15f81dafcadb95a244805d79ca702c252d668445559ffc2013da18eb61fc98"
+text = "对线性组合数乘，相当于在每个系数的左侧乘上该标量。"

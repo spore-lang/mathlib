@@ -1,0 +1,117 @@
+format = 1
+language = "zh-Hans"
+module = "matrix"
+
+[[entry]]
+kind = "module"
+name = "matrix"
+based_on = "v1:sha256:b38640ecb67024431facbd2b168868825ce26a5012d3ebc26732b942a938ca80"
+text = "矩形整数矩阵的平方和与零列计数界。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.column_sq"
+based_on = "v1:sha256:11cffaf97f42a13fc7c556cee4531d7978a5a8bf19f12c4174f1e9656ffb5f5a"
+text = "沿给定的行列表计算第 `j` 列的平方和，重复的行每次都计入。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.frobenius_sq"
+based_on = "v1:sha256:7242b6a0ba0ff86b1c0446641e3bd15ff479be9848388d56313d0e2d7c99f09f"
+text = "返回矩阵各项的平方和，不开平方根。行列下标可以属于不同类型，重复下标按出现次数计入。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.column_formula"
+based_on = "v1:sha256:f5c5e8ff547359b9b4c1109b082aa1a8222d0bd218eafac60cd7184dc3658e6e"
+text = "将一列的平方和写成沿行下标的 `finite.sum`。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.frobenius_formula"
+based_on = "v1:sha256:d0f42553befb34f4238d998d97c9015e62729559b57637f1b0fc5dcdf67be805"
+text = "将弗罗贝尼乌斯范数的平方写成各列平方和的总和。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.transpose"
+based_on = "v1:sha256:e055fd9332d837c1ac934d86e44f0cca7ad8fa5e2b56c6dfee78c2a6c79873d9"
+text = "交换整数矩阵的行列参数。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.transpose_sq"
+based_on = "v1:sha256:bc126e64b1252ec85abb29ae5ad8b983f1d1aff285ea3066e19c99b3c8a766b6"
+text = "矩阵转置并交换行列下标列表后，平方和不变。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.restrict_cols"
+based_on = "v1:sha256:a38d58af7a0e8d5cbe2f1f259b18a7091ba294b24a5bcc4175a42c0bc28e208b"
+text = "按嵌入选取列不会增加平方和，行列表可以有重复项。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.restrict_rows"
+based_on = "v1:sha256:52fc8575a151a0e0a73ffa67e8b7fef2b0f1676dc1d9d78542070c005ed9e74f"
+text = "按嵌入选取行不会增加平方和，列列表可以有重复项。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.col_blocks"
+based_on = "v1:sha256:cb05d8ca3c91a85f19ba157303bdc5a3cacf58216e487f9e986477068cfc59f4"
+text = "按列标签拆分平方和，`tags` 中的标签每出现一次就计入一块。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.row_blocks"
+based_on = "v1:sha256:686c0708ce4c98946f78b075ef24ec7f0f711921cb9ac65f4cef4546b97c8695"
+text = "按行标签拆分平方和，`tags` 中的标签每出现一次就计入一块。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.pad_rows"
+based_on = "v1:sha256:c356ebfce58a6c43dbf05468165a571eefbed15a30e318415ac5b8e50c0a27e8"
+text = "将每一行复制到 `extra` 的各个位置。若 `keep` 对每行恰好保留一个位置，其余副本补零，则平方和不变。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.zero_entry"
+based_on = "v1:sha256:ee6e0a32c86bac27d5d05d55943586245265b35ccded7c17ac386035c63dfb18"
+text = "若某列的平方和为零，且测试恰好命中一次、命中的行只能是 `i`，则这一行在该列的值为零。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.zero_columns"
+based_on = "v1:sha256:56f6b21a17bd3d0c8f7d6839b9d33d659573f40443eba8219d43e913c9cc4071"
+text = "统计在所列各行上全为零的列数。行列表为空时，所列各列都计入。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.column_bound"
+based_on = "v1:sha256:7db3939cbf2dbf60fa2f08615b4474fe3cd1d1659e42192a0a286038c6c8022a"
+text = "列数不超过零列数加上矩阵平方和，因为每个非零整数列的平方和至少为一。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.indicator"
+based_on = "v1:sha256:3fc1f8a636cfea0d6facab7edba457180ff2555f25666a5c5d4758b9e340031d"
+text = "构造整数矩阵：满足 `p` 的位置填一，其余位置填零。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.one_per_column"
+based_on = "v1:sha256:9681ae2700498e5743d3d53a10dfc99bb7a68f068c310e394f603b8dba3e6d56"
+text = "若每列在所列各行中恰好命中一次，则指示矩阵的平方和等于列数。不要求每行也恰好命中一次。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.relabel"
+based_on = "v1:sha256:5085b533e88b03f40b3161abbc25c7edc5ff154392edd44b3960c95d1b40d038"
+text = "换用新的行列下标类型，通过 `row.pack` 和 `col.pack` 查找原矩阵对应的值。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.reindex_sq"
+based_on = "v1:sha256:26d0658b01a455c368699e91b7583ffc3a38cf2618515150c7eb3921e2f399d6"
+text = "行列分别沿同构换名后，平方和不变。只要新行、列下标的相等性可判定，四份枚举就可以独立选取。"
