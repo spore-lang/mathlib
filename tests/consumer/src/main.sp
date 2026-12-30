@@ -16,6 +16,7 @@ import monoid;
 import nested;
 import operators;
 import reindex;
+import sampling;
 import selection;
 import vector;
 
@@ -166,6 +167,7 @@ fn test_relabel() -> Bool {
 fn main() -> Bool {
     # A list keeps later tests out of the dependent branches of earlier ones.
     let results = [
+        sampling.test_reconstruction(),
         test_row_norm(), test_selected_square(), test_low_bit(), test_halved_dot(), test_parity_sum(), test_relabel(),
         test_squared_span(),
         nested.test_repeated_rows(), nested.test_row_order(), nested.test_combination_of_combinations(),
