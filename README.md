@@ -30,6 +30,8 @@ fn test_row_norm() -> Bool {
 
 在仓库根目录运行 `mise exec -- spore test tests/consumer/spore.toml` 即可验证[完整应用](tests/consumer/src/main.sp)。其中 `test_row_norm` 检查这个例子，`row_bound` 则调用由类型检查器验证的通用定理 `matrix.column_bound`。
 
+如果只选第二列，平方和变成 9。为什么必须证明选取不重复？把第二列选两次，结果就是 18，反而超过了原来的 13。[应用中的 `selected_bound`](tests/consumer/src/main.sp) 用 `finite.Embedding` 给出选取方式、识别所选位置的测试和单射证明，再调用 `matrix.restrict_cols`。
+
 ## 模块
 
 | 模块 | 计算 | 证明 |
@@ -45,8 +47,8 @@ fn test_row_norm() -> Bool {
 | [equality](src/equality.sp) | 积、不交并和列表的相等判定，可沿同构搬运 | `diagonal` 证明自身必命中，`reflects` 将命中还原为等式；`member` 在完整枚举中定位下标 |
 | [fold](src/fold.sp) | 按清单顺序求积、按行求积、从单元素的像构造同态 | `append`、`either`、`map`、`exchange`、`single`、`closed`、`erase_unit`；`prove_all` 和 `use_all` 按位置存取见证，`tabulate_at` 证明按下标查表取回选定的见证 |
 | [reindex](src/reindex.sp) | 凭次数证明构造枚举，计算每个值的贡献 | `histogram`、`same_counts`、`product_iso`、`sum_iso`、`size_iso` |
-| [finite](src/finite.sp) | 计数、自然数求和、积与不交并的枚举、同构换名 | `product_size`、`either_size`、`sum_image`、`sum_pull`、`size_erase` |
-| [measure](src/measure.sp) | 从非空清单里选出权重不高于平均值的项 | `Choice.listed`、`Choice.bound`、`sum_bound`、`zero_budget` |
+| [finite](src/finite.sp) | 计数、自然数求和、积与不交并的枚举、同构换名和单射选取 | `product_size`、`either_size`、`sum_image`、`sum_pull`、`size_erase` |
+| [measure](src/measure.sp) | 从非空清单里选出权重不高于平均值的项 | `Choice.listed`、`Choice.bound`、`sum_bound`、`zero_budget`、`sum_injective` |
 | [selection](src/selection.sp) | 按布尔谓词累加系数 | `read_count` 允许重复；`read_back` 要求目标恰好命中一次 |
 | [integer](src/integer.sp) | 有符号整数的奇偶性、绝对值、平方 | `add`、`product` 证明奇偶运算律，`one_ne_zero` 给出整数环的非平凡性，`square_zero` 从平方为零推出原数为零 |
 | [integer_order](src/integer_order.sp) | 有符号整数的比较、平移、加减与平方 | `subtract_bound` 对减数反向比较，`square_bound` 证明非负整数的平方保持次序 |
@@ -66,6 +68,12 @@ fn test_row_norm() -> Bool {
 | [rank_nullity](src/rank_nullity.sp) | 从核和像的基构造源模或子模的基 | `basis`、`restricted_basis` 构造基；`formula`、`restricted_formula` 证明秩–零化度公式 |
 | [vector](src/vector.sp) | 整数点积 | `parity` 给出点积最低位，`halve` 处理一侧系数全偶的情形 |
 | [matrix](src/matrix.sp) | 矩形整数矩阵的列平方和、总平方和及零列数 | `column_bound` 限制非零列数，`one_per_column` 计算每列恰有一个 1 的指示矩阵平方和 |
+
+## 分块与选取
+
+- `finite.pairs(xs, ys)` 按 `xs` 的顺序为每一项遍历 `ys`，两边的重复项都保留。`measure.sum_pairs` 把积清单的和写成二重和，`measure.exchange` 交换求和顺序。内层的 `finite.subtotal` 与 `finite.sum` 归约到同一表达式，因此[应用中的 `sum_by_column`](tests/consumer/src/main.sp) 可以直接用两层 `finite.sum` 写出结论。
+- `matrix.transpose_sq` 证明转置保持平方和。`row_blocks` 和 `col_blocks` 分别按行、列的第一个下标分块，所有块的平方和加起来等于原值。
+- `matrix.restrict_rows` 和 `restrict_cols` 证明单射选取不会增加平方和。选取的一轴用 `Enumeration`，另一轴可以是带重复项的列表。`pad_rows` 给每行配一组副下标，若每组只有一个位置保留原行，其余位置补零，则平方和不变。
 
 ## 使用边界
 

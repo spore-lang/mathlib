@@ -34,6 +34,48 @@ text = "将弗罗贝尼乌斯范数的平方写成各列平方和的总和。"
 
 [[entry]]
 kind = "fn"
+name = "matrix.transpose"
+based_on = "v1:sha256:e055fd9332d837c1ac934d86e44f0cca7ad8fa5e2b56c6dfee78c2a6c79873d9"
+text = "交换整数矩阵的行列参数。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.transpose_sq"
+based_on = "v1:sha256:bc126e64b1252ec85abb29ae5ad8b983f1d1aff285ea3066e19c99b3c8a766b6"
+text = "矩阵转置并交换行列下标列表后，平方和不变。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.restrict_cols"
+based_on = "v1:sha256:a38d58af7a0e8d5cbe2f1f259b18a7091ba294b24a5bcc4175a42c0bc28e208b"
+text = "按嵌入选取列不会增加平方和，行列表可以有重复项。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.restrict_rows"
+based_on = "v1:sha256:52fc8575a151a0e0a73ffa67e8b7fef2b0f1676dc1d9d78542070c005ed9e74f"
+text = "按嵌入选取行不会增加平方和，列列表可以有重复项。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.col_blocks"
+based_on = "v1:sha256:cb05d8ca3c91a85f19ba157303bdc5a3cacf58216e487f9e986477068cfc59f4"
+text = "按列标签拆分平方和，`tags` 中的标签每出现一次就计入一块。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.row_blocks"
+based_on = "v1:sha256:686c0708ce4c98946f78b075ef24ec7f0f711921cb9ac65f4cef4546b97c8695"
+text = "按行标签拆分平方和，`tags` 中的标签每出现一次就计入一块。"
+
+[[entry]]
+kind = "fn"
+name = "matrix.pad_rows"
+based_on = "v1:sha256:c356ebfce58a6c43dbf05468165a571eefbed15a30e318415ac5b8e50c0a27e8"
+text = "将每一行复制到 `extra` 的各个位置。若 `keep` 对每行恰好保留一个位置，其余副本补零，则平方和不变。"
+
+[[entry]]
+kind = "fn"
 name = "matrix.zero_entry"
 based_on = "v1:sha256:ee6e0a32c86bac27d5d05d55943586245265b35ccded7c17ac386035c63dfb18"
 text = "若某列的平方和为零，且测试恰好命中一次、命中的行只能是 `i`，则这一行在该列的值为零。"
