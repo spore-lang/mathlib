@@ -87,6 +87,20 @@ pub type Enumeration[A: Type@<0>] {
     ) -> (count(rows, p) ~= one);
 }
 
+## An injection with a test for each image point. Equality on all of `B` need not be decidable.
+pub type Embedding[A: Type@<0>, B: Type@<0>] {
+    ## The target index selected by each source index.
+    pub field at: A -> B;
+    ## Tests whether `y` is the image of `x`.
+    pub field test: (A, B) -> Bool;
+    ## The test accepts the selected index.
+    pub field hit: (x: A) -> (test(x, at(x)) ~= true);
+    ## Every index accepted for `x` equals `at(x)`.
+    pub field only: (x: A, y: B) -> (test(x, y) ~= true) -> (y ~= at(x));
+    ## Source indices that select the same target index are equal.
+    pub field injective: (x: A, z: A) -> (at(x) ~= at(z)) -> (x ~= z);
+}
+
 ## Enumerates `Empty` with the empty list.
 pub open static empty = Enumeration[Empty] {
     rows: [],
@@ -167,12 +181,21 @@ pub open fn sum[A: Type@<0>](xs: List[A], f: A -> Nat) -> Nat {
     List.induct[A](_ => Nat, zero, (x, _, tail) => tail + f(x), xs)
 }
 
+# A wrapper around sum makes the induction step of measure.exchange ambiguous on alpha.3.
+## The inner sum in a double sum. It reduces to the same expression as `sum`.
+pub open fn subtotal[A: Type@<0>](xs: List[A], f: A -> Nat) -> Nat {
+    List.induct[A](_ => Nat, zero, (x, _, tail) => tail + f(x), xs)
+}
+
 ## Pointwise equal weights have equal sums over the same list.
 pub fn same_sum[A: Type@<0>](
     xs: List[A], f: A -> Nat, g: A -> Nat, same: (x: A) -> (f(x) ~= g(x))
 ) -> (sum(xs, f) ~= sum(xs, g)) {
-    List.induct[A](ys => sum(ys, f) ~= sum(ys, g), refl(zero),
-        (x, tail, ih) => Id.map(n => n + f(x), ih) >> Id.map(n => sum(tail, g) + n, same(x)), xs)
+    match xs {
+        List.Empty {} => refl(zero),
+        List.Item { value: let x, rest: let tail } =>
+            Id.map(n => n + f(x), same_sum(tail, f, g, same)) >> Id.map(n => sum(tail, g) + n, same(x))
+    }
 }
 
 open fn indicator(b: Bool) -> Nat { if b { one } else { zero } }
@@ -210,7 +233,9 @@ fn count_append[A: Type@<0>](
         }, xs)
 }
 
-open fn pairs[A: Type@<0>, B: Type@<0>](xs: List[A], ys: List[B]) -> List[Pair[A, B]] {
+## Lists all pairs in `xs` order, traversing `ys` in order for each occurrence in `xs`.
+## Repeats in either list are preserved.
+pub open fn pairs[A: Type@<0>, B: Type@<0>](xs: List[A], ys: List[B]) -> List[Pair[A, B]] {
     List.induct[A](_ => List[Pair[A, B]], [],
         (x, _, tail) => List.append(image(ys, y => pair(x, y)), tail), xs)
 }

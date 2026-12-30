@@ -3,6 +3,7 @@ import dimension;
 import direct_sum;
 import fields;
 import finite;
+import integer;
 import linear_map;
 import measure;
 import monoid;
@@ -79,24 +80,81 @@ fn recover_projection[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R
     direct_sum.project_unique(direct_sum.of_idempotent(h, g, idem), h, _ => t => t, direct_sum.fixes_range(h, idem), x)
 }
 
+# The shear (a,b) ↦ (a+b,b) is injective over ℕ but does not fill the plane.
+static shear = linear_map.pair(linear_map.addition(line), linear_map.second(line, line));
+static wedge = submodule.range(shear);
+
+fn shear_injective(x: finite.Pair[Nat, Nat], y: finite.Pair[Nat, Nat], h: shear.apply(x) ~= shear.apply(y)) -> (x ~= y) {
+    let second = Id.map(v => v.snd, h);
+    let eq = Id.map(v => v.fst, h) >> Id.map(t => y.fst + t, Id.reverse(second));
+    let first = monoid.cancel_right(ring.integers.negatives, Int.of_nat(x.snd), Int.of_nat(x.fst), Int.of_nat(y.fst),
+        Id.map(Int.of_nat, eq));
+    finite.pair_equal(x, y, Id.map(integer.magnitude, first), second)
+}
+
+fn intersection_basis() -> span.BasisOf[Empty, Nat, semiring.naturals, plane, submodule.inter(wedge, vertical)] {
+    let k = submodule.inter(wedge, vertical);
+    let inside = submodule.image_le(shear, submodule.whole(plane), cone, (x: finite.Pair[Nat, Nat]) => _ =>
+        Id.map(t => t <= x.fst + x.snd, Id.reverse(measure.zero_left(x.snd))) >>
+            measure.add_bound(finite.zero, x.fst, x.snd, x.snd, refl(true), measure.reflexive(x.snd)));
+    span.transfer(span.zero_basis(plane), k, _ => h => Id.transport(k.contains, Id.reverse(h), k.zero),
+        x => h => disjoint()(x)(finite.pair(inside(x)(h.fst), h.snd)))
+}
+
+fn full_basis() -> span.BasisOf[Bool, Nat, semiring.naturals, plane, submodule.sum(wedge, vertical)] {
+    let b = span.whole_basis(coordinates.plane(semiring.naturals));
+    span.transfer(b, submodule.sum(wedge, vertical), x => _ => {
+        let a = axes(x);
+        submodule.Summands[Nat, semiring.naturals, plane, wedge, vertical, x] {
+            left: a.left, right: a.right,
+            in_left: submodule.hit(shear, submodule.whole(plane), finite.pair(x.fst, finite.zero), ()),
+            in_right: a.in_right, total: a.total
+        }
+    }, _ => _ => ())
+}
+
+fn wedge_basis() -> span.BasisOf[Bool, Nat, semiring.naturals, plane, wedge] {
+    span.image_basis(shear, shear_injective, span.whole_basis(coordinates.plane(semiring.naturals)))
+}
+
+fn vertical_basis() -> span.BasisOf[Unit, Nat, semiring.naturals, plane, vertical] {
+    let k = linear_map.inr(line, line);
+    let unit = span.whole_basis(coordinates.regular(semiring.naturals));
+    span.transfer(span.image_basis(k, (x, y, same) => Id.map(v => v.snd, same), unit), vertical,
+        submodule.range_le_kernel(k, linear_map.first(line, line), _ => refl(finite.zero)),
+        (v: finite.Pair[Nat, Nat]) => t => submodule.Hit[Nat, semiring.naturals, line, plane, k, submodule.whole(line), v] {
+            input: v.snd, inside: (), reaches: finite.pair_equal(k.apply(v.snd), v, Id.reverse(t), refl(v.snd))
+    })
+}
+
+# All four submodules have finite bases, but the putative formula would give 2 + 0 = 1 + 2.
+fn no_semiring_formula(h: finite.size(full_basis().indices.rows) + finite.size(intersection_basis().indices.rows) ~=
+    finite.size(vertical_basis().indices.rows) + finite.size(wedge_basis().indices.rows)) -> Empty {
+        fields.bits.distinct(Id.map(n => n <= finite.next(finite.one), h))
+    }
+
+pub fn test_wedge() -> Bool {
+    let two = finite.next(finite.one);
+    let v = finite.pair(two, finite.one);
+    let b = wedge_basis();
+    let h = submodule.hit(shear, submodule.whole(plane), v, ());
+    let e = b.express(shear.apply(v), h);
+    let x = finite.size(full_basis().indices.rows) + finite.size(intersection_basis().indices.rows);
+    let y = finite.size(vertical_basis().indices.rows) + finite.size(b.indices.rows);
+    if (e.coeff(false) == two, e.coeff(true) == finite.one, x == two) { y == finite.next(two) } else { false }
+}
+
 pub fn test_axis_basis() -> Bool {
     let d = direct_sum.axes(line, line);
     let unit = span.whole_basis(coordinates.regular(semiring.naturals));
-    let id = linear_map.identity(line);
-    let zero = linear_map.zero(line, line);
-    let h = linear_map.pair(id, zero);
-    let k = linear_map.pair(zero, id);
+    let h = linear_map.inl(line, line);
     let p = submodule.kernel(linear_map.second(line, line));
     let a = span.transfer(span.image_basis(h, (x, y, same) => Id.map(v => v.fst, same), unit), p,
         submodule.range_le_kernel(h, linear_map.second(line, line), _ => refl(finite.zero)),
         (v: finite.Pair[Nat, Nat]) => t => submodule.Hit[Nat, semiring.naturals, line, plane, h, submodule.whole(line), v] {
             input: v.fst, inside: (), reaches: finite.pair_equal(h.apply(v.fst), v, refl(v.fst), Id.reverse(t))
     });
-    let b = span.transfer(span.image_basis(k, (x, y, same) => Id.map(v => v.snd, same), unit), vertical,
-        submodule.range_le_kernel(k, linear_map.first(line, line), _ => refl(finite.zero)),
-        (v: finite.Pair[Nat, Nat]) => t => submodule.Hit[Nat, semiring.naturals, line, plane, k, submodule.whole(line), v] {
-            input: v.snd, inside: (), reaches: finite.pair_equal(k.apply(v.snd), v, Id.reverse(t), refl(v.snd))
-    });
+    let b = vertical_basis();
     let basis = direct_sum.basis(d, a, b);
     let x = finite.pair(finite.next(finite.one), finite.one);
     let l = basis.dual.coord(finite.left[Unit, Unit](())).apply(x);

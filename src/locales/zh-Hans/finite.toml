@@ -135,6 +135,42 @@ based_on = "v1:sha256:79348f013697127e7b7f5e2be7bfd19fc62aebd7283a2b03783825639a
 text = "若 `p` 接受 `j`，且它接受的每个值都等于 `j`，则列表中恰有一项通过测试。"
 
 [[entry]]
+kind = "type"
+name = "finite.Embedding"
+based_on = "v1:sha256:c9abe044b998bc66549f0ebc31cf6f95cf0ee06184f5a70b373e4866a56314eb"
+text = "带有像点识别测试的单射，不要求 `B` 上任意两个值都能判等。"
+
+[[entry]]
+kind = "field"
+name = "finite.Embedding.at"
+based_on = "v1:sha256:a949f7fe89b653bd830a2002c158b51cbe5ac886f4e09c0cdc55e02a18404ce2"
+text = "每个源下标选取的目标下标。"
+
+[[entry]]
+kind = "field"
+name = "finite.Embedding.test"
+based_on = "v1:sha256:89071fc3c844c705e01bde1817a2d7784c3908a7673e7860b8d04471ef645cdc"
+text = "判断 `y` 是否为 `x` 的像。"
+
+[[entry]]
+kind = "field"
+name = "finite.Embedding.hit"
+based_on = "v1:sha256:1d793254a8079beb9f5f0da88d2d566b2f4def7c21e20658692217ece63ad4be"
+text = "测试一定接受选中的下标。"
+
+[[entry]]
+kind = "field"
+name = "finite.Embedding.only"
+based_on = "v1:sha256:d322b84a207ee3f085f8b3fc1f30b27c2b75444dbd501892eca66af5800174e6"
+text = "对 `x` 的测试所接受的下标必等于 `at(x)`。"
+
+[[entry]]
+kind = "field"
+name = "finite.Embedding.injective"
+based_on = "v1:sha256:37d1f79982cad74b2c70b7b78740545901b124e00ffbd9b9ab4b5f857945917f"
+text = "选中同一目标下标的源下标相等。"
+
+[[entry]]
 kind = "static"
 name = "finite.empty"
 based_on = "v1:sha256:8f37e8aa4974f4d4196e1f752daf3df167d94f3520c018e67991669b9dae3aa5"
@@ -172,6 +208,12 @@ text = "对列表中每次出现的 `x` 都计入权重 `f(x)` 并求和。空�
 
 [[entry]]
 kind = "fn"
+name = "finite.subtotal"
+based_on = "v1:sha256:7618a23a1671b03ca856ebd3f79ca6acd60e9f357a0e6f74b3d70d1a38ba7692"
+text = "二重和的内层求和，归约结果与 `sum` 相同。"
+
+[[entry]]
+kind = "fn"
 name = "finite.same_sum"
 based_on = "v1:sha256:ac484cc1e813101399ddfcf6121748ed62b2d25f9630536c510d505eddf446b5"
 text = "逐点相等的权重在同一列表上求和相等。"
@@ -187,6 +229,12 @@ kind = "fn"
 name = "finite.same_count"
 based_on = "v1:sha256:e4a36c6431ac02425b098ee63088c264c8ef46b9cfe5b9f93304d6755c78746d"
 text = "在每个输入上结果相同的两个测试，在同一列表上得到的计数相等。"
+
+[[entry]]
+kind = "fn"
+name = "finite.pairs"
+based_on = "v1:sha256:81202a97a72f363b69220a14a5adc6b33f40d3b615c52d8e946af41f91f21caf"
+text = "按 `xs` 的顺序列出所有二元组，对 `xs` 中的每一项都按顺序遍历 `ys`。两个列表中的重复项都会保留。"
 
 [[entry]]
 kind = "fn"

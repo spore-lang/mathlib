@@ -139,3 +139,57 @@ kind = "fn"
 name = "linear_map.pair"
 based_on = "v1:sha256:a93eeb6d4e891078166abbf2c33e9916cd59af6b1c781a8def7c058e8925c6b9"
 text = "将两个同源线性映射的像配成有序对，得到映入积半模的线性映射。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.inl"
+based_on = "v1:sha256:b493f98473da80d313dc1af301518a3cf170cf1e9d8378bbe5ca3fe17548f1a9"
+text = "把 `x` 嵌入第一条坐标轴，得到 `(x, 0)`。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.inr"
+based_on = "v1:sha256:00bb976d134ffc7e54ea22d0f22a314d79f328d08ece21ced01754ccb767bc95"
+text = "把 `y` 嵌入第二条坐标轴，得到 `(0, y)`。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.inl_add_inr"
+based_on = "v1:sha256:b76f660e6f454b6622e0cfbb4f925ff89d8c8acc97993e3a182e761b66e732a3"
+text = "每个向量对都等于两个轴分量之和，即使加法不满足消去律。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.copair"
+based_on = "v1:sha256:b9472dba5dac44808d53d91c30d7eabbb631dceba2cb0ccf34c60c925580622d"
+text = "将两个目标相同的线性映射合成一个映射，把 `(x, y)` 送到 `f(x) + g(y)`。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.copair_inl"
+based_on = "v1:sha256:38dba03c7ea029cebd8d68c04b38fbea800f117a4699834639cdc59b239f763e"
+text = "把 `copair(f, g)` 限制到第一条坐标轴就得到 `f`。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.copair_inr"
+based_on = "v1:sha256:31b811da46a667614275f96dd2f75ddd44308484c87f8bff22c9232d3e588875"
+text = "把 `copair(f, g)` 限制到第二条坐标轴就得到 `g`。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.copair_unique"
+based_on = "v1:sha256:7c602892e41230093c317d38b9a2e9273dd5386270b28563caec4aa11f829d73"
+text = "从直积出发的线性映射在每一点的值都由它在两条坐标轴上的限制确定。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.addition"
+based_on = "v1:sha256:ab146f4d7c8a66537ab36b40f15ee10a9c602b9395ab54ff2d904a12abc53490"
+text = "将同一半模的两个分量相加的线性映射。"
+
+[[entry]]
+kind = "fn"
+name = "linear_map.antidiagonal"
+based_on = "v1:sha256:c4e923a6a1cd7d4c22468b429219427be20321e4323d3f55a7d97eca7266f9b7"
+text = "把 `x` 嵌入反对角线，得到 `(x, -x)`。只要求向量有加法逆元。"

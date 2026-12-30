@@ -169,3 +169,15 @@ kind = "fn"
 name = "direct_sum.basis"
 based_on = "v1:sha256:7649d123ebdb71472452a3ebba6aa6763194d5b03ac2e708a9df739e59e5fdec"
 text = "互补子模的两组基合起来就是环境半模的一组基。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.product_independent"
+based_on = "v1:sha256:ff51fff563e6f23635ac380090e2fcbd6d0dad616d1a48d9b677a62c272d9ea1"
+text = "两个线性无关族分别嵌入两条坐标轴后拼接，所得向量族仍线性无关。不要求任一族张成所在半模，也不需要判定下标相等。"
+
+[[entry]]
+kind = "fn"
+name = "direct_sum.product_basis"
+based_on = "v1:sha256:2da317411f3ec7e3ca3f7154437083701ddd562aeb5604a0dc7dd2adc4489c54"
+text = "用不同的标签区分两个因子，构造直积的基。嵌入时，原坐标保留给定的基向量成员见证。"

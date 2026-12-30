@@ -175,6 +175,13 @@ pub open fn preimage[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R,
     }
 }
 
+## The product of submodules in possibly different semimodules. Membership retains one witness per coordinate.
+pub open fn product[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s]](
+    p: Submodule[R, s, m], q: Submodule[R, s, n]
+) -> Submodule[R, s, semimodule.product(m, n)] {
+    inter(preimage(linear_map.first(m, n), p), preimage(linear_map.second(m, n), q))
+}
+
 ## Membership of `y` in an image, witnessed by one input in the source submodule.
 pub type Hit[
     R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], n: semimodule.Left[R, s],
@@ -205,6 +212,24 @@ pub open fn image[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]
             input: m.scale(a, h.input), inside: p.scale(a, h.input, h.inside),
             reaches: f.laws.scale(a, h.input) >> Id.map(t => n.scale(a, t), h.reaches)
         }
+    }
+}
+
+## A decomposition in the sum gives a specific preimage under addition on the product.
+pub open fn sum_le_image_add[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+    p: Submodule[R, s, m], q: Submodule[R, s, m]
+) -> Included(sum(p, q), image(linear_map.addition(m), product(p, q))) {
+    x => h => Hit[R, s, semimodule.product(m, m), m, linear_map.addition(m), product(p, q), x] {
+        input: finite.pair(h.left, h.right), inside: finite.pair(h.in_left, h.in_right), reaches: h.total
+    }
+}
+
+## Reads a decomposition from the chosen input of addition. The components need not be unique.
+pub open fn image_add_le_sum[R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
+    p: Submodule[R, s, m], q: Submodule[R, s, m]
+) -> Included(image(linear_map.addition(m), product(p, q)), sum(p, q)) {
+    x => h => Summands[R, s, m, p, q, x] {
+        left: h.input.fst, right: h.input.snd, in_left: h.inside.fst, in_right: h.inside.snd, total: h.reaches
     }
 }
 

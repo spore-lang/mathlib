@@ -166,6 +166,30 @@ text = "同一列表上的两个和相加，等于先逐项相加再求和。"
 
 [[entry]]
 kind = "fn"
+name = "measure.sum_append"
+based_on = "v1:sha256:6212d03cfed5b7bc3e41060fb09cb467520840fb28569fff2857e74ee6b567d4"
+text = "把拼接列表的和拆成两项。由于 `finite.sum` 将当前权重加在尾部总和的右侧，`ys` 上的和排在前面。"
+
+[[entry]]
+kind = "fn"
+name = "measure.sum_pairs"
+based_on = "v1:sha256:fd9888490720ee354a19eea246c1bb4e70a02850f75de8cb19d0fb4538d16d7e"
+text = "对 `finite.pairs` 求和，等于对 `xs` 中的每一项先沿 `ys` 求和，再把结果相加。"
+
+[[entry]]
+kind = "fn"
+name = "measure.exchange"
+based_on = "v1:sha256:c4b9ea566bdad37553a0dfff61b623fa2a1d1f147a3dcebb288dd1dedb5c09f7"
+text = "交换自然数二重和的求和顺序。两个列表都可以为空或含有重复项。"
+
+[[entry]]
+kind = "fn"
+name = "measure.sum_injective"
+based_on = "v1:sha256:efebc5f2b4c4f09d6feabef1c581f0a67ffce3e2a0042d2ddfebfadc64a6a15c"
+text = "沿单射选取的自然数权重之和不超过目标枚举的权重总和。单射性保证同一个目标的权重不会重复计入。"
+
+[[entry]]
+kind = "fn"
 name = "measure.distribute"
 based_on = "v1:sha256:91ec11c8cffabb2edee9b513a947a69c676597b451fcf173aa406368c75a01fa"
 text = "将自然数之和右乘 `n`，等价于将各个加数分别右乘同一个数后再相加。"

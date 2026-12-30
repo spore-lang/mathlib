@@ -15,6 +15,7 @@ import measure;
 import monoid;
 import nested;
 import operators;
+import products;
 import reindex;
 import sampling;
 import selection;
@@ -28,6 +29,35 @@ fn row_bound() -> measure.at_most(
         matrix.frobenius_sq(finite.unit.rows, finite.bits.rows, entry)
 ) {
     matrix.column_bound(finite.unit.rows, finite.bits.rows, entry)
+}
+
+static last = finite.Embedding[Unit, Bool] {
+    at: _ => true,
+    test: (_, j) => j,
+    hit: _ => refl(true),
+    only: (_, _) => h => h,
+    injective: (x, y) => _ => match x { Unit {} => match y { Unit {} => refl(()) } }
+};
+
+fn selected_bound() -> measure.at_most(
+    matrix.frobenius_sq(finite.unit.rows, finite.unit.rows, (i, k) => entry(i, last.at(k))),
+    matrix.frobenius_sq(finite.unit.rows, finite.bits.rows, entry)
+) {
+    matrix.restrict_cols(finite.unit.rows, finite.unit, finite.bits, last, entry)
+}
+
+fn test_selected_column() -> Bool {
+    let sub = (i: Unit, k: Unit) => entry(i, last.at(k));
+    let rows = finite.unit.rows;
+    if Int.of_nat(matrix.frobenius_sq(rows, finite.unit.rows, sub)) == 9 {
+        Int.of_nat(matrix.frobenius_sq(rows, [(), ()], sub)) == 18
+    } else { false }
+}
+
+fn sum_by_column[A: Type@<0>, B: Type@<0>](xs: List[A], ys: List[B], f: finite.Pair[A, B] -> Nat) -> (
+    finite.sum(finite.pairs(xs, ys), f) ~= finite.sum(ys, y => finite.sum(xs, x => f(finite.pair(x, y))))
+) {
+    Id.compose(measure.sum_pairs(xs, ys, f), measure.exchange(xs, ys, (x, y) => f(finite.pair(x, y))))
 }
 
 fn row(j: Bool) -> Int { entry((), j) }
@@ -168,8 +198,8 @@ fn main() -> Bool {
     # A list keeps later tests out of the dependent branches of earlier ones.
     let results = [
         sampling.test_reconstruction(),
-        test_row_norm(), test_selected_square(), test_low_bit(), test_halved_dot(), test_parity_sum(), test_relabel(),
-        test_squared_span(),
+        test_row_norm(), test_selected_column(), test_selected_square(), test_low_bit(), test_halved_dot(),
+        test_parity_sum(), test_relabel(), test_squared_span(),
         nested.test_repeated_rows(), nested.test_row_order(), nested.test_combination_of_combinations(),
         algebra.test_signs(), algebra.test_casts(), operators.test_shear(), operators.test_from_columns(),
         operators.test_binary_plane(), matrices.test_composition_order(), matrices.test_basis_change(),
@@ -179,7 +209,9 @@ fn main() -> Bool {
         generators.test_lifted_basis(), generators.test_two_preimages(), generators.test_restricted_basis(),
         generators.test_linear_lift(), generators.test_complementary_projections(),
         decompositions.test_two_splits(), decompositions.test_axis_basis(),
-        generators.test_even_strip(), generators.test_image_split(), generators.test_split_basis()
+        generators.test_even_strip(), generators.test_image_split(), generators.test_split_basis(),
+        generators.test_product_witnesses(), generators.test_even_kernel(), generators.test_kernel_witnesses(),
+        products.test_two_planes(), decompositions.test_wedge()
     ];
     List.fold_right[Bool, Bool]((ok, rest) => if ok { rest } else { false }, true, results)
 }
