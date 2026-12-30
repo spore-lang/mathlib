@@ -15,6 +15,7 @@ import measure;
 import monoid;
 import nested;
 import operators;
+import products;
 import reindex;
 import selection;
 import vector;
@@ -177,7 +178,9 @@ fn main() -> Bool {
         generators.test_lifted_basis(), generators.test_two_preimages(), generators.test_restricted_basis(),
         generators.test_linear_lift(), generators.test_complementary_projections(),
         decompositions.test_two_splits(), decompositions.test_axis_basis(),
-        generators.test_even_strip(), generators.test_image_split(), generators.test_split_basis()
+        generators.test_even_strip(), generators.test_image_split(), generators.test_split_basis(),
+        generators.test_product_witnesses(), generators.test_even_kernel(), generators.test_kernel_witnesses(),
+        products.test_two_planes(), decompositions.test_wedge()
     ];
     List.fold_right[Bool, Bool]((ok, rest) => if ok { rest } else { false }, true, results)
 }

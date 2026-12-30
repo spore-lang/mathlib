@@ -1,0 +1,63 @@
+format = 1
+language = "zh-Hans"
+module = "grassmann"
+
+[[entry]]
+kind = "module"
+name = "grassmann"
+based_on = "v1:sha256:f96fdedb085c575f43d6ff4fb250c62ab929a198f4deb0700dd7794aa540b48d"
+text = "加法映射限制在子模直积上时的核基、像基与格拉斯曼维数公式。"
+
+[[entry]]
+kind = "fn"
+name = "grassmann.antidiagonal_le_kernel"
+based_on = "v1:sha256:8c7783e3aa719ff693f9ae333d9aaf17dabcb4246ad87a503062d58cc1d24ecb"
+text = "反对角线映射把交子模送入加法映射限制在直积上的核。只有第二个分量变号，所以只要求 `q` 对向量取负封闭。"
+
+[[entry]]
+kind = "fn"
+name = "grassmann.kernel_le_antidiagonal"
+based_on = "v1:sha256:d0b6d44057d0b9b8e21829106513d9e174323c8cff51fe92f3721af516a7d1c6"
+text = "限制核中的向量对形如 `(x, -x)`，其中 `x` 属于交子模。用第一坐标作原像，保留它在 `p` 中的成员见证。对第二坐标的见证应用 `closed`，再沿等式运输，得到 `x` 在 `q` 中的见证。"
+
+[[entry]]
+kind = "fn"
+name = "grassmann.kernel_basis"
+based_on = "v1:sha256:64792bcce4c633a642c9a3e5218098365744e8eb31bbaef74b0a915d04d79b08"
+text = "用反对角线映射把交子模的基变成限制核的基。投影到第一坐标即可证明单射性。不要求标量有加法逆元。"
+
+[[entry]]
+kind = "fn"
+name = "grassmann.image_basis"
+based_on = "v1:sha256:8f3ba5c888db8f9af0085e375b88576b392ed4348c72d788fd746455c585c4e8"
+text = "把和子模的基看成加法映射限制在直积上的像的基。每个基向量都自带一份分解，无须另选截面。"
+
+[[entry]]
+kind = "fn"
+name = "grassmann.image_basis_member"
+based_on = "v1:sha256:d1ccd1d29a796d764b45f594eb02ab73d8107b348248ba227fc1df3743f2ad50"
+text = "像基在 `j` 处存储的见证恰好由给定的那份分解得到。即使分解不唯一，也能确定所选的原像。"
+
+[[entry]]
+kind = "fn"
+name = "grassmann.adapted_basis"
+based_on = "v1:sha256:237025456c4f807cd188c6f2792822ad7b0fead281b90e614bf241b400ff82f1"
+text = "只用交与和的基构造 `p × q` 的一组基。左标签对应反对角线向量，右标签对应和基保存的分解。不要求乘法交换，也不必给出两个因子的基。"
+
+[[entry]]
+kind = "fn"
+name = "grassmann.adapted_left"
+based_on = "v1:sha256:05ea802a8770528354e30021a0e8c4cd1848bcd5c02a9fe94c58ef62fe5694f1"
+text = "左标签在 `i` 处对应的向量由交子模的基向量及其加法逆元组成。"
+
+[[entry]]
+kind = "fn"
+name = "grassmann.adapted_right"
+based_on = "v1:sha256:e766911da8bde14acea45c216a5542f25121998c3924cffd66ef66519667b974"
+text = "即使分解不唯一，右标签在 `j` 处对应的向量也恰好是和子模的基选定的那一对分量。"
+
+[[entry]]
+kind = "fn"
+name = "grassmann.formula"
+based_on = "v1:sha256:063e7ebe33145ffda947ee0baab44ec05f644b49c85c03c20f5c08cc7984dc79"
+text = "格拉斯曼公式给出基长度的等式 `dim(p + q) + dim(p ∩ q) = dim(q) + dim(p)`。在非平凡交换环上须给出这四组有限基。不要求和是直和，也不要求环境模有基。"

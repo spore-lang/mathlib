@@ -52,8 +52,8 @@ fn test_row_norm() -> Bool {
 | [integer_order](src/integer_order.sp) | 有符号整数的比较、平移、加减与平方 | `subtract_bound` 对减数反向比较，`square_bound` 证明非负整数的平方保持次序 |
 | [halving](src/halving.sp) | 整数加倍、向零取整的减半 | `restore` 还原偶数，`descend` 证明能反复精确减半的整数只能为零 |
 | [semimodule](src/semimodule.sp) | 左半模、积半模、有限线性组合 | `combine_zero_of_mem`、`combine_either`、`combine_cons`、`combine_congr`、`combine_coeff_congr`、`combine_single`、`combine_add`、`scale_combine`；在环上由负一的作用构造向量的加法逆元 |
-| [linear_map](src/linear_map.sp) | 线性映射的复合、逐点运算与投影 | `map_combine`、`unique`；`scale` 只要求给定标量与其他标量可交换 |
-| [submodule](src/submodule.sp) | 子半模、交、和、核、带原像见证的像 | `le_inter`、`sum_le`、`sum_mono`、`image_le`、`le_preimage`、`range_le_kernel`、`injective_of_kernel` |
+| [linear_map](src/linear_map.sp) | 线性映射的复合、逐点运算、投影与余配对 | `map_combine`、`unique`、`copair`、`copair_unique`、`addition`、`antidiagonal`。`scale` 只要求给定标量与其他标量可交换 |
+| [submodule](src/submodule.sp) | 子半模、交、和、直积、核、带原像见证的像 | `le_inter`、`sum_le`、`sum_mono`、`product`、`sum_le_image_add`、`image_add_le_sum`、`image_le`、`le_preimage`、`range_le_kernel`、`injective_of_kernel` |
 | [span](src/span.sp) | 张成子模、展开系数、子模的有限基 `BasisOf` | `le`、`concat`、`split`、`generated_basis`、`ext`、`map_spans`、`map_independent`、`independent_of_zero`、`basis`、`pull_coord`、`transfer`、`transfer_member`、`image_basis` |
 | [coordinates](src/coordinates.sp) | 对偶族、有限基、按基向量的像延拓线性映射 | `recover`、`independent`、`lift_dual`、`extend_at`、`extend_unique`、`ext` |
 | [bilinear](src/bilinear.sp) | 双线性映射、二元点积、二阶行列式 | `fix_left`、`fix_right` 给出线性映射；`alternate_self` 证明交替映射在对角线上为零；`det_pair_apply` 给出二阶行列式的计算公式 |
@@ -62,8 +62,9 @@ fn test_row_norm() -> Bool {
 | [elimination](src/elimination.sp) | 不做除法的行消元 | `clear_at` 证明指定元素变为零，`clear_combine` 和 `clear_mul` 说明删去该位置后向量和矩阵乘积的变化 |
 | [dimension](src/dimension.sp) | 线性无关族与生成元数、矩阵分解、有限基等长 | `independent_le_generators`、`row_factor_bound`、`basis_size_eq`、`injective_bound`、`surjective_bound`、`submodule_le`、`submodule_size_eq`、`direct_sum_size` |
 | [projection](src/projection.sp) | 用像的有限基构造线性提升、代表投影和核投影 | `map_lift`、`lift_unique`、`lift_at`、`idempotent`、`in_kernel`、`kernel_fixes`、`decompose_unique`、`preimages_basis` |
-| [direct_sum](src/direct_sum.sp) | 子模的内直和、互补投影和直和基 | `disjoint`、`of_disjoint`、`project_unique`、`of_idempotent`、`of_image_basis`、`sum_basis` |
+| [direct_sum](src/direct_sum.sp) | 子模的内直和、互补投影、直和基与直积基 | `disjoint`、`of_disjoint`、`project_unique`、`of_idempotent`、`of_image_basis`、`sum_basis`、`product_independent`、`product_basis` |
 | [rank_nullity](src/rank_nullity.sp) | 从核和像的基构造源模或子模的基 | `basis`、`restricted_basis` 构造基；`formula`、`restricted_formula` 证明秩–零化度公式 |
+| [grassmann](src/grassmann.sp) | 子模的和、交与格拉斯曼维数公式 | `kernel_basis`、`image_basis`、`adapted_basis`、`adapted_left`、`adapted_right`、`formula` |
 | [vector](src/vector.sp) | 整数点积 | `parity` 给出点积最低位，`halve` 处理一侧系数全偶的情形 |
 | [matrix](src/matrix.sp) | 矩形整数矩阵的列平方和、总平方和及零列数 | `column_bound` 限制非零列数，`one_per_column` 计算每列恰有一个 1 的指示矩阵平方和 |
 
@@ -431,6 +432,57 @@ fn test_diagonal_split() -> Bool {
 - `submodule.sum` 的成员见证给出一份实际分解。`direct_sum.Direct` 只要求分量唯一，不要求所有向量都能分解。再给出每个向量的分解，才是 `Complementary`。
 - `span.concat` 和 `span.split` 在两份展开和拼接族的展开之间转换，即使两侧有相同的向量也能用。拼接族线性无关，等价于两侧各自线性无关，且两侧的张成子模构成直和。正向用 `span.independent_parts` 和 `direct_sum.of_independent`，反向用 `direct_sum.independent`。
 - `direct_sum.sum_basis` 给出两个子模之和的基。例如，[(2, 0) 和 (0, 1)](tests/consumer/src/generators.sp) 是 2ℤ × ℤ 的基，却不能表示 (1, 0)。两个子模互补时，用 `direct_sum.basis` 得到整个半模的基。这两个构造都适用于半环；用 `dimension.direct_sum_size` 与另一组基比较长度，才要求非平凡交换环。
+
+## 两个子模有重叠时，维数怎么算？
+
+在 ℤ³ 中，xy 平面与 xz 平面的和是整个空间，交是 x 轴。把两个平面的维数相加，x 轴就算了两遍。[这两个平面的例子](tests/consumer/src/products.sp)用 `grassmann.formula` 证明了 3 + 1 = 2 + 2。
+
+一般地，在非平凡交换环上，给出 P、Q、P ∩ Q 和 P + Q 的四组有限基，就有
+
+> dim(P + Q) + dim(P ∩ Q) = dim Q + dim P。
+
+这里的维数指基的长度。无需标量构成域、和为直和或环境模有基。一般环上的子模未必有基，所以四组基都要显式给出。
+
+证明的关键是把加法映射 (x, y) ↦ x + y 限制到 P × Q。
+
+- **像是 P + Q**。和中的每份分解都给出一个具体原像。直积、余配对 `linear_map.copair` 和像的这段证明都适用于半环。
+- **核由 (x, −x) 组成**，其中 x 属于 P ∩ Q。向量有加法逆元且 Q 对取负封闭就够了。从核中的 (x, y) 取回交的成员见证时，保留 x 在 P 中的见证，再用 x = −y 把 y 在 Q 中的见证取负后转给 x。
+- **同一个直积有两组基**。在环上，`grassmann.adapted_basis` 只用交与和的基就能构造直积的基，乘法不必交换。另一组基由 `direct_sum.product_basis` 把 P 和 Q 的基分别放在两条轴上。用 `rank_nullity.restricted_formula` 比较长度时才需要交换律和 1 ≠ 0。`finite.either_size` 先计右侧再计左侧，所以等式右边先写 Q。
+
+取 P = Q = ℤ。给和的基向量 1 选择分解 1 + 0，适配基就是 (1, −1) 和 (1, 0)。下面的独立应用验证长度等式，并算出 (−3, 8) 在这组基下的系数是 −8 和 5。
+
+```spore
+import coordinates;
+import finite;
+import grassmann;
+import integer;
+import ring;
+import semimodule;
+import span;
+import submodule;
+
+static m = semimodule.regular(ring.integers.base);
+static p = submodule.whole(m);
+static b = span.whole_basis(coordinates.regular(ring.integers.base));
+static meet = span.transfer(b, submodule.inter(p, p), _ => _ => finite.pair((), ()), _ => _ => ());
+static total = span.transfer(b, submodule.sum(p, p), submodule.le_sum_left(p, p), _ => _ => ());
+
+fn sizes() -> (finite.size(total.indices.rows) + finite.size(meet.indices.rows) ~= finite.one + finite.one) {
+    grassmann.formula(ring.integers, ring.int_comm, integer.one_ne_zero, m, p, p, b, b, meet, total)
+}
+
+fn test_overlap() -> Bool {
+    let a = grassmann.adapted_basis(ring.integers, m, p, p, meet, total);
+    let e = a.express(finite.pair(-3, 8), finite.pair((), ()));
+    if e.coeff(finite.left[Unit, Unit](())) == -8 { e.coeff(finite.right[Unit, Unit](())) == 5 } else { false }
+}
+
+fn main() -> Bool { test_overlap() }
+```
+
+把分解换成 0 + 1，第二个基向量就变成 (0, 1)，第一个系数随之变成 −3。`adapted_right` 保证保留所选的那份分解。
+
+在半环 ℕ 上，即使四组基都已给出，公式也可能失效。[剪切映射](tests/consumer/src/decompositions.sp) (a, b) ↦ (a + b, b) 的像有两个基向量 (1, 0) 和 (1, 1)。它与竖直轴的和是整个平面，交只有零，等式两边分别为 2 + 0 和 1 + 2。
 
 ## 什么时候能换顺序？
 

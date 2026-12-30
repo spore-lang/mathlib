@@ -290,11 +290,11 @@ pub fn axes[R: Type@<0>, s: semiring.Semiring[R]](
         let q = submodule.kernel(linear_map.first(m, n));
         Complementary[R, s, t, p, q] {
             split: (x: finite.Pair[m.V, n.V]) => {
-                let u = finite.pair(x.fst, n.add.unit);
-                let v = finite.pair(m.add.unit, x.snd);
+                let u = linear_map.inl(m, n).apply(x.fst);
+                let v = linear_map.inr(m, n).apply(x.snd);
                 submodule.Summands[R, s, t, p, q, x] {
                     left: u, right: v, in_left: refl(n.add.unit), in_right: refl(m.add.unit),
-                    total: finite.pair_equal(t.add.join(u, v), x, m.add.right(x.fst), n.add.left(x.snd))
+                    total: linear_map.inl_add_inr(m, n, x)
                 }
             },
             unique: (x, a, b) => {
@@ -384,6 +384,62 @@ pub open fn basis[
 ) -> coordinates.Basis[Either[I, J], R, s, m] {
     let a = sum_basis(b, c, d.unique);
     span.basis(m, a.indices, a.equal, a.vector, x => a.express(x, d.split(x)), a.independent)
+}
+
+## Two independent families remain independent when placed on separate axes and concatenated.
+## Neither family has to span, and the indices need no equality tests.
+pub fn product_independent[I: Type@<0>, J: Type@<0>, R: Type@<0>, s: semiring.Semiring[R]](
+    m: semimodule.Left[R, s], n: semimodule.Left[R, s], xs: finite.Enumeration[I], ys: finite.Enumeration[J],
+    u: I -> m.V, v: J -> n.V, left: span.Independent(m, xs, u), right: span.Independent(n, ys, v)
+) -> span.Independent(semimodule.product(m, n), finite.either(xs, ys),
+    finite.concat((i: I) => linear_map.inl(m, n).apply(u(i)), (j: J) => linear_map.inr(m, n).apply(v(j)))) {
+        let h = linear_map.inl(m, n);
+        let k = linear_map.inr(m, n);
+        let a = (i: I) => h.apply(u(i));
+        let b = (j: J) => k.apply(v(j));
+        let p = submodule.kernel(linear_map.second(m, n));
+        let q = submodule.kernel(linear_map.first(m, n));
+        let unique = mono(span.generated(semimodule.product(m, n), xs, a),
+            span.generated(semimodule.product(m, n), ys, b), p, q,
+            span.le(xs, a, p, _ => refl(n.add.unit)), span.le(ys, b, q, _ => refl(m.add.unit)),
+            axes(m, n).unique);
+        independent(semimodule.product(m, n), xs, ys, a, b,
+            span.map_independent(h, (x, y, same) => Id.map(t => t.fst, same), xs, u, left),
+            span.map_independent(k, (x, y, same) => Id.map(t => t.snd, same), ys, v, right), unique)
+    }
+
+## Builds a basis of the product with a separate tag for each factor.
+## Each axis embedding retains the original membership witness in its own coordinate.
+pub open fn product_basis[
+    I: Type@<0>, J: Type@<0>, R: Type@<0>, s: semiring.Semiring[R],
+    m: semimodule.Left[R, s], n: semimodule.Left[R, s],
+    p: submodule.Submodule[R, s, m], q: submodule.Submodule[R, s, n]
+](
+    b: span.BasisOf[I, R, s, m, p], c: span.BasisOf[J, R, s, n, q]
+) -> span.BasisOf[Either[I, J], R, s, semimodule.product(m, n), submodule.product(p, q)] {
+    let h = linear_map.inl(m, n);
+    let k = linear_map.inr(m, n);
+    let space = semimodule.product(m, n);
+    let pq = submodule.product(p, q);
+    let z = finite.concat((i: I) => h.apply(b.vector(i)), (j: J) => k.apply(c.vector(j)));
+    span.BasisOf[Either[I, J], R, s, space, pq] {
+        indices: finite.either(b.indices, c.indices), equal: equality.either(b.equal, c.equal), vector: z,
+        member: i => Either.induct[I, J](j => pq.contains(z(j)),
+            j => finite.pair(b.member(j), q.zero), j => finite.pair(p.zero, c.member(j)), i),
+        express: (x, w) => span.concat(span.map(h, b.express(x.fst, w.fst)), span.map(k, c.express(x.snd, w.snd)),
+            linear_map.inl_add_inr(m, n, x)),
+        independent: product_independent(m, n, b.indices, c.indices, b.vector, c.vector, b.independent, c.independent)
+    }
+}
+
+fn test_empty_factor() -> Bool {
+    let s = semiring.naturals;
+    let a = span.whole_basis(coordinates.regular(s));
+    let b = product_basis(a, span.zero_basis(semimodule.plane(s)));
+    let v = finite.pair(finite.next(finite.one), finite.pair(finite.zero, finite.zero));
+    let h = b.express(v, finite.pair((), refl(v.snd)));
+    let i = finite.left[Unit, Empty](());
+    if (finite.size(b.indices.rows) == finite.one, b.vector(i).fst == finite.one) { h.coeff(i) == v.fst } else { false }
 }
 
 fn test_natural_axes() -> Bool {

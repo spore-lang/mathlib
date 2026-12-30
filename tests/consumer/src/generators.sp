@@ -5,6 +5,7 @@ import equality;
 import fields;
 import finite;
 import fold;
+import grassmann;
 import halving;
 import integer;
 import linear_map;
@@ -483,6 +484,48 @@ pub fn test_image_split() -> Bool {
     let b = projection.preimages_basis(read_first, submodule.whole(plane), c);
     let e = b.express(a.right, a.in_right);
     if (a.left.snd == 11, e.coeff(()) == -2, b.vector(()).snd == 3) { direct_sum.project(d).apply(x).snd == -6 } else { false }
+}
+
+# The tagged product keeps the basis preimages even when the input has different witnesses.
+pub fn test_product_witnesses() -> Bool {
+    let b = direct_sum.product_basis(evens_with(3), evens_with(-2));
+    let p = submodule.whole(plane);
+    let a = submodule.hit(read_first, p, finite.pair(-3, 9), ());
+    let t = submodule.hit(read_first, p, finite.pair(5, 7), ());
+    let e = b.express(finite.pair(-6, 10), finite.pair(a, t));
+    let i = finite.left[Unit, Unit](());
+    let j = finite.right[Unit, Unit](());
+    if (b.member(i).fst.input.snd == 3, b.member(j).snd.input.snd == -2, e.coeff(i) == -3) {
+        e.coeff(j) == 5
+    } else { false }
+}
+
+pub fn test_even_kernel() -> Bool {
+    let p = submodule.range(read_first);
+    let q = submodule.whole(integers);
+    let g = semimodule.negatives(ring.integers, integers);
+    let meet = span.transfer(evens(), submodule.inter(p, q), _ => h => finite.pair(h, ()), _ => h => h.fst);
+    let b = grassmann.kernel_basis(p, q, g, _ => _ => (), meet);
+    let h = submodule.hit(read_first, submodule.whole(plane), finite.pair(-3, 9), ());
+    let x = finite.pair(-6, 6);
+    let w = finite.pair(finite.pair(h, ()), refl(0));
+    let u = grassmann.kernel_le_antidiagonal(p, q, g, _ => _ => ())(x)(w);
+    if (b.vector(()).snd == -2, u.input == -6, u.inside.fst.input.snd == 9) {
+        b.express(x, w).coeff(()) == -3
+    } else { false }
+}
+
+# Both (3, 7) and (3, -4) map to 6. Negation must carry each hidden coordinate through transport.
+pub fn test_kernel_witnesses() -> Bool {
+    let p = submodule.whole(integers);
+    let q = submodule.range(read_first);
+    let g = semimodule.negatives(ring.integers, integers);
+    let back = grassmann.kernel_le_antidiagonal(p, q, g, x => h => q.scale(-1, x, h))(finite.pair(-6, 6));
+    let a = submodule.hit(read_first, submodule.whole(plane), finite.pair(3, 7), ());
+    let b = submodule.hit(read_first, submodule.whole(plane), finite.pair(3, -4), ());
+    let u = back(finite.pair(finite.pair((), a), refl(0))).inside.snd.input;
+    let v = back(finite.pair(finite.pair((), b), refl(0))).inside.snd.input;
+    if (u.fst == -3, u.snd == -7, v.fst == -3) { v.snd == 4 } else { false }
 }
 
 pub fn test_split_basis() -> Bool {

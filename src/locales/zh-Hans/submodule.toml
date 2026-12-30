@@ -153,6 +153,12 @@ based_on = "v1:sha256:9e50376a09e7a1ef03e21cd5d296bbfcb03611bc826f8d08a0ac4e9654
 text = "沿 `f` 取子半模的原像。`x` 属于原像，恰好表示它的像属于给定子半模。"
 
 [[entry]]
+kind = "fn"
+name = "submodule.product"
+based_on = "v1:sha256:c95f3fa9f6aa6ce55b17cfbe0f9fe0b3443189538d7af761befa216b7aa2f180"
+text = "两个子模的直积，允许它们来自不同的半模。成员见证按坐标分别保留。"
+
+[[entry]]
 kind = "type"
 name = "submodule.Hit"
 based_on = "v1:sha256:1f72dca92fcf6e0411f081c3a480dcc7f60c45221932eb8d8632b7a215bf5504"
@@ -181,6 +187,18 @@ kind = "fn"
 name = "submodule.image"
 based_on = "v1:sha256:a2f2dd710368c1188c51402e7b0216d95823a6e1bb6cf5a25d3c9a1b65ec4401"
 text = "取子半模的像，每份成员证据都保留具体的输入。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.sum_le_image_add"
+based_on = "v1:sha256:23b09b5a473f4be437a5907ad16ba2a029081dae10d20e12cf885c8f86e5555f"
+text = "子模和中的一份分解给出直积中一个具体的加法原像。"
+
+[[entry]]
+kind = "fn"
+name = "submodule.image_add_le_sum"
+based_on = "v1:sha256:7686fe752d3f8f12101664c842f6a32b10f9d962da42f7b41d524f8cd883a462"
+text = "从加法映射选定的原像读出一份分解。不要求分量唯一。"
 
 [[entry]]
 kind = "fn"
