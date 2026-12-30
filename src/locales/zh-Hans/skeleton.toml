@@ -1,0 +1,27 @@
+format = 1
+language = "zh-Hans"
+module = "skeleton"
+
+[[entry]]
+kind = "module"
+name = "skeleton"
+based_on = "v1:sha256:ff9a2d1f71f83a3b4f26ca4edfceedcf571e5a1be81c6a59541283283c8850dd"
+text = "当选出的行张成整张矩阵且在选出的列上构成单位阵时，读回组合系数并给出内层长度最短的分解。"
+
+[[entry]]
+kind = "fn"
+name = "skeleton.recover"
+based_on = "v1:sha256:d7fcfae41e3d4377228ca69ff199bb4ba000789dbd731bb7e5f089db9f60f754"
+text = "若 `b` 的选定列组成单位阵，从行的任意线性组合中读出这些列就能得到原系数。乘法无需交换。"
+
+[[entry]]
+kind = "fn"
+name = "skeleton.reconstruct"
+based_on = "v1:sha256:9eea33f8315c019f29939659e64d1b077fc83d356e1f6fe8d50600745fb34966"
+text = "选出的列乘以选出的行，能还原所有由这些行线性组合得到的行。系数 `w` 只用于证明该行属于张成空间，最终乘积不依赖这组系数。仅有单位子矩阵不足以保证张成条件。"
+
+[[entry]]
+kind = "fn"
+name = "skeleton.factor_bound"
+based_on = "v1:sha256:d501d95cc8b4c229886a8d1704ccdb64671192cc46c6ae79877586c0bab0d611"
+text = "在非平凡交换环上，任意矩阵分解的内层位置数至少为任意一个单位子矩阵的阶数。无需张成条件，也无需枚举 `X` 或 `Y`。"
