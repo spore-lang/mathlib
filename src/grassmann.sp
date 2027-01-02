@@ -133,7 +133,7 @@ pub fn independent_le_sum[I: Type@<0>, J: Type@<0>, K: Type@<0>, R: Type@<0>](
     let indices = finite.either(xs, ys);
     let vectors = finite.concat(u, v);
     # As in dimension.submodule_le, give elimination a fixed table of expansions.
-    let expand = fold.tabulate(zs, d, k => span.Expression[Either[I, J], R, r.base, m, indices, vectors, w(k)], k => {
+    let expand = fold.tabulate(zs, d, k => span.generated(m, indices, vectors).contains(w(k)), k => {
         let h = inside(k);
         span.concat(h.in_left, h.in_right, h.total)
     });

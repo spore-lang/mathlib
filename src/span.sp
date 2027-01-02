@@ -413,16 +413,6 @@ pub open fn zero_basis[R: Type@<0>, s: semiring.Semiring[R]](
     }
 }
 
-fn members[I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s]](
-    q: submodule.Submodule[R, s, m], v: I -> m.V
-) -> I -> Type@<0> { i => q.contains(v(i)) }
-
-fn push[
-    I: Type@<0>, R: Type@<0>, s: semiring.Semiring[R], m: semimodule.Left[R, s], p: submodule.Submodule[R, s, m]
-](
-    b: BasisOf[I, R, s, m, p], q: submodule.Submodule[R, s, m], forward: submodule.Included(p, q)
-) -> (i: I) -> q.contains(b.vector(i)) { i => forward(b.vector(i))(b.member(i)) }
-
 ## Keeps the vectors and transfers the basis along mutual inclusions.
 ## The two types of membership witnesses need not be equal or isomorphic.
 pub open fn transfer[
@@ -433,7 +423,7 @@ pub open fn transfer[
 ) -> BasisOf[I, R, s, m, q] {
     BasisOf[I, R, s, m, q] {
         indices: b.indices, equal: b.equal, vector: b.vector,
-        member: fold.tabulate(b.indices, b.equal, members(q, b.vector), push(b, q, forward)),
+        member: fold.tabulate(b.indices, b.equal, i => q.contains(b.vector(i)), i => forward(b.vector(i))(b.member(i))),
         express: (x, h) => b.express(x, back(x)(h)), independent: b.independent
     }
 }
@@ -445,7 +435,7 @@ pub fn transfer_member[
     b: BasisOf[I, R, s, m, p], q: submodule.Submodule[R, s, m],
     forward: submodule.Included(p, q), back: submodule.Included(q, p), i: I
 ) -> (transfer(b, q, forward, back).member(i) ~= forward(b.vector(i))(b.member(i))) {
-    fold.tabulate_at(b.indices, b.equal, members(q, b.vector), push(b, q, forward), i)
+    fold.tabulate_at(b.indices, b.equal, j => q.contains(b.vector(j)), j => forward(b.vector(j))(b.member(j)), i)
 }
 
 ## An injective linear map carries a submodule basis to a basis of its image.
