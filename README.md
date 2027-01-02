@@ -1,17 +1,19 @@
 # Spore Mathlib
 
-Spore 的通用数学库，提供代数结构、有限求和与求积、整数运算、向量和矩阵的可计算定义与证明。库本身没有平台依赖，需要 Spore `0.0.1-alpha.3` 或更高版本。
+**English** · [简体中文](README.zh-CN.md)
 
-## 作为依赖使用
+A general-purpose mathematics library for Spore, providing computable definitions and machine-checked proofs for algebraic structures, finite sums and products, integer arithmetic, vectors, and matrices. The library has no platform dependencies and is verified with Spore `0.0.1-alpha.6`.
 
-将本仓库放在应用目录旁，在应用的 `spore.toml` 中添加本地依赖：
+## Using as a Dependency
+
+Place this repository beside your application directory and add a path dependency in `spore.toml`:
 
 ```toml
 [dependencies]
 mathlib = { path = "../mathlib" }
 ```
 
-按模块名导入。下面用一个只有一行的矩阵算两次平方和：直接对各格平方求和，或者把这一行和自己做点积。两种方法都应得到 13。
+Import modules by name. Below, a one-row matrix computes a sum of squares in two ways: summing the squares of its entries directly, or taking the dot product of the row with itself. Both yield 13.
 
 ```spore
 import finite;
@@ -28,65 +30,65 @@ fn test_row_norm() -> Bool {
 }
 ```
 
-在仓库根目录运行 `mise exec -- spore test tests/consumer/spore.toml` 即可验证[完整应用](tests/consumer/src/main.sp)。其中 `test_row_norm` 检查这个例子，`row_bound` 则调用由类型检查器验证的通用定理 `matrix.column_bound`。
+From the repository root, run `mise exec -- spore test tests/consumer/spore.toml` to check the [standalone consumer application](tests/consumer/src/main.sp). `test_row_norm` checks the example above, while `row_bound` invokes the general theorem `matrix.column_bound` verified by the type checker.
 
-如果只选第二列，平方和变成 9。为什么必须证明选取不重复？把第二列选两次，结果就是 18，反而超过了原来的 13。[应用中的 `selected_bound`](tests/consumer/src/main.sp) 用 `finite.Embedding` 给出选取方式、识别所选位置的测试和单射证明，再调用 `matrix.restrict_cols`。
+If you select only the second column, the sum of squares becomes 9. Why must the proof establish that selections have no duplicates? Selecting the second column twice gives 18, which exceeds the original 13. [`selected_bound` in the consumer app](tests/consumer/src/main.sp) supplies a selection, a test identifying chosen positions, and an injectivity proof via `finite.Embedding`, then invokes `matrix.restrict_cols`.
 
-## 模块
+## Modules
 
-| 模块 | 计算 | 证明 |
+| Module | Computations | Proofs |
 | --- | --- | --- |
-| [monoid](src/monoid.sp) | 幺半群、同态、逆元和列表拼接 | `cancel_left`、`inverse_product`、`conjugate`、`map_commutator`、`map_div_eq_unit` |
-| [int_add](src/int_add.sp) | 有符号整数加法群 | `induct` 从零向两侧归纳；`comm`、`assoc`、`inverse` 包括和跨过零的情形 |
-| [power](src/power.sp) | 幺半群中的自然数次幂、群中的整数次幂 | `add`、`signed_add`、`map_signed`；`unique` 证明整数加法群同态由一的像决定 |
-| [semiring](src/semiring.sp) | 半环、保幺同态、自然数半环 | `left`、`right` 将乘法变成加法同态；`square_add` 展开和的平方；`cast_unique` 证明自然数映射的唯一性 |
-| [ring](src/ring.sp) | 环、减法、整数环 | `neg_mul_neg`、`map_sub`、`int_comm`；`cast_unique` 证明整数映射的唯一性 |
-| [fields](src/fields.sp) | 带非零分母证明的除法、二元域、整数模二同态 | `div_unique`、`div_add_div`、`div_mul_div`、`map_div`、`injective` |
-| [dual_number](src/dual_number.sp) | 对偶数的加法、乘法和平方为零的变量 ε | `comm`、`square_zero` |
-| [nilpotent](src/nilpotent.sp) | 幂零元及其幂零指数见证 | `of_power`、`mul`、`add`、`sum`、`of_annihilator`、`one_eq_zero` |
-| [equality](src/equality.sp) | 积、不交并和列表的相等判定，可沿同构搬运 | `diagonal` 证明自身必命中，`reflects` 将命中还原为等式；`member` 在完整枚举中定位下标 |
-| [fold](src/fold.sp) | 按清单顺序求积、按行求积、从单元素的像构造同态 | `append`、`either`、`map`、`exchange`、`single`、`closed`、`erase_unit`；`prove_all` 和 `use_all` 按位置存取见证，`tabulate_at` 证明按下标查表取回选定的见证 |
-| [reindex](src/reindex.sp) | 凭次数证明构造枚举，计算每个值的贡献 | `histogram`、`same_counts`、`product_iso`、`sum_iso`、`size_iso` |
-| [finite](src/finite.sp) | 计数、自然数求和、积与不交并的枚举、同构换名和单射选取 | `product_size`、`either_size`、`sum_image`、`sum_pull`、`size_erase` |
-| [measure](src/measure.sp) | 从非空清单里选出权重不高于平均值的项 | `Choice.listed`、`Choice.bound`、`sum_bound`、`zero_budget`、`sum_injective` |
-| [selection](src/selection.sp) | 按布尔谓词累加系数 | `read_count` 允许重复；`read_back` 要求目标恰好命中一次 |
-| [integer](src/integer.sp) | 有符号整数的奇偶性、绝对值、平方 | `add`、`product` 证明奇偶运算律，`one_ne_zero` 给出整数环的非平凡性，`square_zero` 从平方为零推出原数为零 |
-| [integer_order](src/integer_order.sp) | 有符号整数的比较、平移、加减与平方 | `subtract_bound` 对减数反向比较，`square_bound` 证明非负整数的平方保持次序 |
-| [halving](src/halving.sp) | 整数加倍、向零取整的减半 | `restore` 还原偶数，`descend` 证明能反复精确减半的整数只能为零 |
-| [semimodule](src/semimodule.sp) | 左半模、积半模、有限线性组合 | `combine_zero_of_mem`、`combine_either`、`combine_cons`、`combine_congr`、`combine_coeff_congr`、`combine_single`、`combine_add`、`scale_combine`；在环上由负一的作用构造向量的加法逆元 |
-| [linear_map](src/linear_map.sp) | 线性映射的复合、逐点运算、投影与余配对 | `map_combine`、`unique`、`copair`、`copair_unique`、`addition`、`antidiagonal`。`scale` 只要求给定标量与其他标量可交换 |
-| [submodule](src/submodule.sp) | 子半模、交、和、直积、核、带原像见证的像 | `le_inter`、`sum_le`、`sum_mono`、`product`、`sum_le_image_add`、`image_add_le_sum`、`image_le`、`le_preimage`、`range_le_kernel`、`injective_of_kernel` |
-| [span](src/span.sp) | 张成子模、展开系数、子模的有限基 `BasisOf` | `le`、`concat`、`split`、`generated_basis`、`ext`、`map_spans`、`map_independent`、`independent_of_zero`、`basis`、`pull_coord`、`transfer`、`transfer_member`、`image_basis` |
-| [coordinates](src/coordinates.sp) | 对偶族、有限基、按基向量的像延拓线性映射 | `recover`、`independent`、`lift_dual`、`extend_at`、`extend_unique`、`ext` |
-| [bilinear](src/bilinear.sp) | 双线性映射、二元点积、二阶行列式 | `fix_left`、`fix_right` 给出线性映射；`alternate_self` 证明交替映射在对角线上为零；`det_pair_apply` 给出二阶行列式的计算公式 |
-| [matmul](src/matmul.sp) | 半环上矩形矩阵的加法、乘法、行向量右乘和迹 | `assoc`、`identity_mul`、`mul_identity`、`map_mul`、`TrivialLeftKernel`、`trace_mul` |
-| [representation](src/representation.sp) | 线性映射的矩阵表示、从矩阵重建映射、换基 | `matrix_realize`、`realize_matrix`、`compose`、`change_inverse`、`trace_eq`、`size_eq` |
-| [elimination](src/elimination.sp) | 不做除法的行消元 | `clear_at` 证明指定元素变为零，`clear_combine` 和 `clear_mul` 说明删去该位置后向量和矩阵乘积的变化 |
-| [dimension](src/dimension.sp) | 线性无关族与生成元数、矩阵分解、有限基等长 | `independent_le_generators`、`row_factor_bound`、`basis_size_eq`、`injective_bound`、`surjective_bound`、`submodule_le`、`submodule_size_eq`、`direct_sum_size` |
-| [projection](src/projection.sp) | 用像的有限基构造线性提升、代表投影和核投影 | `map_lift`、`lift_unique`、`lift_at`、`idempotent`、`in_kernel`、`kernel_fixes`、`decompose_unique`、`preimages_basis` |
-| [direct_sum](src/direct_sum.sp) | 子模的内直和、互补投影、直和基与直积基 | `disjoint`、`of_disjoint`、`project_unique`、`of_idempotent`、`of_image_basis`、`sum_basis`、`product_independent`、`product_basis` |
-| [rank_nullity](src/rank_nullity.sp) | 从核和像的基构造源模或子模的基 | `basis`、`restricted_basis` 构造基；`formula`、`restricted_formula` 证明秩–零化度公式 |
-| [grassmann](src/grassmann.sp) | 子模和中的独立族上界、适配基与格拉斯曼维数公式 | `independent_le_sum`、`kernel_basis`、`image_basis`、`adapted_basis`、`adapted_left`、`adapted_right`、`formula` |
-| [vector](src/vector.sp) | 整数点积 | `parity` 给出点积最低位，`halve` 处理一侧系数全偶的情形 |
-| [matrix](src/matrix.sp) | 矩形整数矩阵的列平方和、总平方和及零列数 | `column_bound` 限制非零列数，`one_per_column` 计算每列恰有一个 1 的指示矩阵平方和 |
+| [monoid](src/monoid.sp) | Monoids, homomorphisms, inverses, and list concatenation | `cancel_left`, `inverse_product`, `conjugate`, `map_commutator`, `map_div_eq_unit` |
+| [int_add](src/int_add.sp) | Additive group of signed integers | `induct` from zero in both directions; `comm`, `assoc`, `inverse` across zero |
+| [power](src/power.sp) | Natural powers in monoids and integer powers in groups | `add`, `signed_add`, `map_signed`; `unique` proves an additive integer-group homomorphism is determined by the image of one |
+| [semiring](src/semiring.sp) | Semirings, unital homomorphisms, and the natural semiring | `left`, `right` turn multiplication into additive homomorphisms; `square_add` expands `(a + b)^2`; `cast_unique` proves uniqueness of the map from `Nat` |
+| [ring](src/ring.sp) | Rings, subtraction, and the ring of integers | `neg_mul_neg`, `map_sub`, `int_comm`; `cast_unique` proves uniqueness of the map from `Int` |
+| [fields](src/fields.sp) | Division with nonzero denominator witness, binary field, and mod-2 integer homomorphism | `div_unique`, `div_add_div`, `div_mul_div`, `map_div`, `injective` |
+| [dual_number](src/dual_number.sp) | Addition, multiplication, and square-zero variable ε for dual numbers | `comm`, `square_zero` |
+| [nilpotent](src/nilpotent.sp) | Nilpotent elements and nilpotency-index witnesses | `of_power`, `mul`, `add`, `sum`, `of_annihilator`, `one_eq_zero` |
+| [equality](src/equality.sp) | Decidable equality on products, disjoint unions, and lists, transportable along isomorphisms | `diagonal` proves self-hit, `reflects` recovers equality from hits; `member` locates an index in a full enumeration |
+| [fold](src/fold.sp) | List-ordered and row-ordered products, extending homomorphisms from singleton images | `append`, `either`, `map`, `exchange`, `single`, `closed`, `erase_unit`; `prove_all` and `use_all` index witnesses, `tabulate_at` recovers a witness by index |
+| [reindex](src/reindex.sp) | Constructing enumerations from multiplicity proofs and summing per-value contributions | `histogram`, `same_counts`, `product_iso`, `sum_iso`, `size_iso` |
+| [finite](src/finite.sp) | Counting, natural sums, product/sum enumerations, isomorphism relabeling, and injective selection | `product_size`, `either_size`, `sum_image`, `sum_pull`, `size_erase` |
+| [measure](src/measure.sp) | Selecting an element of a nonempty list whose weight does not exceed the average | `Choice.listed`, `Choice.bound`, `sum_bound`, `zero_budget`, `sum_injective` |
+| [selection](src/selection.sp) | Accumulating coefficients selected by a boolean predicate | `read_count` allows duplicates; `read_back` requires the target to hit once |
+| [integer](src/integer.sp) | Parity, absolute value, and squaring for signed integers | `add`, `product` parity laws, `one_ne_zero` non-triviality of `Int`, `square_zero` deducing `x = 0` from `x^2 = 0` |
+| [integer_order](src/integer_order.sp) | Ordering, translation, addition/subtraction, and squaring on signed integers | `subtract_bound` flips order on the subtrahend, `square_bound` proves squaring preserves order on nonnegative integers |
+| [halving](src/halving.sp) | Doubling and truncation-toward-zero halving on integers | `restore` recovers even integers, `descend` proves an integer that can be halved exactly forever must be zero |
+| [semimodule](src/semimodule.sp) | Left semimodules, product semimodules, and finite linear combinations | `combine_zero_of_mem`, `combine_either`, `combine_cons`, `combine_congr`, `combine_coeff_congr`, `combine_single`, `combine_add`, `scale_combine`; additive inverses over a ring via `-1` |
+| [linear_map](src/linear_map.sp) | Composition, pointwise ops, projections, and copairing of linear maps | `map_combine`, `unique`, `copair`, `copair_unique`, `addition`, `antidiagonal`; `scale` only requires the scalar to commute with others |
+| [submodule](src/submodule.sp) | Subsemimodules, intersection, sum, direct product, kernel, and image with preimage witness | `le_inter`, `sum_le`, `sum_mono`, `product`, `sum_le_image_add`, `image_add_le_sum`, `image_le`, `le_preimage`, `range_le_kernel`, `injective_of_kernel` |
+| [span](src/span.sp) | Spanned submodules, expansion coefficients, and finite bases `BasisOf` | `le`, `concat`, `split`, `generated_basis`, `ext`, `map_spans`, `map_independent`, `independent_of_zero`, `basis`, `pull_coord`, `transfer`, `transfer_member`, `image_basis` |
+| [coordinates](src/coordinates.sp) | Dual families, finite bases, and extending linear maps from images of basis vectors | `recover`, `independent`, `lift_dual`, `extend_at`, `extend_unique`, `ext` |
+| [bilinear](src/bilinear.sp) | Bilinear maps, two-element dot product, and 2×2 determinant | `fix_left`, `fix_right` yield linear maps; `alternate_self` proves alternating maps vanish on the diagonal; `det_pair_apply` computes 2×2 determinants |
+| [matmul](src/matmul.sp) | Matrix addition, multiplication, row-vector multiplication, and trace over semirings | `assoc`, `identity_mul`, `mul_identity`, `map_mul`, `TrivialLeftKernel`, `trace_mul` |
+| [representation](src/representation.sp) | Matrix representations of linear maps, realizing maps from matrices, and change of basis | `matrix_realize`, `realize_matrix`, `compose`, `change_inverse`, `trace_eq`, `size_eq` |
+| [elimination](src/elimination.sp) | Division-free row elimination | `clear_at` clears the target entry to zero; `clear_combine` and `clear_mul` track vector and matrix products |
+| [dimension](src/dimension.sp) | Bounding independent families against generators, matrix factorizations, and basis invariance | `independent_le_generators`, `row_factor_bound`, `basis_size_eq`, `injective_bound`, `surjective_bound`, `submodule_le`, `submodule_size_eq`, `direct_sum_size` |
+| [projection](src/projection.sp) | Linear lifts from an image basis, representative projections, and kernel projections | `map_lift`, `lift_unique`, `lift_at`, `idempotent`, `in_kernel`, `kernel_fixes`, `decompose_unique`, `preimages_basis` |
+| [direct_sum](src/direct_sum.sp) | Internal direct sums of submodules, complementary projections, sum bases, and product bases | `disjoint`, `of_disjoint`, `project_unique`, `of_idempotent`, `of_image_basis`, `sum_basis`, `product_independent`, `product_basis` |
+| [rank_nullity](src/rank_nullity.sp) | Assembling a basis for the domain or a submodule from kernel and image bases | `basis`, `restricted_basis` build bases; `formula`, `restricted_formula` prove the rank–nullity theorem |
+| [grassmann](src/grassmann.sp) | Independent-family bounds in sums of submodules, adapted bases, and Grassmann's formula | `independent_le_sum`, `kernel_basis`, `image_basis`, `adapted_basis`, `adapted_left`, `adapted_right`, `formula` |
+| [vector](src/vector.sp) | Integer dot products | `parity` computes the least significant bit of a dot product, `halve` handles an even-coefficient vector |
+| [matrix](src/matrix.sp) | Column squared norms, Frobenius squared norm, and nonzero-column bounds on integer matrices | `column_bound` bounds nonzero columns, `one_per_column` sums indicator matrices with one 1 per column |
 
-## 分块与选取
+## Partitioning and Selection
 
-- `finite.pairs(xs, ys)` 按 `xs` 的顺序为每一项遍历 `ys`，两边的重复项都保留。`measure.sum_pairs` 把积清单的和写成二重和，`measure.exchange` 交换求和顺序。内层的 `finite.subtotal` 与 `finite.sum` 归约到同一表达式，因此[应用中的 `sum_by_column`](tests/consumer/src/main.sp) 可以直接用两层 `finite.sum` 写出结论。
-- `matrix.transpose_sq` 证明转置保持平方和。`row_blocks` 和 `col_blocks` 分别按行、列的第一个下标分块，所有块的平方和加起来等于原值。
-- `matrix.restrict_rows` 和 `restrict_cols` 证明单射选取不会增加平方和。选取的一轴用 `Enumeration`，另一轴可以是带重复项的列表。`pad_rows` 给每行配一组副下标，若每组只有一个位置保留原行，其余位置补零，则平方和不变。
+- `finite.pairs(xs, ys)` iterates `ys` for each item of `xs`, preserving duplicates on both sides. `measure.sum_pairs` expresses a sum over pairs as a double sum, and `measure.exchange` swaps summation order. Because `finite.subtotal` and `finite.sum` reduce to the same expression, [`sum_by_column` in the consumer app](tests/consumer/src/main.sp) writes the law directly with nested `finite.sum`.
+- `matrix.transpose_sq` proves transposition preserves the Frobenius squared norm. `row_blocks` and `col_blocks` partition along the first row or column index and prove the block sums equal the whole.
+- `matrix.restrict_rows` and `restrict_cols` prove injective selection never increases the Frobenius squared norm. The selected axis uses an `Enumeration`, while the other axis can be an arbitrary list with duplicates. `pad_rows` pairs each row with secondary indices and preserves the squared norm when only one position per group keeps the original row and others are zero.
 
-## 使用边界
+## Usage Boundaries
 
-- `pub` 导出名称，`open` 允许跨模块证明展开定义。例如 `finite.sum` 和 `selection.mix` 可直接展开。`integer.odd` 和 `halving.half` 的实现不对外展开；[消费示例](tests/consumer/src/main.sp)中的 `restore_negated_double` 用 `integer.opposite` 和 `integer.double` 证明偶数取反仍是偶数，再调用 `halving.restore`。
-- `List` 可以重复，求和与点积按出现次数计算。`Enumeration.once` 要求每个能单独识别目标的谓词恰好命中一次，并不假定所有类型都能判定相等。
-- 由 `a ≤ b ≤ c` 可得 `(b − a)² ≤ (c − a)²`。[跨包证明](tests/consumer/src/main.sp)中的 `squared_span` 先证明 `0 ≤ b − a`，再比较差和平方。不能直接对有符号数两边平方，例如 `−3 ≤ 1`，但 `9 > 1`。
-- `measure.below_average(fallback, xs, weight)` 只在空表时使用备用值。非空时，`listed` 证明清单可以在所选项处拆开；`bound` 证明所选权重乘以清单长度不超过权重总和。
-- `matrix.frobenius_sq` 返回每格平方之和，不开平方根。行列下标可以是不同类型；传入重复行或列会重复计数。目前不提供一般域上的矩阵秩或实数范数。
+- `pub` exports a name; `open` lets cross-module proofs unfold its definition. For example, `finite.sum` and `selection.mix` are `open`, whereas `integer.odd` and `halving.half` remain opaque across modules. [`restore_negated_double` in the consumer app](tests/consumer/src/main.sp) uses `integer.opposite` and `integer.double` to prove a negated even integer stays even before calling `halving.restore`.
+- `List` values may contain duplicates, and sums or dot products count elements with multiplicity. `Enumeration.once` requires each predicate identifying an element to hit exactly once, without assuming decidable equality for every type.
+- From `a ≤ b ≤ c` it follows that `(b − a)² ≤ (c − a)²`. [`squared_span` in the consumer tests](tests/consumer/src/main.sp) proves `0 ≤ b − a` before comparing differences and squares; you cannot square both sides of a signed inequality directly (for instance `−3 ≤ 1`, yet `9 > 1`).
+- `measure.below_average(fallback, xs, weight)` returns `fallback` only when `xs` is empty. When nonempty, `listed` proves the list splits at the chosen item and `bound` proves `weight(choice) * length(xs) <= sum(xs, weight)`.
+- `matrix.frobenius_sq` returns the sum of squared entries (without taking a square root). Row and column index types may differ, and duplicate indices count repeatedly. General field-rank theories and real norms are not included.
 
-## 一条证明能换几种数？
+## How Many Numbers Can One Proof Cover?
 
-把自然数 3 代入多项式，得到 3² + 3 + 1 = 13。先把 3 化成模二的 1 再代入，得到 1。两个结果模二相同，原因是约化同时保持加法、乘法和一。
+Substituting `3` into `x² + x + 1` gives `3² + 3 + 1 = 13`. Reducing `3` mod 2 to `1` first gives `1`. Both results agree modulo 2 because reduction preserves addition, multiplication, and `1`.
 
 ```spore
 import fields;
@@ -105,23 +107,23 @@ fn test_reduce() -> Bool {
 }
 ```
 
-[独立应用中的 `map_quadratic`](tests/consumer/src/algebra.sp) 对**任意**保幺半环同态和输入证明了这个等式。选接口时注意：
+[`map_quadratic` in the consumer app](tests/consumer/src/algebra.sp) proves this equation for **every** unital semiring homomorphism and input. When picking an interface:
 
-- `power.pow` 只要求幺半群。允许负指数的 `power.signed` 还需要逆元。在加法群中，幂表示倍数；[整数乘法](src/ring.sp)的结合律由同态保持整数倍推出。
-- `semiring.Semiring` 不要求乘法可交换。要展开两个元素乘积的幂，给出这两个元素可交换的证明即可。对 `semiring.Hom` 使用 `additive` 或 `multiplicative`，即可复用 `fold.map` 和 `power.map`。
-- `semiring.cast` 和 `ring.cast` 是唯一的保幺同态，但不一定是单射：在二元域中，二和零的像相同。`fields.injective` 要求**源**是相等性可判定的域，**目标**是零与一不同的半环。整数到二元域不符合这个前提。
+- `power.pow` requires only a monoid; `power.signed` allows negative exponents and requires inverses. In an additive group, powers represent integer multiples, and associativity of [integer multiplication](src/ring.sp) follows from homomorphisms preserving multiples.
+- `semiring.Semiring` does not assume commutative multiplication. Expanding a power of a product takes an explicit proof that the two elements commute. Apply `additive` or `multiplicative` to a `semiring.Hom` to reuse `fold.map` and `power.map`.
+- `semiring.cast` and `ring.cast` are the unique unital homomorphisms from `Nat` and `Int`, though not necessarily injective (in the binary field, `2` and `0` map to the same element). `fields.injective` requires the **source** to be a field with decidable equality and the **target** to be a semiring where `0 ≠ 1`; `Int -> Bool` does not satisfy that premise.
 
-对照 Rattle/AnTT 的 [Start](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/mathlib/examples/src/Start.antt)、[Algebra](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/mathlib/examples/src/Algebra.antt) 和 [Arithmetic](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/mathlib/examples/src/Arithmetic.antt)，可在独立应用中找到以下证明：
+Comparing against Rattle/AnTT's [Start](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/mathlib/examples/src/Start.antt), [Algebra](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/mathlib/examples/src/Algebra.antt), and [Arithmetic](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/mathlib/examples/src/Arithmetic.antt), the standalone consumer app also proves:
 
-- `conj_mul` 和 `comm_of_sq`：共轭保持乘法；若每个元素的平方都是单位元，则乘法可交换。
-- `commutator_mem_ker` 和 `map_quadratic`：交换子经同态映入交换幺半群后是单位元；保幺半环同态保持上面的二次式。
-- `nat_ring` 和 `cast_down`：展开自然数之和的平方；将自然数表达式 `m * n + 1` 映入任意半环。`odd_next` 和 `nat_linear` 用奇偶位证明奇数的后继为偶数、满足 `a + 2 * b = 7` 的自然数 `a` 必为奇数。
+- `conj_mul` and `comm_of_sq`: conjugation preserves multiplication; if every element squares to the unit, multiplication is commutative.
+- `commutator_mem_ker` and `map_quadratic`: commutators map to the identity under any homomorphism into a commutative monoid; unital semiring homomorphisms preserve the quadratic expression above.
+- `nat_ring` and `cast_down`: expanding `(a + b)²` in `Nat`; mapping `m * n + 1` into an arbitrary semiring. `odd_next` and `nat_linear` use parity bits to prove the successor of an odd natural is even and any natural satisfying `a + 2 * b = 7` is odd.
 
-这些证明不导入外部证明项。这里用半环而非具体实数来表述 `cast_down`，用布尔值而非余数来表述奇偶性；没有构造实数，也没有证明两套系统的定义等价。
+These proofs import no external proof terms. `cast_down` targets an abstract semiring rather than concrete reals, and parity uses `Bool` rather than remainders; no real numbers or equivalence proofs between the two encodings are constructed here.
 
-## 两个向量的像能确定整个映射吗？
+## Can Two Vector Images Determine the Entire Map?
 
-设一个整数平面上的线性映射把 (1, 0) 送到 (1, 0)，把 (0, 1) 送到 (3, 1)。因为 (2, −3) 是第一个基向量的两倍减去第二个的三倍，它的像只能是 (2, 0) − (9, 3) = (−7, −3)。
+Suppose a linear map on the integer plane sends `(1, 0)` to `(1, 0)` and `(0, 1)` to `(3, 1)`. Because `(2, −3)` is twice the first basis vector minus three times the second, its image must be `(2, 0) − (9, 3) = (−7, −3)`.
 
 ```spore
 import coordinates;
@@ -139,20 +141,20 @@ fn test_from_columns() -> Bool {
 }
 ```
 
-这里有两个不同的问题：
+Two distinct questions arise here:
 
-- **能否构造？** `coordinates.Dual` 给出一族向量和能逐一识别它们的线性坐标映射。`recover` 证明能从线性组合读回任意系数。`extend` 用这些坐标构造映射，`extend_at` 证明每个给定向量都被送到指定的像。
-- **是否唯一？** 只规定 (1, 0) 的像时，恒等映射和向第一轴的投影都满足要求，但对 (3, 4) 的结果不同。`Basis.expand` 额外保证整空间里的每个向量都能由这些坐标重建，`extend_unique` 才能推出延拓逐点唯一。
+- **Existence:** `coordinates.Dual` provides a family of vectors and linear coordinate maps isolating each of them. `recover` proves coefficients can be read back from linear combinations; `extend` constructs the linear map and `extend_at` proves it sends each basis vector to its assigned image.
+- **Uniqueness:** Fixing only the image of `(1, 0)` leaves both the identity map and projection onto the first axis valid, even though they disagree on `(3, 4)`. `Basis.expand` additionally ensures every vector in the space reconstructs from those coordinates, letting `extend_unique` prove pointwise uniqueness.
 
-[独立应用](tests/consumer/src/operators.sp)将同一个剪切映射写成投影与乘法的组合。`shear_from_columns` 证明两种写法对任意半环、任意参数和输入都一致；在不要求交换律的半环中，第二个坐标在**右侧**乘参数。`shear_kernel` 证明核只有零向量，`shear_injective` 在环上用核判据推出单射。
+The [standalone consumer app](tests/consumer/src/operators.sp) also builds the same shear map from projections and scaling; `shear_from_columns` proves both constructions agree for any semiring, parameter, and input (without assuming commutativity, the second coordinate multiplies the parameter on the **right**). `shear_kernel` proves the kernel is trivial, and `shear_injective` deduces injectivity over a ring.
 
-同一应用还对照上面的 Algebra 示例，检查线性映射复合、算子相减、双线性展开和剪切矩阵的二阶行列式。这里没有假设所有半模都有基，也没有定义一般维数或任意阶行列式。
+The same app checks composition of linear maps, operator subtraction, bilinear expansion, and the 2×2 determinant of the shear matrix. Neither general bases for arbitrary semimodules nor general dimension or n×n determinants are assumed.
 
-## 能表示所有向量，就能当作基吗？
+## Does Spanning Make a Basis?
 
-2 和 3 能生成每个整数：3 − 2 = 1，把等式两边乘以 x 即可。但 1 也等于 2 × 2 − 3，同一个数有两组不同的系数。所以它们**张成**整数，却不是一组基。
+`2` and `3` generate every integer: `3 − 2 = 1`, and multiplying both sides by `x` yields `x`. Yet `1 = 2 × 2 − 3` as well, giving two distinct coefficient choices for the same element. So `{2, 3}` **spans** `Int` without forming a basis.
 
-`span.generated` 把“属于张成子模”表示成一组系数和一条等式。下面先拼出 1，再用数乘得到任意整数的表示。例如 −7 = 7 × 2 − 7 × 3：
+`span.generated` witnesses membership in a spanned submodule via coefficients and an equality. Below we form `1` and scale it to express any integer—for example, `−7 = 7 × 2 − 7 × 3`:
 
 ```spore
 import equality;
@@ -183,22 +185,22 @@ fn test_cover() -> Bool {
 }
 ```
 
-要从向量族构造基，给出下标的相等判定、`span.Spans` 和 `span.Independent`，再调用 `span.basis`。前者为每个向量选一组系数，后者证明相等的线性组合必有逐项相等的系数。为什么不必另外证明坐标读取是线性的？把两个向量的系数逐项相加，就得到了向量之和的一种表示。由唯一性，这正是为向量之和选出的坐标。零和数乘也一样。
+To build a basis from a vector family, supply decidable index equality, `span.Spans`, and `span.Independent`, then call `span.basis`. Why is a separate linearity proof for coordinate extraction unnecessary? Adding two vectors' coefficients termwise gives a representation of their sum; by uniqueness, it equals the chosen coordinates of the sum (and similarly for zero and scaling).
 
-[独立应用](tests/consumer/src/generators.sp)用 (1, 1) 和 (0, 1) 构造了一组基。`test_diagonal` 读出 (−3, 5) 的坐标 (−3, 8)，再用 `coordinates.synthesize` 重建原向量。另两个例子说明了前提为什么不能省：
+The [consumer app](tests/consumer/src/generators.sp) constructs a basis from `(1, 1)` and `(0, 1)`: `test_diagonal` reads coordinates `(−3, 8)` for `(−3, 5)` and reconstructs the vector via `coordinates.synthesize`. Two counterexamples illustrate why hypotheses cannot be dropped:
 
-- **只检查零组合够吗？** 在环上可以用 `span.independent_of_zero`，因为能把两组系数相减。在自然数半环上，两个生成元都取 1，只有 (0, 0) 能表示零，但 (1, 0) 和 (0, 1) 都能表示一。`trivial_naturals` 和 `not_independent` 分别证明这两件事。
-- **线性无关就有对偶族吗？** 整数中的单个生成元 2 线性无关，但任何整数线性映射都把 2 送到某个偶数，不可能读出 1。这就是 `independent_two` 和 `no_reader` 的区别。即使不能读出坐标，`span.ext` 仍能从两个线性映射在生成元上相等，推出它们在张成子模上相等。
+- **Is checking zero combinations enough?** Over a ring, `span.independent_of_zero` suffices because two coefficient vectors can be subtracted. Over `Nat`, two generators equal to `1` only represent `0` as `(0, 0)`, yet both `(1, 0)` and `(0, 1)` represent `1` (`trivial_naturals` vs. `not_independent`).
+- **Does linear independence imply a dual family?** In `Int`, the singleton `2` is linearly independent, yet every `Int`-linear map sends `2` to an even integer and can never read back `1` (`independent_two` vs. `no_reader`). Even without coordinate maps, `span.ext` proves two linear maps agreeing on generators agree on their span.
 
-## 换一组基，矩阵里的哪些数会变？
+## Which Matrix Entries Change Under a Change of Basis?
 
-沿用上面的剪切，把平面的基换成 (1, 0) 和 (3, 1)。同一个向量 (2, −3) 在新基下的坐标是 (11, −3)，因为 11 × (1, 0) − 3 × (3, 1) = (2, −3)。
+Continuing with the shear, switch the plane basis to `(1, 0)` and `(3, 1)`. The vector `(2, −3)` has new coordinates `(11, −3)` because `11 × (1, 0) − 3 × (3, 1) = (2, −3)`.
 
-`representation.matrix` 把每个源基向量的像写成**一行**，输入坐标从左边乘矩阵。上面的剪切矩阵因此是两行 (1, 0)、(3, 1)。即使标量乘法不交换，先做 `f` 再做 `g`，也能按这个顺序把两个矩阵相乘。换基只是在两组坐标下表示恒等映射。
+`representation.matrix` places the image of each source basis vector as a **row**, multiplying input coordinates on the left. Even over noncommutative scalars, composing `f` then `g` multiplies their matrices in order; change of basis is just representing the identity map across two bases.
 
-再看映射 (x, y) ↦ (2x, x)。在标准基下，两个基向量的像是 (2, 1) 和 (0, 0)。在新基下，第一个像的坐标是 (−1, 1)，第二个像 (6, 3) 的坐标是 (−3, 3)。对角元从 2、0 变成 −1、3，和却同为 2。这个和叫作**迹**。
+Now take `(x, y) ↦ (2x, x)`. In the standard basis its rows are `(2, 1)` and `(0, 0)`. In the new basis, the first image has coordinates `(−1, 1)` and the second image `(6, 3)` has `(−3, 3)`. The diagonal entries change from `2, 0` to `−1, 3`, while their sum—the **trace**—remains `2`.
 
-为什么迹不变？如果矩形矩阵 A 和 B 正反都能相乘，A·B 和 B·A 的迹就分别是所有 Aᵢⱼ Bⱼᵢ 和 Bⱼᵢ Aᵢⱼ 的和。只要每对相乘的元素能交换，这两个和就相等，哪怕两个方阵大小不同：
+Why is trace invariant? Whenever rectangular matrices `A` and `B` can multiply in both orders, `tr(A · B)` and `tr(B · A)` sum `Aᵢⱼ Bⱼᵢ` and `Bⱼᵢ Aᵢⱼ` respectively. Whenever scalars commute, those sums agree even if the two square products have different sizes:
 
 ```spore
 import finite;
@@ -215,17 +217,17 @@ fn test_rectangular_trace() -> Bool {
 }
 ```
 
-让 A 把旧坐标换成新坐标，让 B 接受新坐标，做完线性映射后输出旧坐标。A·B 和 B·A 就分别是同一映射在旧基和新基下的矩阵。`representation.trace_eq` 用这个办法证明了交换半环上的换基不变性，不必先假设两组基一样大。
+Take `A` as the old-to-new coordinate change and `B` as applying the linear map in new coordinates and converting back: `A · B` and `B · A` are the matrices of the same endomorphism in the two bases. `representation.trace_eq` proves basis-invariance over commutative semirings without assuming equal sizes upfront.
 
-对恒等映射，迹是把每个基向量贡献的一相加。[独立应用](tests/consumer/src/matrices.sp)中的 `plane_size` 因而能证明整数平面的任意有限基都恰有两个向量。这里用到了自然数到整数的映射是单射。在二元域中，二和零的像相同：`test_characteristic_two` 检查二维平面的恒等映射的迹是零。此时单靠迹不能确定基的大小。
+For the identity map, trace sums `1` once per basis vector. [`plane_size` in the consumer app](tests/consumer/src/matrices.sp) proves every finite basis of `Int²` has size 2 using injectivity of `Nat -> Int`. Over the binary field where `2 = 0`, `test_characteristic_two` verifies that the trace of the 2D identity map is `0`, so trace alone cannot read off dimension.
 
-## 迹读不出维数时怎么办？
+## What When the Trace Cannot Read Off Dimension?
 
-在二元域里，二维平面的恒等映射和零维空间的恒等映射都有迹零。为什么平面的基仍然只能有两个向量？
+Over the binary field, both the 2D plane and the 0D space have identity trace `0`. Why must every basis of the plane still have two vectors?
 
-假设有一组基只有一个向量。把标准坐标换成这组坐标再换回来，就能先把两个数压成一个数，再**线性地**还原两个数。这要求一个两行一列的矩阵乘一个一行两列的矩阵，乘积是二阶单位矩阵。`dimension.identity_bound` 排除了这种分解。交换两组基的角色，也排除了多于两个向量的基。
+If a 1-vector basis existed, converting to and from its coordinates would factor the 2×2 identity matrix through a 2×1 matrix times a 1×2 matrix. `dimension.identity_bound` rules out such a factorization, and swapping the two bases rules out any basis larger than 2.
 
-[独立应用](tests/consumer/src/dimensions.sp)中的证明接收任意一组基，不枚举所有可能的基：
+[`binary_size` in the consumer app](tests/consumer/src/dimensions.sp) proves this for **any** finite basis rather than enumerating candidates:
 
 ```spore
 import coordinates;
@@ -243,21 +245,21 @@ fn binary_size[I: Type@<0>](
 }
 ```
 
-[无除法消元](src/elimination.sp)还适用于有零因子的环。设 A·B = w·I，内层位置比行数少。若系数行 c 满足 c·(A·B) = 0，逐列读这个等式就得到每个 cᵢ·w 都为零。下面的通用证明说明，这样的 w 一定是**幂零元**，即某次幂为零。若 w 是一，就只能有一等于零。
+[Division-free elimination](src/elimination.sp) also holds over rings with zero divisors. Suppose `A · B = w · I` with fewer inner columns than rows. Any coefficient row `c` with `c · (A · B) = 0` yields `cᵢ · w = 0` column-by-column; the general proof shows such a `w` must be **nilpotent** (some power vanishes), forcing `1 = 0` when `w = 1`.
 
-“幂零”不能换成“等于零”。`test_short_factorization` 将两次[对偶数](src/dual_number.sp)构造叠在一起，得到 x² = y² = 0 而 xy ≠ 0 的两个元素。列 (x, y) 乘行 (y, x) 恰好得到对角元为 xy 的二阶标量矩阵。测试用证明返回的指数验证了 xy 的相应次幂为零。
+"Nilpotent" cannot be strengthened to "zero": `test_short_factorization` nests two [dual-number](src/dual_number.sp) constructions so `x² = y² = 0` while `xy ≠ 0`. Multiplying column `(x, y)` by row `(y, x)` gives `xy · I₂`, and the test verifies the nilpotency exponent returned by the proof.
 
-- 手里的清单不是基？只要能用它表示对偶族的每个向量，`dimension.dual_le_generators` 就给出清单长度的下界。独立应用中的 `generator_bound` 用它证明：二元域上的对偶数环有零因子，但它的平面仍至少需要两个生成元。
-- 只比较对偶族和基的大小，用 `dimension.dual_le_basis`。前者无需张成；仅有线性无关性并不能直接当作对偶族使用。
-- 比较线性映射两端的大小时，`coordinates.lift_dual` 能把目标中的对偶族搬到选定的原像上。只需这些向量有原像，`dimension.dual_le_range_generators` 就能限制对偶族的大小。若映射是满射，`dimension.surjective_bound` 证明目标的基不比源的基大，选取原像的函数无需线性。
-- 已有两组有限基时，非平凡交换环用 `dimension.basis_size_eq`，包括正特征和有零因子的情形。不要求标量可判等。
-- 若标量只是交换半环，但自然数映入其中是单射，仍可用 `representation.size_eq`。这些结论都不假设每个模有基，也不负责寻找基。
+- Not a basis yet? If a finite list spans every vector of a dual family, `dimension.dual_le_generators` bounds its length (`generator_bound` applies this to dual numbers over the binary field, which have zero divisors yet still need at least two generators for a plane).
+- Comparing a dual family directly to a basis uses `dimension.dual_le_basis`; the dual family needs no spanning witness, while mere linear independence does not construct a dual family.
+- Across a linear map, `coordinates.lift_dual` pulls a dual family back along chosen preimages; `dimension.dual_le_range_generators` bounds its size from generators of the source, and `dimension.surjective_bound` proves a surjection's target basis cannot exceed the source basis (requiring no linear section).
+- Given two finite bases over any nontrivial commutative ring (including positive characteristic and zero divisors, without decidable scalar equality), `dimension.basis_size_eq` proves equal size.
+- Over a commutative semiring where `Nat` injects, `representation.size_eq` applies. None of these results assume every module has a basis or construct one.
 
-## 没有坐标读取函数，怎么限制独立向量的个数？
+## Bounding Independent Vectors Without Coordinate Readers
 
-整数平面里的 (2, 0) 和 (0, 2) 线性无关：若 2x = 2y = 0，则 x = y = 0。但不能用整数线性映射从 (2, 0) 读出 1。能否把这两行都写成某一个向量的整数倍？
+In `Int²`, `(2, 0)` and `(0, 2)` are linearly independent (`2x = 2y = 0` implies `x = y = 0`), yet no `Int`-linear map reads `1` from `(2, 0)`. Can both rows be integer multiples of a single row vector?
 
-假如能，那就相当于把矩阵分解成一列乘一行。比如把 (7, −4) 分别乘以 2 和 3，得到 (14, −8) 和 (21, −12)。第一行乘以 −3，第二行乘以 2，相加恰好是零。下面的 `one_slot` 不依赖这几个数，甚至不限制输出有多少列：只要两行都通过同一个位置展开，就不可能只有平凡的零组合。
+If so, the 2×n matrix factors as a 2×1 column times a 1×n row—for instance, scaling `(7, −4)` by `2` and `3` gives `(14, −8)` and `(21, −12)`, where `-3 * row₀ + 2 * row₁ = 0`. `one_slot` below proves no such factorization can have a trivial left kernel, for any column type `K`:
 
 ```spore
 import dimension;
@@ -290,39 +292,37 @@ fn test_relation() -> Bool {
 }
 ```
 
-[独立应用的 `doubled_bound`](tests/consumer/src/generators.sp)把这个结论用在任意有限阶的 2·I 上。它先证明行向量乘 2·I 只会逐项加倍，再用整数加倍的单射性证明左核平凡。于是任何分解都至少需要与行数一样多的内层位置。
+[`doubled_bound` in the consumer app](tests/consumer/src/generators.sp) applies this to `2 · I` of any finite order: multiplying by `2 · I` doubles every coordinate, and injectivity of doubling yields a trivial left kernel, forcing any factorization to have at least as many inner slots as rows.
 
-一般证明为什么能绕过除法？设一组向量都由同一份较短的清单展开，且每个零组合的每个系数乘以 q 都是零。我们证明 q 幂零。
+How does the proof avoid division? Suppose every row expands over a shorter generating list, and multiplying any zero combination's coefficients by `q` yields zero:
 
-1. 在第一行展开式里任选一个系数 p。其余每行乘以 p，再减去第一行的适当倍数，消去这一列。新行之间的零组合可以还原为原来的零组合，其中各尾项的系数都多乘了 p。因此对更小的问题，p·q 满足原来的条件。归纳可知每个 p·q 都幂零。
-2. 取任意 z，假设它乘以所有这些 p·q 都得零。于是 z·q 乘以第一行向量也得零。这本身就是一个零组合，故 z·q² = 0。清单为空时同样成立，因为第一行已经是零向量。
-3. [公共零化子引理](src/nilpotent.sp)说明：有限个幂零元的所有公共零化子若都被某个数乘成零，这个数也幂零。用在上一步得到 q² 幂零，因而 q 幂零。
+1. Pick a coefficient `p` in the first row's expansion, and eliminate that generator from each remaining row by scaling by `p` and subtracting a multiple of the first row. Any zero combination of the reduced rows lifts to one of the originals with tail coefficients scaled by `p`, so `p · q` satisfies the hypothesis on one fewer generator; by induction every `p · q` is nilpotent.
+2. Any `z` annihilating all `p · q` annihilates `q` times the first row, giving a zero combination and hence `z · q² = 0` (also trivially when the generating list is empty).
+3. By the [common annihilator lemma](src/nilpotent.sp), an element annihilating every common annihilator of finitely many nilpotents is nilpotent; thus `q²` and hence `q` is nilpotent.
 
-对线性无关族可以取 q = 1。非平凡环中 1 的任何次幂都不为零，较短的清单因此不可能存在。使用时按已有的证据选接口：
+For a linearly independent family, take `q = 1`: in a nontrivial ring no power of `1` is zero, so no shorter generating list exists. Choose the interface matching your witnesses:
 
-- **向量**：`dimension.independent_le_generators` 只需要这组向量各自的展开，不要求清单张成整个模。若已有一组基，可用 `dimension.independent_le_basis`。两者都只需判定独立族的下标是否相等。
-- **线性映射**：`dimension.injective_bound` 证明单射不降低有限基的长度，不要求线性左逆。`dimension.independent_le_range_generators` 只需要给目标独立族逐个找原像，就能用源模的生成元数限制它的大小。
-- **矩阵**：`dimension.row_bound` 证明独立的行不多于列；`dimension.row_factor_bound` 则限制分解的内层长度。两者都要求 `matmul.TrivialLeftKernel`。仅有非零行不够：[ε 组成的一阶矩阵](tests/consumer/src/dimensions.sp)非零，但 ε² = 0。
+- **Vectors:** `dimension.independent_le_generators` requires only expansions of those independent vectors (not spanning the whole module); `dimension.independent_le_basis` compares directly against a basis. Both require decidable equality only on the independent family's index type.
+- **Linear maps:** `dimension.injective_bound` proves injectivity preserves finite basis bounds without a linear left inverse; `dimension.independent_le_range_generators` pulls back an independent family in the target along preimages to bound it by the source generators.
+- **Matrices:** `dimension.row_bound` proves independent rows never outnumber columns, and `dimension.row_factor_bound` bounds the inner width of any factorization. Both require `matmul.TrivialLeftKernel`; nonzero rows alone are insufficient (the 1×1 matrix `[ε]` in [the consumer dimensions tests](tests/consumer/src/dimensions.sp) is nonzero, yet `ε² = 0`).
 
-这些大小界适用于非平凡交换环，不要求标量可判等。它们不负责求出一组极大独立行，也不返回矩阵的秩。
+These bounds hold over any nontrivial commutative ring without decidable scalar equality; they neither compute a maximal independent subset nor return matrix rank.
 
-### 选几行、几列能还原整张矩阵？
+### How Many Rows and Columns Reconstruct the Whole Matrix?
 
-设选出的两行在两列上恰好是 (1, 0) 和 (0, 1)。如果某行是这两行的线性组合，在那两列读到 (7, 5)，那么它的系数就是 7 和 5。若每行都能这样展开，把选出的列排成左矩阵，选出的行排成右矩阵，二者相乘就得到原矩阵。
+Suppose two chosen rows restrict on two chosen columns to `(1, 0)` and `(0, 1)`. Any row in their span reading `(7, 5)` on those columns must have coefficients `7` and `5`. When every row lies in their span, the chosen columns times the chosen rows equal the original matrix.
 
-[`skeleton.recover` 和 `skeleton.reconstruct`](src/skeleton.sp) 对任意有限阶的单位子矩阵证明这两步，只要求半环。张成条件不可省略，例如二阶单位阵的左上角虽然是 1，第一行却无法表示第二行。
+[`skeleton.recover` and `skeleton.reconstruct`](src/skeleton.sp) prove both steps for any finite-order identity submatrix over any semiring (the spanning assumption is essential: the top-left `1` of `I₂` does not span the second row). Over any nontrivial commutative ring, `skeleton.factor_bound` restricts any factorization to that identity submatrix and proves its inner width is at least the submatrix order—no spanning assumption needed. The [sampling consumer tests](tests/consumer/src/sampling.sp) reconstruct a matrix labeled by arbitrary integers from two columns times two rows and refute a 1-slot factorization.
 
-在非平凡交换环上，`skeleton.factor_bound` 将任意分解限制到单位子矩阵，证明内层长度至少等于它的阶数。这一步无需张成条件。[独立应用](tests/consumer/src/sampling.sp)允许用任意整数标行，证明两列乘两行可以还原每个条目，并且一个内层位置不够。
+## Assembling a Basis from Kernel and Image
 
-## 核和像怎样拼出一组基？
+Project `(x, y)` in `Int²` to `y`. Knowing the image is `5` does not recover the point—`(0, 5)` and `(15, 5)` differ horizontally, and all points sent to `0` form the **kernel** (the horizontal axis, spanned by `(1, 0)`).
 
-把整数平面上的点 (x, y) 投影到 y。知道结果是 5，就能还原原来的点吗？不能。(0, 5) 和 (15, 5) 都投影到 5，它们的差在水平轴上。所有投影到零的向量组成**核**，在这里就是水平轴，基向量取 (1, 0)。
+The **image** is all of `Int` (spanned by `1`). Pick any preimage for `1`, say `(3, 1)`. To express `(−2, 5)`, match its projection with `5 × (3, 1)`, leaving `(−17, 0)` in the kernel:
 
-投影的**像**是全体整数，基向量取 1。给 1 选一个原像，不妨选 (3, 1)。要表示 (−2, 5)，先用 5 倍的 (3, 1) 匹配它的投影，剩下 (−17, 0) 正好在核里。于是
+> `(−2, 5) = −17 × (1, 0) + 5 × (3, 1)`.
 
-> (−2, 5) = −17 × (1, 0) + 5 × (3, 1)。
-
-系数为什么唯一？把等式投影回去，第二个系数只能是 5。减掉这一项，核里的坐标也就确定了。下面让 `rank_nullity.basis` 从两组基构造平面的基，再读出这两个系数。两侧都只有一个下标，所以用 `Either` 的标签区分来源。
+Why are coefficients unique? Projecting the equation fixes the second coefficient at `5`, and subtracting `5 × (3, 1)` fixes the kernel coordinate. `rank_nullity.basis` builds the plane basis from the kernel and image bases using `Either` tags:
 
 ```spore
 import coordinates;
@@ -357,20 +357,16 @@ fn test_lift() -> Bool {
 }
 ```
 
-这里用 `y ↦ (3, y)` 给出原像。它甚至不把零送到零，但我们只需要为每个像基向量选一个原像，不需要线性截面。
+The preimage chooser `y ↦ (3, y)` does not even send `0` to `0`; only one preimage per image basis vector is needed, not a linear section. In the [consumer tests](tests/consumer/src/generators.sp), `(x, y) ↦ 2x` has the even integers as image (basis `2`), and `test_two_preimages` checks that preimages `(−3, 4)` and `(−3, 9)` of `−6` both give coordinate `−3`; because that coordinate reader does not extend linearly to all of `Int`, `span.BasisOf` asks for expansion only on vectors carrying membership witnesses.
 
-[独立应用](tests/consumer/src/generators.sp)把映射改成 (x, y) ↦ 2x。像是偶数子模，基向量是 2。−6 可以由 (−3, 4) 或 (−3, 9) 得到，`test_two_preimages` 检查两份见证都给出坐标 −3。这个坐标读取函数无法线性延拓到所有整数，因而 `span.BasisOf` 只要求对**带成员见证的向量**给出展开。
+- **Building bases:** Given finite bases of kernel and image, `rank_nullity.basis_of_inverses` needs only additive inverses in the domain (supplied over a ring via `-1` in `rank_nullity.basis`). For a submodule `P`, `restricted_basis` intersects `P` with the kernel via `submodule.inter` and restricts the image to `P`.
+- **Comparing lengths:** Over a nontrivial commutative ring, `dimension.submodule_le` and `submodule_size_eq` compare any two finite bases of the same submodule without needing a basis for the ambient module. Comparing the assembled basis to a domain basis proves **rank + nullity = domain dimension** (`rank_nullity.formula`, or `rank_nullity.restricted_formula` on `P`). Since submodules over general rings need not have bases, both formulas take all three bases explicitly.
 
-- **构造基**：给出核与像的有限基，`rank_nullity.basis_of_inverses` 只要求源向量有加法逆元。在环上，`rank_nullity.basis` 用负一数乘构造逆元。若只考虑源模的子模 P，用 `restricted_basis`；此时的核是 P 与原核的交，`submodule.inter` 同时保留“属于 P”和“映到零”两份见证，像也只取 P 中向量的像。
-- **比较长度**：在非平凡交换环上，`dimension.submodule_le` 证明包含关系给出基长度的上界，`submodule_size_eq` 因而能比较同一子模的两组基，无需环境模有基。将刚拼出的基和给定的源基比较，就得到**秩 + 零化度 = 源基长度**，即 `rank_nullity.formula`。限制到 P 时用 `rank_nullity.restricted_formula`。
+## Extracting the Kernel Component Without Knowing a Kernel Basis
 
-一般环上的子模未必有基，所以不能从源模有有限基直接推出核和像也有有限基。这两个公式都要求明确给出所用的三组基。
+Keep `f(x, y) = y`. Picking `(3, y)` directly as a representative fails linearity because `0 ↦ (3, 0)`. Instead, fix the preimage `(3, 1)` for the image basis vector `1` and take linear combinations by coordinate, sending `5` to `5 × (3, 1) = (15, 5)`.
 
-## 不知道核的基，能分出核分量吗？
-
-仍看投影 f(x, y) = y。若直接用上面的 (3, y) 作为代表，零的代表就是 (3, 0)，这样的选法不可能是线性的。改为只保留基向量 1 的原像 (3, 1)，再按坐标做线性组合，5 的代表就变成了 5 × (3, 1) = (15, 5)。
-
-`projection.representative` 把 (−2, 5) 送到这个代表，`projection.kernel` 给出差 (−17, 0)。这次不必知道水平轴的基，甚至不必知道核是否有基。
+`projection.representative` sends `(−2, 5)` to `(15, 5)`, and `projection.kernel` returns the difference `(−17, 0)`, without needing a basis for the kernel (or knowing whether one exists):
 
 ```spore
 import coordinates;
@@ -400,18 +396,18 @@ fn test_components() -> Bool {
 }
 ```
 
-为什么这两个分量唯一？假设 x = u + v，其中 u 在核中，v 是选定原像的线性组合。施加 f 后只剩 f(v)，它在像基下的坐标唯一。这些系数确定 v，减掉 v 就确定了 u。这正是 `projection.decompose_unique` 的两个结论。**唯一性只针对选定的张成子模**。若把 1 的原像换成 (0, 1)，同一个点就会拆成 (−2, 0) 和 (0, 5)。
+Why are the components unique? If `x = u + v` with `u` in the kernel and `v` a linear combination of the chosen preimages, applying `f` leaves `f(v)`, whose coordinates in the image basis are unique; those coefficients fix `v` and therefore `u` (`projection.decompose_unique`). Uniqueness is relative to the chosen preimage span: choosing `(0, 1)` instead splits `(−2, 5)` as `(−2, 0) + (0, 5)`.
 
-更一般地，给定线性映射 f、源子模 P 和 f(P) 的有限基，只要为线性映射 g 的每个值给出来自 P 的原像，`projection.lift` 就能构造取值于 P 的线性映射 L，使 f(L(x)) = g(x)。这里有两条容易混淆的保证：
+More generally, given `f`, a domain submodule `P`, a finite basis of `f(P)`, and pointwise preimages in `P` for every value of `g`, `projection.lift` builds a `P`-valued linear map `L` with `f(L(x)) = g(x)`. Note two subtle guarantees:
 
-- 固定像基及其选定原像，逐点给出的见证可以不同。`projection.lift_eq` 保证 g 的值相等时，L 的值也相等。
-- 当 g 的值是像基向量时，`projection.lift_at` 保证取回基中选定的原像。若这组基由 `span.transfer` 搬运而来，`span.transfer_member` 还保证它正是正向包含关系给出的那一份见证中的原像。
+- With a fixed image basis and chosen preimages, different pointwise witnesses produce equal results: `projection.lift_eq` preserves equality of `g(x)`.
+- When `g(x)` equals an image basis vector, `projection.lift_at` recovers its chosen preimage (and if the basis came from `span.transfer`, `span.transfer_member` identifies it with the forward inclusion witness).
 
-提升和取代表只要求半环。做减法才需要源向量有加法逆元，不要求目标也有逆元。
+Lifting and representatives need only a semiring; only subtracting to form the kernel component requires additive inverses in the domain (not the codomain).
 
-## 交为零，分解就唯一吗？
+## Does Zero Intersection Make Decomposition Unique?
 
-在整数平面中，把 (−2, 5) 写成一个水平向量和一个对角线向量的和。第二坐标只能来自对角线，所以对角线分量是 (5, 5)，剩下的水平分量是 (−7, 0)。这个算法就是先算 h(x, y) = (y, y)，再取原向量与 h 的差。
+Write `(−2, 5)` in `Int²` as a horizontal vector plus a diagonal vector. The second coordinate comes solely from the diagonal term, forcing `(5, 5)` and leaving `(−7, 0)`—computed by applying `h(x, y) = (y, y)` and subtracting from the input:
 
 ```spore
 import direct_sum;
@@ -434,48 +430,32 @@ fn test_diagonal_split() -> Bool {
 }
 ```
 
-这里 h 满足 h(h(x)) = h(x)。只要向量有加法逆元，`of_idempotent` 就能用这个等式把每个向量拆成核分量与像分量，不需要基。`project` 取右分量，交换两个子模后就能取左分量。
+Whenever an endomorphism satisfies `h(h(x)) = h(x)` and the module has additive inverses, `of_idempotent` splits every element into kernel and image components with no basis required; `project` reads the right component and `swap` reads the left.
 
-更一般地，在环上，如果两份分解的和相等，那么两个左分量的差也等于两个右分量按相反顺序相减的差。这个差同时属于两个子模，若交为零，分量就相等。这是 `direct_sum.of_disjoint`。
+Over a ring, equal sums of two decompositions equate the difference of left components to the negated difference of right components, placing it in both submodules; zero intersection forces uniqueness (`direct_sum.of_disjoint`).
 
-在自然数平面中，这个推理会卡在减法。令 C 为所有满足 y ≤ x 的点组成的子模，V 是竖直轴。它们的交只有原点，每个点也都能沿坐标轴分解。但 (1, 1) 自己就在 C 中，于是有两种分解：
+Over `Nat²`, subtraction fails: let `C = {(x, y) | y ≤ x}` and `V` be the vertical axis. Their intersection is `(0, 0)` and every point decomposes, yet `(1, 1)` itself lies in `C`, giving both `(1, 0) + (0, 1)` and `(1, 1) + (0, 0)` ([counterexample proof](tests/consumer/src/decompositions.sp)). The library keeps these properties separate:
 
-- (1, 0) + (0, 1)
-- (1, 1) + (0, 0)
+- `submodule.sum` witnesses a decomposition; `direct_sum.Direct` requires uniqueness of components without requiring every vector to split; adding universal decomposition yields `Complementary`.
+- `span.concat` and `span.split` convert between expansions over two families and their concatenation (even with shared vectors). Linear independence of the concatenated family is equivalent to independence of each part plus a direct sum of their spans (`span.independent_parts` + `direct_sum.of_independent` forward; `direct_sum.independent` backward).
+- `direct_sum.sum_basis` constructs a basis of the sum of two submodules (for example, `(2, 0)` and `(0, 1)` span `2ℤ × ℤ` without spanning `(1, 0)` in [the generator tests](tests/consumer/src/generators.sp)); when complementary, `direct_sum.basis` gives a basis of the whole semimodule. Both work over semirings; only comparing lengths with `dimension.direct_sum_size` requires a nontrivial commutative ring.
 
-[反例的完整证明](tests/consumer/src/decompositions.sp)同时给出零交、处处可分解和分量不唯一的证据。库把这几个条件分开：
+## Dimension Counting When Submodules Overlap
 
-- `submodule.sum` 的成员见证给出一份实际分解。`direct_sum.Direct` 只要求分量唯一，不要求所有向量都能分解。再给出每个向量的分解，才是 `Complementary`。
-- `span.concat` 和 `span.split` 在两份展开和拼接族的展开之间转换，即使两侧有相同的向量也能用。拼接族线性无关，等价于两侧各自线性无关，且两侧的张成子模构成直和。正向用 `span.independent_parts` 和 `direct_sum.of_independent`，反向用 `direct_sum.independent`。
-- `direct_sum.sum_basis` 给出两个子模之和的基。例如，[(2, 0) 和 (0, 1)](tests/consumer/src/generators.sp) 是 2ℤ × ℤ 的基，却不能表示 (1, 0)。两个子模互补时，用 `direct_sum.basis` 得到整个半模的基。这两个构造都适用于半环；用 `dimension.direct_sum_size` 与另一组基比较长度，才要求非平凡交换环。
+In `ℤ³`, the `xy`-plane and `xz`-plane sum to the whole space and intersect along the `x`-axis; adding their dimensions counts the `x`-axis twice, and [the two-plane test](tests/consumer/src/products.sp) proves `3 + 1 = 2 + 2` using `grassmann.formula`.
 
-## 两个子模有重叠时，维数怎么算？
+Over a nontrivial commutative ring, choose the theorem matching your witnesses:
 
-在 ℤ³ 中，xy 平面与 xz 平面的和是整个空间，交是 x 轴。把两个平面的维数相加，x 轴就算了两遍。[这两个平面的例子](tests/consumer/src/products.sp)用 `grassmann.formula` 证明了 3 + 1 = 2 + 2。
+- **Upper bound only:** If `P` and `Q` have `m` and `n` generators and every vector of an independent family splits into a combination from both, `grassmann.independent_le_sum` bounds its length by `n + m` without any bases or intersection basis, requiring only decidable index equality on the independent family ([`sum_bound`](tests/consumer/src/products.sp) proves `dim(P + Q) ≤ dim Q + dim P` without a basis of `P ∩ Q`).
+- **Exact formula:** Given finite bases of `P`, `Q`, `P ∩ Q`, and `P + Q`, `grassmann.formula` proves `dim(P + Q) + dim(P ∩ Q) = dim Q + dim P` (where `dim` is basis size, without assuming fields, direct sums, or an ambient basis).
 
-在非平凡交换环上，可以按手头的证据选择结论。
+The proof restricts `(x, y) ↦ x + y` to `P × Q`:
 
-- **只求上界**。P 和 Q 分别由 m 个和 n 个向量生成。只要能把线性无关族的每个向量分解成这两边的线性组合，`grassmann.independent_le_sum` 就给出长度上界 n + m。生成族可以有重复，无须给出任何基，只需能判定独立族的下标是否相等。[跨包例子](tests/consumer/src/products.sp)中的 `sum_bound` 用它从 P、Q 和 P + Q 的基推出 dim(P + Q) ≤ dim Q + dim P，全程不需要交的基。
-- **求精确等式**。给出 P、Q、P ∩ Q 和 P + Q 的四组有限基，`grassmann.formula` 证明
+- **Image is `P + Q`:** Each sum decomposition gives a concrete preimage (works over any semiring via `linear_map.copair`).
+- **Kernel is `{(x, −x) | x ∈ P ∩ Q}`:** Additive inverses and closure of `Q` under negation suffice; from `(x, y)` in the kernel, keep `x ∈ P` and negate `y ∈ Q` along `x = −y` to get `x ∈ Q`.
+- **Comparing two bases of `P × Q`:** `grassmann.adapted_basis` combines the kernel and lifted image bases via `rank_nullity.restricted_basis` (needing only a ring, not commutativity), while `direct_sum.product_basis` places the bases of `P` and `Q` on the two axes; `dimension.submodule_size_eq` compares their sizes using commutativity and `1 ≠ 0` (`finite.either_size` counts right-then-left, putting `Q` first on the right-hand side).
 
-> dim(P + Q) + dim(P ∩ Q) = dim Q + dim P。
-
-这里的维数指基的长度。无需标量构成域、和为直和或环境模有基。一般环上的子模未必有基。
-
-证明的关键是把加法映射 (x, y) ↦ x + y 限制到 P × Q。
-
-- **像是 P + Q**。和中的每份分解都给出一个具体原像。直积、余配对 `linear_map.copair` 和像的这段证明都适用于半环。
-- **核由 (x, −x) 组成**，其中 x 属于 P ∩ Q。向量有加法逆元且 Q 对取负封闭就够了。给定核中的 (x, y)，保留 x 在 P 中的见证。把 y 在 Q 中的见证取负，再沿 x = −y 运输，就得到了 x 在 Q 中的见证。
-- **比较同一个直积的两组基**。`grassmann.adapted_basis` 用 `rank_nullity.restricted_basis` 拼起核基与像基的原像。只需环以及交与和的基，乘法不必交换。`direct_sum.product_basis` 则把 P 和 Q 的基分别放在两条轴上。最后用 `dimension.submodule_size_eq` 比较长度，这一步才用到乘法交换律和 1 ≠ 0。`finite.either_size` 按右、左顺序计数，所以等式右边先写 Q。
-
-跨包使用时，`kernel_basis` 保留交的下标，`image_basis` 保留和的下标和基向量。`adapted_basis` 的下标是 `finite.either(meet.indices, total.indices)`。[独立应用](tests/consumer/src/products.sp)里的 `adapted_size` 直接用 `finite.either_size` 计算长度。
-
-取 P = Q = ℤ。交的基向量 1 给出 (1, −1)。和的基向量 1 可以拆成 1 + 0 或 0 + 1，`adapted_right` 保证第二个基向量就是选定的那对分量。同一个 (−3, 8) 因而有两种坐标。
-
-| 1 的分解 | 第二个基向量 | (−3, 8) 的坐标 |
-| --- | --- | --- |
-| 1 + 0 | (1, 0) | (−8, 5) |
-| 0 + 1 | (0, 1) | (−3, 5) |
+Across modules, `kernel_basis` preserves the intersection's indices, `image_basis` preserves the sum's indices and vectors, and `adapted_basis` uses index type `finite.either(meet.indices, total.indices)` ([`adapted_size`](tests/consumer/src/products.sp) measures its length via `finite.either_size`). For `P = Q = ℤ`, the intersection basis `1` gives `(1, −1)`, while the sum basis `1` can split as `1 + 0` or `0 + 1`; `adapted_right` guarantees the second adapted basis vector matches the chosen preimage pair, giving `(−3, 8)` coordinates `(−8, 5)` or `(−3, 5)`:
 
 ```spore
 import coordinates;
@@ -511,17 +491,17 @@ fn test_overlap() -> Bool {
 fn main() -> Bool { test_overlap() }
 ```
 
-在半环 ℕ 上，即使四组基都已给出，公式也可能失效。[剪切映射](tests/consumer/src/decompositions.sp) (a, b) ↦ (a + b, b) 的像有两个基向量 (1, 0) 和 (1, 1)。它与竖直轴的和是整个平面，交只有零，等式两边分别为 2 + 0 和 1 + 2。
+Over the semiring `ℕ`, even with all four finite bases present, the formula can fail: the [shear map](tests/consumer/src/decompositions.sp) `(a, b) ↦ (a + b, b)` has an image with basis `(1, 0), (1, 1)` summing with the vertical axis to `ℕ²` with zero intersection, yielding `2 + 0 ≠ 1 + 2`.
 
-## 什么时候能换顺序？
+## When Can You Reorder Operations?
 
-列表拼接满足结合律，但拼接 `[false]` 和 `[true]` 时交换顺序会改变结果。整数加法允许换序，但也不能丢掉重复项。根据手里的证据选接口：
+List concatenation is associative, yet swapping `[false]` and `[true]` changes the result; integer addition allows reordering, provided multiplicities are preserved. Pick the interface matching what holds:
 
-- **只分段，不换序**：`fold.append` 只需要 `monoid.Monoid`。用 `fold.extend` 指定单元素的像，`extend_single` 和 `unique` 证明拼接同态存在且逐点唯一。用 `fold.map` 把同态移进求积。
-- **交换两重求积**：`fold.exchange` 另要交换律。两轴都可为空或有重复，不要求判定下标相等。用 `fold.rectangle` 先按行求积，再合并各行；`fold.rows` 允许用逐行等式替换每一行的积。
-- **按值重排**：在交换律的基础上，给出有限类型的完整枚举和相等判定后，`reindex.same_counts` 允许任意两份清单，只要求逐值出现次数相同。完整枚举的每个值恰好出现一次，直接用 `reindex.product` 或 `reindex.sum`。两端类型不同时用 `product_iso` 或 `sum_iso`。
+- **Partition without reordering:** `fold.append` requires only `monoid.Monoid`. Use `fold.extend` with singleton images, `extend_single`, and `unique` for existence and pointwise uniqueness of the induced homomorphism, and `fold.map` to push homomorphisms inside products.
+- **Swap double folds:** `fold.exchange` adds commutativity. Either axis may be empty or contain duplicates, with no decidable index equality needed; `fold.rectangle` folds by row and `fold.rows` rewrites row products pointwise.
+- **Permute by value:** Given commutativity, a full enumeration, and decidable equality on the index type, `reindex.same_counts` allows any two lists with matching value multiplicities. Complete enumerations hit each value once and apply directly via `reindex.product` or `reindex.sum` (or `product_iso` / `sum_iso` across isomorphic index types).
 
-例如，下面独立构造一份反向枚举。构造者只需证明两个布尔值各出现一次，随后就能对**任意**自然数权重换序：
+For example, build a reversed enumeration of `Bool` and prove each value appears once to reorder **any** natural-number weighting:
 
 ```spore
 import equality;
@@ -538,20 +518,20 @@ fn sum_order(weight: Bool -> Nat) -> (
 }
 ```
 
-[独立应用](tests/consumer/src/main.sp)还用 `vector.dot_reindex` 证明点积不依赖枚举顺序，用 `matrix.reindex_sq` 证明行列分别沿同构换名后，矩形矩阵的平方和不变。它们保留所有坐标，不是删去某些行或列。
+The [standalone consumer app](tests/consumer/src/main.sp) also proves dot-product invariance (`vector.dot_reindex`) and invariance of a rectangular matrix's Frobenius squared norm under row and column isomorphisms (`matrix.reindex_sq`), preserving all coordinates without dropping rows or columns.
 
-## 查询双语文档
+## Querying Bilingual Documentation
 
-在仓库根目录用 `spore doc` 按限定名查询签名和说明。例如，比较两份列表的积时，`reindex.same_counts` 要求每个值的出现次数相同，仅有列表长度相同并不够。
+From the repository root, inspect signatures and bilingual documentation with `spore doc`:
 
 ```sh
 mise exec -- spore doc --stdlib src -l en reindex.same_counts
 mise exec -- spore doc --stdlib src -l zh-Hans reindex.same_counts
 ```
 
-同样可以查询模块（如 `fold`）或字段（如 `measure.Choice.listed`）。
+You can also inspect whole modules (`fold`) or fields (`measure.Choice.listed`).
 
-## 开发
+## Development
 
 ```sh
 mise install --locked
@@ -559,4 +539,4 @@ mise run check
 mise run test
 ```
 
-参见[贡献指南](CONTRIBUTING.md)和 [MIT 许可证](LICENSE)。
+See the [contributing guide](CONTRIBUTING.md) and [MIT license](LICENSE).
